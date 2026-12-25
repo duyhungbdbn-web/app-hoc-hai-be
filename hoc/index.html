@@ -1,0 +1,3341 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>App học Duy Đạt &amp; Duy Đăng</title>
+<meta name="description" content="App học tiếng Việt cho Duy Đạt (mầm non) và Duy Đăng (lớp 2): nhiều trò toán, tiếng Việt, đố hình với 3 cấp độ, sao thưởng và giọng đọc tiếng Việt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8f4ff; --card:#ffffff; --ink:#17324f; --muted:#5b7590;
+  --dat:#f97316; --dat-soft:#fff1e5; --dang:#0e9f8a; --dang-soft:#e2f6f2;
+  --star:#f5b301; --heart:#ef4444; --good:#16a34a; --bad:#dc2626;
+  --line:#d7e6f5; --btn:#ffffff; --shadow:0 6px 20px rgba(23,50,79,.12);
+  --pad:clamp(12px,3.5vw,22px);
+  --radius:clamp(18px,4vw,26px);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1c2c; --card:#17304a; --ink:#eef6ff; --muted:#a9c2da;
+    --dat-soft:#3d2a18; --dang-soft:#123b35; --line:#2a4a6b; --btn:#1d3d5c;
+    --shadow:0 6px 20px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  font-family:"Be Vietnam Pro",ui-rounded,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); min-height:100vh; min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.wrap{width:100%;max-width:620px;margin:0 auto;padding:var(--pad) var(--pad) clamp(28px,6vh,44px)}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit;max-width:100%}
+button:active{transform:scale(.97)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.topbar h1{font-size:clamp(20px,5.6vw,27px);margin:0;line-height:1.25}
+.topbar .sub{color:var(--muted);font-size:clamp(13px,3.8vw,15px);margin-top:2px}
+.icon-btn{background:var(--card);border:2px solid var(--line);border-radius:16px;flex:none;
+  min-width:52px;min-height:52px;font-size:22px;box-shadow:var(--shadow);padding:6px 10px}
+.download-btn{background:var(--ink);color:#fff;border-radius:16px;min-height:52px;
+  padding:8px 14px;font-size:15px;font-weight:700;box-shadow:var(--shadow)}
+@media (prefers-color-scheme: dark){ .download-btn{background:#f5b301;color:#17324f} }
+.kids{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,16px)}
+.kid-card{background:var(--card);border-radius:var(--radius);padding:clamp(14px,4vw,22px) 12px 16px;text-align:center;
+  box-shadow:var(--shadow);border:3px solid transparent;width:100%}
+.kid-card.dat{border-color:var(--dat)} .kid-card.dang{border-color:var(--dang)}
+.kid-face{font-size:clamp(46px,14vw,68px);line-height:1.1}
+.kid-name{font-size:clamp(20px,6vw,26px);font-weight:800;margin:6px 0 2px}
+.kid-class{color:var(--muted);font-size:15px;font-weight:600}
+.kid-stars{margin-top:10px;font-size:20px;font-weight:800}
+.kid-play{margin-top:12px;border-radius:999px;color:#fff;font-weight:800;font-size:17px;
+  padding:12px 18px;min-height:52px;display:inline-block;white-space:nowrap}
+.dat .kid-play{background:var(--dat)} .dang .kid-play{background:var(--dang)}
+.panel{background:var(--card);border-radius:24px;padding:clamp(14px,4vw,20px);box-shadow:var(--shadow);margin-top:16px}
+.panel h2{margin:0 0 12px;font-size:clamp(17px,4.8vw,20px)}
+.race-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:700}
+.race-row .who{width:clamp(92px,28vw,118px);flex:none;white-space:nowrap;font-size:15px}
+.race-track{flex:1;min-width:0;background:var(--bg);border-radius:999px;height:22px;overflow:hidden}
+.race-fill{height:100%;border-radius:999px;transition:width .6s ease;min-width:6px}
+.race-fill.dat{background:var(--dat)} .race-fill.dang{background:var(--dang)}
+.race-num{width:74px;flex:none;text-align:right}
+.gift{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
+.gift:first-of-type{border-top:none}
+.gift .g-ico{font-size:30px;flex:none}
+.gift .g-main{flex:1;min-width:0}
+.gift .g-label{font-weight:700;overflow-wrap:anywhere}
+.gift .g-need{color:var(--muted);font-size:14px}
+.gift .g-state{font-weight:800;font-size:14px;text-align:right;flex:none}
+.gift.done .g-state{color:var(--good)}
+.parent-link{display:block;width:100%;margin-top:16px;background:transparent;color:var(--muted);
+  font-size:15px;font-weight:700;min-height:52px;border-radius:16px;border:2px dashed var(--line)}
+/* chọn trò + cấp độ */
+.group-title{font-size:clamp(17px,4.8vw,20px);font-weight:800;margin:20px 2px 4px}
+.mode-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.mode-btn{display:flex;align-items:center;gap:clamp(10px,3vw,16px);width:100%;text-align:left;background:var(--card);
+  border-radius:24px;padding:clamp(13px,3.6vw,18px);box-shadow:var(--shadow);border:3px solid var(--line);min-height:80px}
+.mode-btn .m-ico{font-size:clamp(34px,10vw,46px);flex:none;line-height:1.1}
+.mode-btn .m-main{flex:1;min-width:0}
+.mode-btn .m-title{font-size:clamp(17px,5vw,20px);font-weight:800;line-height:1.3}
+.mode-btn .m-desc{color:var(--muted);font-size:clamp(13px,3.8vw,15px);margin-top:2px;line-height:1.4}
+.mode-btn .m-level{flex:none;text-align:center;font-size:13px;font-weight:800;color:var(--muted);line-height:1.5}
+.mode-btn .m-level .dots{font-size:16px;letter-spacing:2px;color:var(--star)}
+.back-btn{background:var(--card);border:2px solid var(--line);border-radius:999px;flex:none;
+  min-height:52px;padding:8px 16px;font-size:16px;font-weight:800;box-shadow:var(--shadow)}
+.screen-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.screen-head h2{margin:0;font-size:clamp(20px,6vw,26px);line-height:1.3}
+.level-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.level-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);
+  border-radius:24px;padding:clamp(14px,4vw,20px);box-shadow:var(--shadow);border:3px solid var(--line);min-height:88px}
+.level-btn.lv1{border-color:var(--good)} .level-btn.lv2{border-color:var(--star)} .level-btn.lv3{border-color:var(--dat)}
+.level-btn.locked{opacity:.62;border-style:dashed}
+.level-btn .l-ico{font-size:clamp(34px,10vw,46px);flex:none;line-height:1.1}
+.level-btn .l-main{flex:1;min-width:0}
+.level-btn .l-title{font-size:clamp(19px,5.4vw,23px);font-weight:800}
+.level-btn .l-desc{color:var(--muted);font-size:clamp(13px,3.8vw,15px);margin-top:2px;line-height:1.45}
+.level-btn .l-reward{flex:none;font-weight:800;font-size:15px;text-align:center;line-height:1.5}
+.level-badge{display:inline-block;background:var(--star);color:#17324f;border-radius:999px;
+  padding:3px 12px;font-size:14px;font-weight:800;vertical-align:middle}
+/* game */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;flex-wrap:wrap}
+.hud .hearts{font-size:clamp(16px,5vw,21px);letter-spacing:2px;white-space:nowrap}
+.hud .score{font-weight:800;font-size:16px;background:var(--card);border-radius:999px;
+  padding:8px 14px;box-shadow:var(--shadow);white-space:nowrap}
+.progress{height:14px;background:var(--card);border-radius:999px;overflow:hidden;box-shadow:var(--shadow)}
+.progress-fill{height:100%;background:var(--star);border-radius:999px;transition:width .4s ease}
+.game-layout{display:block}
+.q-card{background:var(--card);border-radius:var(--radius);padding:clamp(14px,4vw,22px) clamp(12px,3.6vw,18px);
+  box-shadow:var(--shadow);margin-top:14px;text-align:center;min-width:0}
+.q-top{display:flex;align-items:flex-start;gap:10px}
+.q-prompt{flex:1;min-width:0;font-size:clamp(19px,5.6vw,24px);font-weight:800;line-height:1.4;text-align:left;padding-top:8px;overflow-wrap:anywhere}
+.speak-btn{flex:none;background:var(--star);border-radius:50%;width:clamp(52px,15vw,62px);height:clamp(52px,15vw,62px);font-size:27px;box-shadow:var(--shadow)}
+.q-visual{font-size:clamp(30px,9.5vw,50px);line-height:1.4;margin:14px 0 4px;overflow-wrap:anywhere;word-break:break-word}
+.q-visual .op{font-weight:800;color:var(--muted);padding:0 4px}
+.q-visual .faded{opacity:.28;filter:grayscale(1)}
+.q-visual .group{display:inline-block;max-width:100%}
+.q-visual .big-letter{font-size:clamp(56px,18vw,84px);font-weight:800;line-height:1.15}
+.q-eq{font-size:clamp(30px,9.5vw,44px);font-weight:800;letter-spacing:1px;margin-top:10px;overflow-wrap:anywhere}
+.q-story{font-size:clamp(18px,5.2vw,22px);line-height:1.55;font-weight:600;text-align:left;margin:8px 2px;overflow-wrap:anywhere}
+.q-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+.q-words span{background:var(--bg);border:2px dashed var(--line);border-radius:14px;
+  padding:8px 14px;font-size:clamp(18px,5.4vw,23px);font-weight:800}
+.options{display:grid;gap:clamp(10px,3vw,15px);margin-top:16px}
+.options.cols1{grid-template-columns:1fr}
+.options.cols2{grid-template-columns:1fr 1fr}
+.options.cols3{grid-template-columns:repeat(3,1fr)}
+.options.cols4{grid-template-columns:repeat(4,1fr)}
+.opt{background:var(--btn);border:3px solid var(--line);border-radius:22px;min-height:clamp(68px,19vw,88px);
+  font-size:clamp(26px,8.4vw,36px);font-weight:800;padding:12px 6px;box-shadow:var(--shadow);line-height:1.3;
+  overflow-wrap:anywhere;min-width:0}
+.opt.small{font-size:clamp(20px,6.4vw,27px)}
+.opt.text{font-size:clamp(18px,5.2vw,23px);min-height:64px;padding:12px 10px;line-height:1.4}
+.opt .opt-sub{display:block;font-size:15px;color:var(--muted);font-weight:700;margin-top:4px}
+.opt .shape-sym{font-size:clamp(40px,12vw,58px);line-height:1.15}
+.opt.correct{background:#dcfce7;border-color:var(--good);color:#14532d}
+.opt.wrong{background:#fee2e2;border-color:var(--bad);color:#7f1d1d;animation:shake .4s}
+.opt:disabled{opacity:1;cursor:default}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hint-btn{margin-top:16px;background:var(--dat-soft);border:2px dashed var(--dat);color:var(--ink);
+  border-radius:999px;min-height:52px;padding:8px 20px;font-size:16px;font-weight:800}
+.hint-box{margin-top:12px;background:var(--dat-soft);border-radius:16px;padding:14px;font-size:17px;line-height:1.5;text-align:left}
+.feedback{margin-top:16px;border-radius:22px;padding:16px;text-align:center;font-size:clamp(18px,5.2vw,21px);font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.feedback.good{background:#dcfce7;color:#14532d}
+.feedback.bad{background:#fee2e2;color:#7f1d1d}
+.next-btn{margin-top:14px;width:100%;background:var(--ink);color:#fff;border-radius:20px;
+  min-height:64px;font-size:20px;font-weight:800}
+@media (prefers-color-scheme: dark){ .next-btn{background:#f5b301;color:#17324f} }
+.combo{color:var(--dat);font-weight:800}
+/* ===== Tiếng Anh: học từ mới -> luyện nhẹ -> ôn lại ===== */
+.en-phase{display:inline-block;background:var(--dang-soft);border:2px solid var(--dang);
+  border-radius:999px;padding:4px 14px;font-size:15px;font-weight:800;margin:6px 0 2px}
+.en-card{background:var(--card);border-radius:var(--radius);padding:clamp(16px,4.5vw,26px) clamp(14px,4vw,22px);
+  box-shadow:var(--shadow);margin-top:14px;text-align:center;border:3px solid var(--dang)}
+.en-emoji{font-size:clamp(84px,26vw,128px);line-height:1.15}
+.en-big-num{font-size:clamp(72px,22vw,110px);font-weight:800;line-height:1.1}
+.en-stars-row{font-size:clamp(22px,7vw,32px);line-height:1.3;overflow-wrap:anywhere}
+.en-word{font-size:clamp(44px,13vw,68px);font-weight:800;line-height:1.2;margin-top:6px;overflow-wrap:anywhere}
+.en-word.sentence{font-size:clamp(30px,9vw,46px)}
+.en-phon{color:var(--muted);font-size:clamp(18px,5.4vw,23px);font-weight:700;margin-top:2px}
+.en-vi{font-size:clamp(24px,7vw,32px);font-weight:800;margin-top:8px;line-height:1.35}
+.en-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.en-btn{border-radius:20px;min-height:64px;font-size:clamp(17px,5vw,20px);font-weight:800;padding:10px 8px;box-shadow:var(--shadow)}
+.en-btn.listen{background:var(--star);color:#17324f;grid-column:1/-1}
+.en-btn.read{background:var(--dang-soft);border:3px solid var(--dang);color:var(--ink)}
+.en-btn.mic{background:var(--dang);color:#fff;grid-column:1/-1;min-height:80px;
+  font-size:clamp(21px,6.2vw,26px);border:4px solid var(--star)}
+.en-btn.mic.listening{background:#dc2626;animation:micPulse .9s ease-in-out infinite}
+.en-btn.mic:disabled{opacity:.55;cursor:default}
+@keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.en-btn.next{background:var(--dang);color:#fff;grid-column:1/-1;min-height:70px;font-size:clamp(19px,5.6vw,22px)}
+.en-btn.next:disabled{opacity:.42;cursor:default;box-shadow:none}
+.en-btn.skip,.en-btn.parent-ok{background:var(--card);border:3px dashed var(--muted);color:var(--ink);
+  grid-column:1/-1;min-height:58px;font-size:clamp(16px,4.8vw,19px)}
+.en-btn.parent-ok{border-style:solid;border-color:var(--good);background:#dcfce7;color:#14532d}
+.en-btn.prev{background:var(--card);border:3px solid var(--line);color:var(--ink);grid-column:1/-1;min-height:54px}
+.read-bubble{margin-top:14px;background:var(--dang-soft);border-radius:18px;padding:14px;
+  font-size:clamp(17px,5vw,20px);font-weight:800;line-height:1.45}
+.read-bubble.good{background:#dcfce7;color:#14532d}
+.read-bubble.try{background:#fef9c3;color:#713f12}
+.read-bubble.listening{background:#fee2e2;color:#7f1d1d}
+.heard-small{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--muted)}
+.read-bubble.good .heard-small,.read-bubble.try .heard-small{color:inherit;opacity:.75}
+.en-level-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.en-level-btn{border-radius:18px;min-height:60px;font-size:17px;font-weight:800;padding:10px;
+  background:var(--bg);border:3px solid var(--line);color:var(--ink)}
+.en-level-btn.selected{border-color:var(--dang);background:var(--dang-soft)}
+.opt-wrap{position:relative;min-width:0}
+.opt-wrap .opt{width:100%;height:100%;padding-right:44px}
+.opt-speak{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;
+  background:var(--star);font-size:19px;box-shadow:var(--shadow);line-height:1;padding:0}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,16px);margin-top:16px}
+.match-col{display:grid;gap:12px;align-content:start}
+.match-row{position:relative;min-width:0}
+.match-btn{width:100%;background:var(--btn);border:3px solid var(--line);border-radius:20px;
+  min-height:clamp(64px,18vw,84px);font-size:clamp(19px,5.6vw,25px);font-weight:800;padding:10px 8px;
+  box-shadow:var(--shadow);line-height:1.3;overflow-wrap:anywhere}
+.match-row .match-btn{padding-right:44px}
+.match-btn .m-emoji{font-size:clamp(34px,10vw,46px);display:block;line-height:1.2}
+.match-btn .m-vi{display:block;font-size:15px;color:var(--muted);font-weight:700}
+.match-btn.selected{border-color:var(--star);background:var(--dat-soft)}
+.match-btn.matched{background:#dcfce7;border-color:var(--good);color:#14532d;opacity:.85}
+.match-btn.wrong{background:#fee2e2;border-color:var(--bad);animation:shake .4s}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.review-card{background:var(--card);border:3px solid var(--line);border-radius:22px;
+  padding:16px 10px;box-shadow:var(--shadow);text-align:center;width:100%}
+.review-card .r-emoji{font-size:clamp(44px,13vw,60px);line-height:1.2}
+.review-card .r-en{font-size:clamp(20px,6vw,26px);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.review-card .r-phon{color:var(--muted);font-size:15px;font-weight:700}
+.review-card .r-vi{font-size:16px;font-weight:700;margin-top:2px}
+@media (min-width:700px){ .review-grid{grid-template-columns:repeat(3,1fr)} }
+@media (max-height:560px){
+  .en-emoji{font-size:clamp(56px,20vh,84px)}
+  .en-word{font-size:clamp(34px,11vh,52px)}
+  .en-card{padding:12px;margin-top:10px}
+  .en-btn{min-height:54px}
+  .match-btn{min-height:54px}
+}
+/* end */
+.end-card{background:var(--card);border-radius:28px;padding:clamp(18px,5vw,30px) clamp(14px,4vw,22px);text-align:center;box-shadow:var(--shadow);margin-top:18px}
+.end-ico{font-size:clamp(54px,16vw,78px);line-height:1.15}
+.end-title{font-size:clamp(23px,6.6vw,29px);font-weight:800;margin:8px 0;line-height:1.35}
+.end-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.stat{background:var(--bg);border-radius:18px;padding:12px 16px;min-width:100px;flex:1;max-width:170px}
+.stat .s-num{font-size:clamp(21px,6vw,27px);font-weight:800}
+.stat .s-lab{color:var(--muted);font-size:14px;font-weight:700}
+.unlock-banner{background:var(--dat-soft);border:3px dashed var(--star);border-radius:20px;
+  padding:14px;font-size:clamp(17px,5vw,20px);font-weight:800;line-height:1.45;margin:14px 0}
+.big-btn{width:100%;border-radius:20px;min-height:64px;font-size:clamp(18px,5.2vw,20px);font-weight:800;color:#fff;margin-top:12px;padding:10px}
+.big-btn.dat{background:var(--dat)} .big-btn.dang{background:var(--dang)}
+.big-btn.next-level{background:var(--star);color:#17324f}
+.big-btn.ghost{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.end-btns{display:grid;grid-template-columns:1fr;gap:0}
+/* parent */
+.lock-q{font-size:clamp(34px,11vw,46px);font-weight:800;text-align:center;margin:18px 0}
+.field{margin:12px 0}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+.field input{width:100%;font-size:19px;padding:14px;border-radius:16px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);min-height:56px;font-family:inherit}
+.gift-edit{display:grid;grid-template-columns:110px 1fr;gap:10px;margin:10px 0}
+.gift-edit input{font-size:17px;padding:12px;border-radius:14px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);min-height:54px;font-family:inherit;width:100%;min-width:0}
+.danger-btn{width:100%;background:#fee2e2;color:#7f1d1d;border:2px solid var(--bad);
+  border-radius:18px;min-height:58px;font-size:17px;font-weight:800;margin-top:10px;padding:10px}
+.save-btn{width:100%;background:var(--good);color:#fff;border-radius:18px;min-height:60px;
+  font-size:18px;font-weight:800;margin-top:14px;padding:10px}
+.note{color:var(--muted);font-size:14px;line-height:1.55}
+.sync-code{font-size:clamp(24px,7vw,32px);font-weight:800;letter-spacing:2px;text-align:center;
+  background:var(--bg);border:3px dashed var(--dang);border-radius:18px;padding:14px 8px;margin:12px 0;overflow-wrap:anywhere}
+.sync-status{font-weight:800;font-size:16px;margin:10px 0;line-height:1.5}
+.sync-row{display:grid;grid-template-columns:1fr;gap:0}
+@media (min-width:700px){ .sync-row{grid-template-columns:1fr 1fr;gap:12px} }
+.sync-choice{display:grid;gap:10px;margin-top:12px}
+.sync-choice button{width:100%;border-radius:18px;min-height:58px;font-size:17px;font-weight:800;padding:10px 14px;text-align:left;line-height:1.4}
+.sync-choice .choice-merge{background:var(--good);color:#fff}
+.sync-choice .choice-plain{background:var(--bg);border:2px solid var(--line);color:var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-weight:800;font-size:16px;
+  box-shadow:var(--shadow);z-index:50;max-width:92vw;text-align:center}
+.star-burst{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.star-burst span{position:absolute;font-size:34px;animation:burst 1.15s ease-out forwards}
+@keyframes burst{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-46vh) scale(1.25) rotate(40deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+
+/* ===== Tự thích ứng theo khổ máy ===== */
+/* Màn rất hẹp */
+@media (max-width:350px){
+  .kids{grid-template-columns:1fr}
+  .options.cols4{grid-template-columns:repeat(3,1fr)}
+  .race-row .who{width:88px;font-size:14px}
+  .gift-edit{grid-template-columns:88px 1fr}
+}
+/* Màn rộng (máy tính bảng, máy tính): dùng hết chiều ngang, lưới 2 cột */
+@media (min-width:700px){
+  .wrap{max-width:880px}
+  .mode-grid,.level-grid{grid-template-columns:1fr 1fr}
+  .end-btns{grid-template-columns:1fr 1fr;gap:12px}
+  .options.textopts.cols2{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1024px){
+  .wrap{max-width:980px}
+  .mode-grid{grid-template-columns:1fr 1fr 1fr}
+}
+/* Khổ ngang kiểu 5:4 / 6:4 (xoay ngang, máy tính bảng nhỏ):
+   câu hỏi bên trái, đáp án bên phải để không bị cắt nút ở màn thấp */
+@media (min-aspect-ratio:5/4) and (min-width:540px){
+  .wrap{max-width:min(1020px,100%)}
+  .mode-grid,.level-grid{grid-template-columns:1fr 1fr}
+  .game-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:16px;align-items:start}
+  .game-layout .options{margin-top:14px}
+  .kid-face{font-size:clamp(40px,9vh,60px)}
+}
+/* Màn thấp (khổ dọc ngắn / ngang thấp): thu gọn khoảng cách, giữ nút đủ to để chạm */
+@media (max-height:560px){
+  .wrap{padding-top:10px;padding-bottom:22px}
+  .topbar{margin-bottom:8px}
+  .kid-face{font-size:40px}
+  .kid-card{padding:12px 10px}
+  .mode-btn{min-height:64px;padding:10px 14px}
+  .mode-btn .m-ico{font-size:32px}
+  .level-btn{min-height:70px;padding:10px 14px}
+  .q-card{padding:12px;margin-top:10px}
+  .q-visual{font-size:clamp(26px,8vh,40px);margin:8px 0 2px}
+  .q-eq{font-size:clamp(26px,8vh,38px)}
+  .q-story{font-size:clamp(16px,4.6vh,20px)}
+  .opt{min-height:56px;padding:8px 6px}
+  .opt.text{min-height:52px}
+  .opt .shape-sym{font-size:38px}
+  .speak-btn{width:50px;height:50px;font-size:23px}
+  .end-ico{font-size:48px}
+  .big-btn{min-height:56px}
+  .panel{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+/* ===== Dữ liệu lưu trên máy — dùng trong file tải về, không cần mạng ===== */
+var STORE_KEY = "app-hoc-duy-dat-duy-dang-v1";
+var KIDS = {
+  dat:  { id:"dat",  name:"Duy Đạt",  cls:"Mầm non", face:"🦁", color:"dat" },
+  dang: { id:"dang", name:"Duy Đăng", cls:"Lớp 2",   face:"🐯", color:"dang" }
+};
+var LEVEL_INFO=[
+  {lv:1, ico:"🌱", name:"Cấp 1 · Dễ",  reward:10},
+  {lv:2, ico:"⭐", name:"Cấp 2 · Vừa", reward:12},
+  {lv:3, ico:"🔥", name:"Cấp 3 · Khó", reward:15}
+];
+var DEFAULT_DATA = {
+  stars: { dat:0, dang:0 },
+  gifts: [
+    { stars:50,  label:"Chọn món ăn cuối tuần" },
+    { stars:100, label:"Thêm 15 phút xem hoạt hình" },
+    { stars:200, label:"Một món quà nhỏ / đi chơi" }
+  ],
+  sound: true,
+  sfx: true,
+  enSpeakRequired: true,
+  enSpeakLevel: "easy",
+  levels: { dat:{}, dang:{} },
+  updatedAt: 0, giftsUpdatedAt: 0, settingsUpdatedAt: 0,
+  starsEpochDat: 0, starsEpochDang: 0, levelsEpochDat: 0, levelsEpochDang: 0
+};
+function loadData(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){ var d = JSON.parse(raw);
+      if(d && d.stars && d.gifts){
+        if(d.sound===undefined) d.sound=true;
+        if(d.sfx===undefined) d.sfx=true;
+        if(d.enSpeakRequired===undefined) d.enSpeakRequired=true;
+        if(d.enSpeakLevel!=="easy"&&d.enSpeakLevel!=="medium") d.enSpeakLevel="easy";
+        if(!d.levels) d.levels={dat:{},dang:{}};
+        if(!d.levels.dat) d.levels.dat={};
+        if(!d.levels.dang) d.levels.dang={};
+        ["updatedAt","giftsUpdatedAt","settingsUpdatedAt","starsEpochDat","starsEpochDang","levelsEpochDat","levelsEpochDang"].forEach(function(k){
+          if(typeof d[k]!=="number") d[k]=0;
+        });
+        return d;
+      } }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+var data = loadData();
+var syncSuppress=false;
+function settingsSnap(){ return JSON.stringify([data.sound,data.sfx,data.enSpeakRequired!==false,data.enSpeakLevel||"easy"]); }
+function saveData(){
+  if(!syncSuppress){
+    var now=Date.now();
+    data.updatedAt=now;
+    /* Chỉ đóng dấu thời gian cho mốc quà / cài đặt khi chính chúng thay đổi,
+       để máy đang chơi không ghi đè cài đặt bố mẹ vừa sửa ở máy khác. */
+    try{
+      var g=JSON.stringify(data.gifts), s=settingsSnap();
+      if(syncMeta.giftsSnap!==undefined && syncMeta.giftsSnap!==g) data.giftsUpdatedAt=now;
+      if(syncMeta.settingsSnap!==undefined && syncMeta.settingsSnap!==s) data.settingsUpdatedAt=now;
+      syncMeta.giftsSnap=g; syncMeta.settingsSnap=s; saveSyncMeta();
+    }catch(e){}
+  }
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+  if(!syncSuppress) scheduleSyncPush();
+}
+function unlockedLevel(kidId,modeId){
+  var v=(data.levels[kidId]||{})[modeId];
+  return (v>=1&&v<=3)?v:1;
+}
+function setUnlocked(kidId,modeId,lv){
+  if(!data.levels[kidId]) data.levels[kidId]={};
+  if(lv>unlockedLevel(kidId,modeId)){ data.levels[kidId][modeId]=lv; saveData(); return true; }
+  return false;
+}
+
+/* ===== Đồng bộ gia đình qua Supabase (mã gia đình) =====
+   Sao / cấp độ / mốc quà của hai bé được lưu ở kho chung; máy nào nhập
+   đúng mã gia đình thì cùng một kết quả. Mã chỉ lưu trên máy này,
+   không đồng bộ mã. Không có mạng app vẫn chơi bình thường. */
+var SUPABASE_URL="https://xqkpjhyhwzbsyguwknkz.supabase.co";
+var SUPABASE_KEY="sb_publishable_1I0SPCLl16H1tt6cLnEK2A_9PN9EtlN";
+var SYNC_APP_ID="hoc";
+var SYNC_CODE_KEY="app-hoc-family-code-v1";
+var SYNC_META_KEY="app-hoc-sync-meta-v1";
+var syncMeta={};
+try{ syncMeta=JSON.parse(localStorage.getItem(SYNC_META_KEY)||"{}")||{}; }catch(e){ syncMeta={}; }
+if(syncMeta.giftsSnap===undefined) syncMeta.giftsSnap=JSON.stringify(data.gifts);
+if(syncMeta.settingsSnap===undefined) syncMeta.settingsSnap=settingsSnap();
+/* Bản cũ chưa có cài đặt đọc theo tiếng Anh: nâng dấu cài đặt, không coi là bố mẹ vừa sửa */
+if(syncMeta.settingsSnap===JSON.stringify([data.sound,data.sfx])) syncMeta.settingsSnap=settingsSnap();
+function saveSyncMeta(){ try{ localStorage.setItem(SYNC_META_KEY,JSON.stringify(syncMeta)); }catch(e){} }
+saveSyncMeta();
+function familyCode(){
+  try{ return (localStorage.getItem(SYNC_CODE_KEY)||"").trim().toUpperCase(); }catch(e){ return ""; }
+}
+function setFamilyCode(code){
+  try{
+    if(code) localStorage.setItem(SYNC_CODE_KEY,code);
+    else localStorage.removeItem(SYNC_CODE_KEY);
+  }catch(e){}
+}
+var syncState="idle"; /* idle | syncing | ok | waiting | error */
+var syncPushTimer=null, syncBusy=false, syncAgain=false;
+var pendingRemote=null, pendingCode="";
+function syncHeaders(extra){
+  var h={ "apikey":SUPABASE_KEY, "Authorization":"Bearer "+SUPABASE_KEY };
+  if(extra) for(var k in extra) h[k]=extra[k];
+  return h;
+}
+function normalizeData(d){
+  if(!d || typeof d!=="object") return null;
+  var out=JSON.parse(JSON.stringify(DEFAULT_DATA));
+  if(d.stars){
+    out.stars.dat=Math.max(0,parseInt(d.stars.dat,10)||0);
+    out.stars.dang=Math.max(0,parseInt(d.stars.dang,10)||0);
+  }
+  if(Array.isArray(d.gifts) && d.gifts.length){
+    out.gifts=d.gifts.filter(function(g){ return g && g.label; }).map(function(g){
+      return { stars:Math.max(1,parseInt(g.stars,10)||50), label:String(g.label) };
+    });
+    if(!out.gifts.length) out.gifts=JSON.parse(JSON.stringify(DEFAULT_DATA.gifts));
+  }
+  if(d.sound!==undefined) out.sound=!!d.sound;
+  if(d.sfx!==undefined) out.sfx=!!d.sfx;
+  if(d.enSpeakRequired!==undefined) out.enSpeakRequired=!!d.enSpeakRequired;
+  if(d.enSpeakLevel==="easy"||d.enSpeakLevel==="medium") out.enSpeakLevel=d.enSpeakLevel;
+  if(d.levels){
+    ["dat","dang"].forEach(function(kid){
+      if(d.levels[kid]) for(var m in d.levels[kid]){
+        var v=parseInt(d.levels[kid][m],10);
+        if(v>=1&&v<=3) out.levels[kid][m]=v;
+      }
+    });
+  }
+  ["updatedAt","giftsUpdatedAt","settingsUpdatedAt","starsEpochDat","starsEpochDang","levelsEpochDat","levelsEpochDang"].forEach(function(k){
+    out[k]=(typeof d[k]==="number")?d[k]:0;
+  });
+  if(d.history && typeof d.history==="object") out.history=d.history;
+  return out;
+}
+/* Gộp an toàn: không bao giờ mất sao hay cấp độ đã mở.
+   Mốc quà / cài đặt lấy bản bố mẹ sửa mới hơn.
+   Riêng khi bố mẹ chủ động xóa sao / khóa cấp độ (epoch mới hơn)
+   thì tôn trọng lần xóa đó. */
+function mergeData(local,remote){
+  var out=normalizeData(local), r=normalizeData(remote);
+  if(!r) return out;
+  ["dat","dang"].forEach(function(kid){
+    var se="starsEpoch"+(kid==="dat"?"Dat":"Dang");
+    if(r[se]>out[se]){ out.stars[kid]=r.stars[kid]; out[se]=r[se]; }
+    else if(r[se]===out[se]) out.stars[kid]=Math.max(out.stars[kid],r.stars[kid]);
+    var le="levelsEpoch"+(kid==="dat"?"Dat":"Dang");
+    if(r[le]>out[le]){ out.levels[kid]=r.levels[kid]; out[le]=r[le]; }
+    else if(r[le]===out[le]){
+      for(var m in r.levels[kid])
+        out.levels[kid][m]=Math.max(out.levels[kid][m]||1,r.levels[kid][m]);
+    }
+  });
+  if(r.giftsUpdatedAt>out.giftsUpdatedAt){ out.gifts=r.gifts; out.giftsUpdatedAt=r.giftsUpdatedAt; }
+  if(r.settingsUpdatedAt>out.settingsUpdatedAt){
+    out.sound=r.sound; out.sfx=r.sfx;
+    out.enSpeakRequired=r.enSpeakRequired; out.enSpeakLevel=r.enSpeakLevel;
+    out.settingsUpdatedAt=r.settingsUpdatedAt;
+  }
+  if(r.history){
+    out.history=out.history||{};
+    for(var day in r.history){
+      var a=out.history[day], b=r.history[day];
+      if(typeof b==="number") out.history[day]=Math.max(typeof a==="number"?a:0,b);
+      else if(b && typeof b==="object"){
+        out.history[day]=a&&typeof a==="object"?a:{};
+        for(var f in b) if(typeof b[f]==="number")
+          out.history[day][f]=Math.max(out.history[day][f]||0,b[f]);
+      }
+    }
+  }
+  out.updatedAt=Math.max(out.updatedAt,r.updatedAt);
+  return out;
+}
+function applyData(d){
+  data=normalizeData(d)||data;
+  syncSuppress=true;
+  syncMeta.giftsSnap=JSON.stringify(data.gifts);
+  syncMeta.settingsSnap=settingsSnap();
+  saveSyncMeta();
+  saveData();
+  syncSuppress=false;
+}
+/* Chỉ đồng bộ qua hàm máy chủ (RPC) kiểm tra mã gia đình phía kho dữ liệu:
+   family_sync_get / family_sync_put. Bảng family_sync đã khóa quyền truy cập
+   trực tiếp của anon, app không đọc/ghi thẳng vào bảng. */
+function rpcCall(name,args){
+  return fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{
+    method:"POST",
+    headers:syncHeaders({ "Content-Type":"application/json" }),
+    body:JSON.stringify(args)
+  }).then(function(res){
+    if(!res.ok) throw new Error("rpc "+res.status);
+    return res.text();
+  }).then(function(text){ return text?JSON.parse(text):null; });
+}
+function fetchRemote(code){
+  return rpcCall("family_sync_get",{p_code:code,p_app:SYNC_APP_ID}).then(function(d){
+    return d?normalizeData(d):null;
+  });
+}
+function pushRemote(code,payload){
+  return rpcCall("family_sync_put",{p_code:code,p_app:SYNC_APP_ID,p_data:payload})
+    .then(function(){});
+}
+function syncStatusText(){
+  if(!familyCode()) return "⚪ Chưa kết nối mã gia đình. Kết nối xong, sao của hai bé sẽ tự đồng bộ giữa các máy và bản web.";
+  if(syncState==="syncing") return "🔄 Đang đồng bộ…";
+  if(syncState==="waiting") return "🕐 Đang chờ mạng — bé cứ chơi bình thường, có mạng app sẽ tự đồng bộ.";
+  if(syncState==="error") return "⚠️ Chưa đồng bộ được lúc này. Bố mẹ kiểm tra mạng rồi bấm “Đồng bộ ngay” nhé. Dữ liệu trên máy vẫn an toàn.";
+  if(syncMeta.lastSyncAt){
+    var d=new Date(syncMeta.lastSyncAt);
+    var hh=("0"+d.getHours()).slice(-2), mm=("0"+d.getMinutes()).slice(-2);
+    return "✅ Đã đồng bộ lúc "+hh+":"+mm+" ngày "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+".";
+  }
+  return "🔄 Đã kết nối mã gia đình, đang chờ lần đồng bộ đầu tiên.";
+}
+function refreshSyncUI(){
+  var el=document.getElementById("syncStatus");
+  if(el) el.textContent=syncStatusText();
+}
+/* Kéo về + gộp + đẩy bản gộp lên. Trả về Promise<boolean thành công>. */
+function syncNow(){
+  var code=familyCode();
+  if(!code) return Promise.resolve(false);
+  if(syncBusy){ syncAgain=true; return Promise.resolve(false); }
+  if(typeof navigator!=="undefined" && navigator.onLine===false){
+    syncState="waiting"; syncMeta.pending=true; saveSyncMeta(); refreshSyncUI();
+    return Promise.resolve(false);
+  }
+  syncBusy=true; syncState="syncing"; refreshSyncUI();
+  return fetchRemote(code).then(function(remote){
+    var merged=remote?mergeData(data,remote):normalizeData(data);
+    applyData(merged);
+    return pushRemote(code,merged);
+  }).then(function(){
+    syncBusy=false; syncState="ok";
+    syncMeta.lastSyncAt=Date.now(); syncMeta.pending=false; saveSyncMeta();
+    refreshSyncUI();
+    /* Đang ở màn hình chính thì vẽ lại để thấy sao mới ngay;
+       đang chơi dở thì không làm gián đoạn bé. */
+    if(document.getElementById("kid-dat") && typeof renderHome==="function") renderHome();
+    if(syncAgain){ syncAgain=false; return syncNow(); }
+    return true;
+  }).catch(function(){
+    syncBusy=false;
+    syncState=(typeof navigator!=="undefined" && navigator.onLine===false)?"waiting":"error";
+    syncMeta.pending=true; saveSyncMeta(); refreshSyncUI();
+    return false;
+  });
+}
+function scheduleSyncPush(){
+  if(!familyCode()) return;
+  syncMeta.pending=true; saveSyncMeta();
+  if(syncPushTimer) clearTimeout(syncPushTimer);
+  syncPushTimer=setTimeout(function(){ syncPushTimer=null; syncNow(); },2000);
+}
+function generateFamilyCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", s="";
+  var buf=new Uint32Array(12);
+  try{ window.crypto.getRandomValues(buf); }
+  catch(e){ for(var j=0;j<12;j++) buf[j]=Math.floor(Math.random()*4294967296); }
+  for(var i=0;i<12;i++){
+    if(i>0&&i%4===0) s+="-";
+    s+=chars[buf[i]%chars.length];
+  }
+  return "HAI-BE-"+s;
+}
+function createFamilyCode(btn){
+  if(btn) btn.disabled=true;
+  var attempt=function(left){
+    var code=generateFamilyCode();
+    return fetchRemote(code).then(function(remote){
+      if(remote && left>0) return attempt(left-1);
+      setFamilyCode(code);
+      syncState="syncing"; refreshSyncUI();
+      return pushRemote(code,normalizeData(data)).then(function(){
+        syncState="ok"; syncMeta.lastSyncAt=Date.now(); syncMeta.pending=false; saveSyncMeta();
+        toast("Đã tạo mã gia đình "+code+" 🎉 Nhập mã này trên máy khác để đồng bộ nhé!");
+        renderParent();
+      });
+    });
+  };
+  attempt(5).catch(function(){
+    if(btn) btn.disabled=false;
+    syncState="error"; refreshSyncUI();
+    toast("Chưa tạo được mã vì chưa có mạng. Bố mẹ thử lại khi có mạng nhé.");
+  });
+}
+function connectFamilyCode(rawCode){
+  var code=String(rawCode||"").trim().toUpperCase().replace(/\s+/g,"");
+  if(!code){ toast("Bố mẹ nhập mã gia đình trước nhé."); return; }
+  syncState="syncing"; refreshSyncUI();
+  fetchRemote(code).then(function(remote){
+    if(!remote){
+      setFamilyCode(code);
+      return pushRemote(code,normalizeData(data)).then(function(){
+        syncState="ok"; syncMeta.lastSyncAt=Date.now(); syncMeta.pending=false; saveSyncMeta();
+        toast("Đã kết nối mã "+code+" và đưa kết quả của máy này lên kho 🎉");
+        renderParent();
+      });
+    }
+    /* Kho đã có dữ liệu: để bố mẹ chọn cách xử lý, không tự ghi đè. */
+    pendingRemote=remote; pendingCode=code; syncState="idle";
+    renderParent();
+    var box=document.getElementById("syncChoice");
+    if(box) box.scrollIntoView({behavior:"smooth",block:"center"});
+  }).catch(function(){
+    syncState="error"; refreshSyncUI();
+    toast("Chưa kết nối được. Bố mẹ kiểm tra mạng và mã gia đình rồi thử lại nhé.");
+  });
+}
+function resolvePendingConnect(choice){
+  if(!pendingRemote || !pendingCode) return;
+  var code=pendingCode, remote=pendingRemote;
+  pendingRemote=null; pendingCode="";
+  var chosen = choice==="remote" ? remote
+             : choice==="local"  ? normalizeData(data)
+             : mergeData(data,remote);
+  applyData(chosen);
+  setFamilyCode(code);
+  syncState="syncing"; refreshSyncUI();
+  pushRemote(code,normalizeData(data)).then(function(){
+    syncState="ok"; syncMeta.lastSyncAt=Date.now(); syncMeta.pending=false; saveSyncMeta();
+    toast("Đã kết nối và đồng bộ xong 🎉 Sao của hai bé giờ giống nhau trên mọi máy.");
+    renderParent();
+  }).catch(function(){
+    syncState="waiting"; syncMeta.pending=true; saveSyncMeta();
+    toast("Đã kết nối mã gia đình. Chưa có mạng nên app sẽ tự đồng bộ khi có mạng nhé.");
+    renderParent();
+  });
+}
+function copyFamilyCode(){
+  var code=familyCode(); if(!code) return;
+  function done(){ toast("Đã sao chép mã "+code+" 📋 Dán mã này vào máy khác trong Góc bố mẹ nhé."); }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done,function(){ fallbackCopy(); });
+      return;
+    }
+  }catch(e){}
+  fallbackCopy();
+  function fallbackCopy(){
+    try{
+      var ta=document.createElement("textarea");
+      ta.value=code; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove(); done();
+    }catch(e){ toast("Mã gia đình của nhà mình là: "+code); }
+  }
+}
+function initSync(){
+  if(familyCode()) syncNow();
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible" && familyCode()) syncNow();
+  });
+  window.addEventListener("online",function(){ if(familyCode()) syncNow(); });
+}
+
+var app = document.getElementById("app");
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function toast(msg){
+  var old=document.querySelector(".toast"); if(old) old.remove();
+  var el=document.createElement("div"); el.className="toast"; el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(function(){ el.remove(); },3000);
+}
+var voiceWarned=false;
+function vietnameseVoice(){
+  try{
+    if(!("speechSynthesis" in window)) return null;
+    var vs=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<vs.length;i++){
+      var lang=(vs[i].lang||"").toLowerCase().replace("_","-");
+      if(lang==="vi"||lang.indexOf("vi-")===0) return vs[i];
+    }
+  }catch(e){}
+  return null;
+}
+function speechText(text){
+  return String(text)
+    .replace(/⭐/g," sao ").replace(/❤️/g," tim ").replace(/🔥/g," ")
+    .replace(/(\d)\s*:\s*(\d)/g,"$1 chia $2").replace(/:/g,". ")
+    .replace(/×/g," nhân ").replace(/−/g," trừ ").replace(/\+/g," cộng ")
+    .replace(/=/g," bằng ").replace(/\bcm\b/g," xăng ti mét ")
+    .replace(/\bkg\b/g," ki lô gam ").replace(/\blít\b/g," lít ")
+    .replace(/[^\p{L}\p{N}\s.,?!()\-]/gu," ")
+    .replace(/\s+/g," ").trim();
+}
+function speak(text,retried,quiet){
+  if(!data.sound) return;
+  var clean=speechText(text);
+  if(!clean) return;
+  /* Ưu tiên giọng đọc tiếng Việt của máy qua cầu nối Android (APK gọi thẳng Google TTS) */
+  try{
+    if(window.AndroidTTS && typeof window.AndroidTTS.speak==="function"){
+      window.AndroidTTS.speak(clean);
+      return;
+    }
+  }catch(e){}
+  try{
+    if(!("speechSynthesis" in window)){
+      if(!voiceWarned && !quiet){ voiceWarned=true;
+        toast("Máy này chưa hỗ trợ đọc thành tiếng. Bé vẫn học bằng hình và chữ tiếng Việt nhé."); }
+      return;
+    }
+    var voice=vietnameseVoice();
+    if(!voice){
+      var vs=window.speechSynthesis.getVoices()||[];
+      if(vs.length===0 && !retried){ setTimeout(function(){ speak(text,true,quiet); },400); return; }
+      if(!voiceWarned && !quiet){ voiceWarned=true;
+        toast("Máy chưa có giọng đọc tiếng Việt nên app không đọc bằng giọng nước ngoài. Bố mẹ vào Góc bố mẹ để xem cách cài giọng tiếng Việt nhé."); }
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(clean);
+    u.lang=voice.lang||"vi-VN"; u.voice=voice; u.rate=0.92; u.pitch=1.05;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* Giọng tiếng Anh riêng: tuyệt đối không đọc tiếng Anh bằng giọng Việt.
+   Ưu tiên cầu nối mở rộng speakEn / speak(text,lang) nếu bản APK có;
+   cầu nối cũ speak(text) chỉ dùng cho tiếng Việt nên không gọi ở đây.
+   Còn lại dùng speechSynthesis với giọng en, đọc chậm cho bé nghe rõ. */
+var enVoiceWarned=false;
+function englishVoice(){
+  try{
+    if(!("speechSynthesis" in window)) return null;
+    var vs=window.speechSynthesis.getVoices()||[], fallback=null;
+    for(var i=0;i<vs.length;i++){
+      var lang=(vs[i].lang||"").toLowerCase().replace("_","-");
+      if(lang==="en-us") return vs[i];
+      if(lang==="en"||lang.indexOf("en-")===0) fallback=fallback||vs[i];
+    }
+    return fallback;
+  }catch(e){}
+  return null;
+}
+function speakEnglish(text,retried){
+  if(!data.sound) return;
+  var clean=String(text).replace(/[^\p{L}\p{N}\s.,?!'\-]/gu," ").replace(/\s+/g," ").trim();
+  if(!clean) return;
+  try{
+    if(window.AndroidTTS && typeof window.AndroidTTS.speakEn==="function"){
+      window.AndroidTTS.speakEn(clean); return;
+    }
+    if(window.AndroidTTS && typeof window.AndroidTTS.speak==="function" && window.AndroidTTS.speak.length>=2){
+      window.AndroidTTS.speak(clean,"en-US"); return;
+    }
+  }catch(e){}
+  try{
+    if(!("speechSynthesis" in window)){
+      if(!enVoiceWarned){ enVoiceWarned=true;
+        toast("Máy chưa có giọng đọc tiếng Anh nên phần tiếng Anh tạm không phát tiếng. Bé vẫn nhìn hình và chữ để học nhé."); }
+      return;
+    }
+    var voice=englishVoice();
+    if(!voice){
+      var vs=window.speechSynthesis.getVoices()||[];
+      if(vs.length===0 && !retried){ setTimeout(function(){ speakEnglish(text,true); },400); return; }
+      if(!enVoiceWarned){ enVoiceWarned=true;
+        toast("Máy chưa có giọng đọc tiếng Anh nên app không đọc bằng giọng Việt. Bố mẹ cài thêm giọng tiếng Anh trong phần chuyển văn bản thành giọng nói nhé."); }
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(clean);
+    u.lang=voice.lang||"en-US"; u.voice=voice; u.rate=0.78; u.pitch=1.05;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function updateVoiceStatus(){
+  var el=document.getElementById("voiceStatus"); if(!el) return;
+  if(window.AndroidTTS && typeof window.AndroidTTS.speak==="function"){
+    el.innerHTML="✅ App đang dùng giọng đọc tiếng Việt của máy (Google).";
+    return;
+  }
+  var v=vietnameseVoice();
+  el.innerHTML=v
+    ? "✅ Máy đã có giọng đọc tiếng Việt ("+esc(v.name)+"). App chỉ đọc bằng giọng tiếng Việt này."
+    : "⚠️ Máy chưa có giọng đọc tiếng Việt. App sẽ <b>không</b> đọc bằng giọng tiếng Trung hay tiếng nước ngoài, nên tạm thời không phát tiếng đọc. Bố mẹ cài giọng tiếng Việt theo hướng dẫn dưới đây nhé.";
+}
+if("speechSynthesis" in window){
+  try{ window.speechSynthesis.getVoices(); }catch(e){}
+  window.speechSynthesis.onvoiceschanged=function(){ voiceWarned=false; updateVoiceStatus(); };
+}
+var speakTimer=null;
+function stopSpeak(){
+  if(speakTimer){ clearTimeout(speakTimer); speakTimer=null; }
+  if(typeof clearEnTimers==="function") clearEnTimers();
+  try{ if(window.AndroidTTS && typeof window.AndroidTTS.stop==="function") window.AndroidTTS.stop(); }catch(e){}
+  try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+}
+function speakLater(text,delay,quiet){
+  if(speakTimer) clearTimeout(speakTimer);
+  speakTimer=setTimeout(function(){ speakTimer=null; speak(text,false,quiet); },delay);
+}
+/* ===== Âm thanh chúc mừng / báo sai tạo trực tiếp bằng WebAudio ===== */
+var audioCtx=null;
+function ensureAudio(){
+  if(data.sfx===false) return null;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(ctx,freq,delay,dur,type,vol,slideTo){
+  var t=ctx.currentTime+delay;
+  var osc=ctx.createOscillator(), g=ctx.createGain();
+  osc.type=type||"triangle";
+  osc.frequency.setValueAtTime(freq,t);
+  if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.16,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(t); osc.stop(t+dur+0.05);
+}
+function noiseBurst(ctx,delay,dur,vol,freq){
+  var t=ctx.currentTime+delay;
+  var len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  var buffer=ctx.createBuffer(1,len,ctx.sampleRate);
+  var ch=buffer.getChannelData(0);
+  for(var i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource(); src.buffer=buffer;
+  var filter=ctx.createBiquadFilter(); filter.type="bandpass";
+  filter.frequency.value=freq||1600; filter.Q.value=0.9;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol||0.12,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+  src.start(t);
+}
+function claps(ctx,at){ for(var i=0;i<3;i++) noiseBurst(ctx,at+i*0.16,0.09,0.14,1700); }
+function playPop(){
+  var ctx=ensureAudio(); if(!ctx) return;
+  tone(ctx,660,0,0.12,"sine",0.07,920);
+}
+function playCorrect(level){
+  var ctx=ensureAudio(); if(!ctx) return;
+  var notes=[523.25,659.25,783.99,1046.5];
+  for(var i=0;i<notes.length;i++) tone(ctx,notes[i],i*0.09,0.26,"triangle",0.17);
+  tone(ctx,1318.5,0.38,0.34,"sine",0.12);
+  if(level>=2){
+    var extra=[783.99,987.77,1174.66,1567.98];
+    for(var j=0;j<extra.length;j++) tone(ctx,extra[j],0.42+j*0.09,0.3,"triangle",0.16);
+    claps(ctx,0.45);
+  }
+  if(level>=3){
+    noiseBurst(ctx,0.15,0.5,0.1,3200);
+    noiseBurst(ctx,0.55,0.6,0.1,2600);
+    var sparkle=[1567.98,1975.53,2349.32,3135.96];
+    for(var k=0;k<sparkle.length;k++) tone(ctx,sparkle[k],0.7+k*0.11,0.3,"sine",0.1);
+    claps(ctx,0.85);
+  }
+}
+function playWrong(){
+  var ctx=ensureAudio(); if(!ctx) return;
+  tone(ctx,329.63,0,0.2,"sine",0.11,293.66);
+  tone(ctx,261.63,0.17,0.32,"sine",0.11,220);
+}
+function playEndSound(success){
+  var ctx=ensureAudio(); if(!ctx) return;
+  var notes=success?[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5]
+                   :[523.25,659.25,783.99,659.25];
+  for(var i=0;i<notes.length;i++)
+    tone(ctx,notes[i],i*0.14,i===notes.length-1?0.55:0.28,"triangle",0.16);
+  if(success){ claps(ctx,0.3); noiseBurst(ctx,0.8,0.55,0.09,3000); }
+}
+function starBurst(){
+  var box=document.createElement("div"); box.className="star-burst";
+  var icons=["⭐","🌟","✨","🎉"];
+  for(var i=0;i<16;i++){
+    var s=document.createElement("span");
+    s.textContent=pick(icons);
+    s.style.left=(4+Math.random()*90)+"vw";
+    s.style.top=(55+Math.random()*35)+"vh";
+    s.style.animationDelay=(Math.random()*0.25)+"s";
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); },1600);
+}
+function downloadSelf(){
+  try{
+    var html="\uFEFF<!doctype html>\n"+document.documentElement.outerHTML;
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="app-hoc-duy-dat-duy-dang.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    toast("Đã tải file! Mở file đó trên điện thoại là học không cần mạng được.");
+  }catch(e){ toast("Máy chưa cho tải trực tiếp, bố mẹ thử lại nhé."); }
+}
+
+/* ===== Màn hình chính ===== */
+function giftState(kidId){
+  var s=data.stars[kidId];
+  for(var i=0;i<data.gifts.length;i++){
+    if(s<data.gifts[i].stars) return "còn "+(data.gifts[i].stars-s)+" ⭐ nữa";
+  }
+  return "đã đủ hết quà! 🎉";
+}
+function renderHome(){
+  stopSpeak();
+  var maxStars=Math.max(data.stars.dat,data.stars.dang,1);
+  var giftsHtml=data.gifts.map(function(g,i){
+    var datDone=data.stars.dat>=g.stars, dangDone=data.stars.dang>=g.stars;
+    var state=(datDone?"🦁✓ ":"")+(dangDone?"🐯✓":"");
+    if(!state) state="chưa ai đạt";
+    return '<div class="gift'+((datDone||dangDone)?" done":"")+'">'+
+      '<div class="g-ico">'+["🎁","🏆","👑"][i%3]+'</div>'+
+      '<div class="g-main"><div class="g-label">'+esc(g.label)+'</div>'+
+      '<div class="g-need">Đổi khi đủ '+g.stars+' ⭐</div></div>'+
+      '<div class="g-state">'+state+'</div></div>';
+  }).join("");
+  app.innerHTML=
+    '<div class="topbar"><div><h1>⭐ App học của hai anh em</h1>'+
+    '<div class="sub">Chạm vào tên của con để bắt đầu học nhé!</div></div>'+
+    '<button class="icon-btn" id="soundBtn" aria-label="Bật tắt tiếng" title="Bật/tắt tiếng đọc và âm thanh chúc mừng">'+((data.sound||data.sfx)?"🔊":"🔇")+'</button></div>'+
+    '<div class="kids">'+
+      kidCard("dat","Toán bằng hình, chữ cái, ghép âm,<br>hình &amp; màu, tiếng Anh vui")+
+      kidCard("dang","Toán đố, tính nhanh, tiếng Việt,<br>đọc hiểu &amp; tiếng Anh")+
+    '</div>'+
+    '<div class="panel"><h2>🏁 Thi đua sao giữa hai anh em</h2>'+
+      raceRow("dat",maxStars)+raceRow("dang",maxStars)+
+    '</div>'+
+    '<div class="panel"><h2>🎁 Mốc đổi quà</h2>'+giftsHtml+
+      '<p class="note">🦁 Duy Đạt: '+giftState("dat")+' &nbsp;•&nbsp; 🐯 Duy Đăng: '+giftState("dang")+'</p></div>'+
+    '<button class="download-btn" id="dlBtn" style="width:100%;margin-top:16px">⬇️ Tải file về điện thoại (học không cần mạng)</button>'+
+    '<button class="parent-link" id="parentBtn">🔒 Góc bố mẹ (đồng bộ, đặt quà, cấp độ, xóa sao)</button>';
+  document.getElementById("soundBtn").onclick=function(){
+    var turnOn=!(data.sound||data.sfx);
+    data.sound=turnOn; data.sfx=turnOn; saveData(); renderHome();
+    if(turnOn){ playCorrect(1); speakLater("Đã bật tiếng",650,true); }
+  };
+  document.getElementById("dlBtn").onclick=downloadSelf;
+  document.getElementById("parentBtn").onclick=renderParentLock;
+  document.getElementById("kid-dat").onclick=function(){ playPop(); renderModes("dat"); };
+  document.getElementById("kid-dang").onclick=function(){ playPop(); renderModes("dang"); };
+  window.scrollTo(0,0);
+}
+function kidCard(id,desc){
+  var k=KIDS[id];
+  return '<button class="kid-card '+k.color+'" id="kid-'+id+'">'+
+    '<div class="kid-face">'+k.face+'</div>'+
+    '<div class="kid-name">'+k.name+'</div>'+
+    '<div class="kid-class">'+k.cls+'</div>'+
+    '<div class="kid-stars">⭐ '+data.stars[id]+'</div>'+
+    '<div class="note" style="margin-top:6px">'+desc+'</div>'+
+    '<span class="kid-play">▶ Học ngay</span></button>';
+}
+function raceRow(id,maxStars){
+  var k=KIDS[id];
+  var pct=Math.round(data.stars[id]/maxStars*100);
+  return '<div class="race-row"><div class="who">'+k.face+' '+k.name+'</div>'+
+    '<div class="race-track"><div class="race-fill '+k.color+'" style="width:'+pct+'%"></div></div>'+
+    '<div class="race-num">⭐ '+data.stars[id]+'</div></div>';
+}
+
+/* ===== Chọn trò (chia theo môn) và chọn cấp độ ===== */
+var MODES={
+  dat:[
+    {group:"🔢 Toán cho bé", items:[
+      {id:"math", ico:"🍎", title:"Cộng trừ bằng hình", desc:"Đếm hình rồi chọn đáp án, trong phạm vi 20",
+       lv:["Cộng trừ trong 10, 3 đáp án","Cộng trừ tới 20, 4 đáp án","Số gần 20, tìm số còn thiếu"]},
+      {id:"count", ico:"🔟", title:"Đếm & so sánh", desc:"Đếm hình, bên nào nhiều – ít, số nào lớn – bé",
+       lv:["Đếm tới 10, chênh nhau rõ","Đếm tới 15, so sánh gần nhau","Tới 20, chênh nhau chỉ 1"]},
+      {id:"missing", ico:"❓", title:"Tìm số còn thiếu", desc:"Dãy số bị mất một số, bé tìm xem là số nào",
+       lv:["Dãy số đếm 1, trong 10","Đếm nhảy 2, trong 20","Đếm ngược và thiếu ở đầu dãy"]}
+    ]},
+    {group:"🎨 Hình, màu & quan sát", items:[
+      {id:"picture", ico:"🧩", title:"Đố hình vui", desc:"Tìm hình khác, dãy hình, đếm hình, to – nhỏ",
+       lv:["Ít hình, dễ nhìn","Nhiều hình hơn, dãy khó hơn","Rất nhiều hình gây nhiễu"]},
+      {id:"shapes", ico:"🔺", title:"Hình học & màu sắc", desc:"Hình tròn, vuông, tam giác và các màu",
+       lv:["Nhận biết hình và màu","Tìm đúng hình + đúng màu","Đếm hình và phân biệt kỹ"]}
+    ]},
+    {group:"🔤 Tiếng Việt cho bé", items:[
+      {id:"letters", ico:"🅰️", title:"Nhận biết chữ cái", desc:"Nghe – chạm chữ cái, chữ đầu của từ qua hình",
+       lv:["3 chữ để chọn, chữ khác hẳn nhau","4 chữ để chọn","Chữ giống nhau: e–ê, o–ô–ơ, d–đ"]},
+      {id:"sounds", ico:"🗣️", title:"Ghép âm, nghe tiếng", desc:"Ghép âm đầu với vần thành tiếng: b + a = ba",
+       lv:["Ghép tiếng đơn giản, 3 đáp án","Tiếng có dấu, 4 đáp án","Tìm âm đầu hoặc vần còn thiếu"]}
+    ]},
+    {group:"🌍 Tiếng Anh cho bé", items:[
+      {id:"english", ico:"🇬🇧", title:"Tiếng Anh vui", desc:"Nghe mẫu rồi bấm mic đọc theo, gần đúng mới qua thẻ, rồi luyện nhẹ",
+       lv:["Học 4–5 từ: con vật, màu, số 1–5, chào hỏi","Học 5–6 từ: đồ vật, thức ăn, gia đình, số tới 10","Học câu ngắn: Hello!, This is a cat…"]}
+    ]},
+    {group:"🎲 Thử thách", items:[
+      {id:"mix", ico:"🎲", title:"Trộn hết", desc:"10 câu đủ mọi trò, không biết trước câu gì!",
+       lv:["Trộn các trò ở mức dễ","Trộn các trò ở mức vừa","Trộn các trò ở mức khó nhất"]}
+    ]}
+  ],
+  dang:[
+    {group:"🔢 Toán lớp 2", items:[
+      {id:"word", ico:"📖", title:"Toán đố", desc:"Nhiều dạng bài có lời văn, có gợi ý khi bí",
+       lv:["1 bước tính, số nhỏ","Thêm tiền, giờ, độ dài, gấp – giảm","Bài 2 bước, số lớn, tiền thừa, giờ phút"]},
+      {id:"fast", ico:"⚡", title:"Tính nhanh", desc:"Cộng trừ, nhân chia, tìm số còn thiếu",
+       lv:["Cộng trừ trong 50, nhân chia 2–5","Cộng trừ trong 100 có nhớ","Số tới vài trăm, tìm x, tính 2 bước"]}
+    ]},
+    {group:"🔤 Tiếng Việt lớp 2", items:[
+      {id:"viet", ico:"✏️", title:"Tiếng Việt", desc:"Chính tả, điền từ, sắp xếp câu, từ trái – đồng nghĩa",
+       lv:["Điền từ và từ trái nghĩa dễ","Chính tả tr/ch, s/x, dấu hỏi – ngã","Sắp xếp câu và từ đồng nghĩa"]},
+      {id:"reading", ico:"📚", title:"Đọc hiểu ngắn", desc:"Đọc đoạn văn ngắn rồi trả lời câu hỏi",
+       lv:["Đoạn 2 câu, hỏi ý chính","Đoạn 3 câu, hỏi chi tiết","Đoạn dài hơn, câu hỏi suy luận"]}
+    ]},
+    {group:"🌍 Tiếng Anh lớp 2", items:[
+      {id:"english", ico:"🇬🇧", title:"Tiếng Anh", desc:"Nghe mẫu rồi bấm mic đọc theo, gần đúng mới qua thẻ, rồi luyện ghép nghĩa, nghe – chọn",
+       lv:["Học 4–5 từ: con vật, màu, số 1–5, chào hỏi","Học 5–6 từ: gia đình, trường học, thức ăn, số tới 10","Câu ngắn và điền chữ còn thiếu của từ vừa học"]}
+    ]},
+    {group:"🎲 Thử thách", items:[
+      {id:"mix", ico:"🎲", title:"Trộn hết", desc:"10 câu toán đố, tính nhanh và tiếng Việt",
+       lv:["Trộn các môn ở mức dễ","Trộn các môn ở mức vừa","Trộn các môn ở mức khó nhất"]}
+    ]}
+  ]
+};
+function modeInfo(kidId,modeId){
+  var groups=MODES[kidId];
+  for(var i=0;i<groups.length;i++)
+    for(var j=0;j<groups[i].items.length;j++)
+      if(groups[i].items[j].id===modeId) return groups[i].items[j];
+  return null;
+}
+function allModeIds(kidId){
+  var ids=[];
+  MODES[kidId].forEach(function(g){ g.items.forEach(function(m){ ids.push(m.id); }); });
+  return ids;
+}
+function levelDots(open){
+  var s="";
+  for(var i=1;i<=3;i++) s+=(i<=open?"●":"○");
+  return s;
+}
+function renderModes(kidId){
+  stopSpeak();
+  var k=KIDS[kidId];
+  var html='<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Quay lại</button>'+
+    '<h2>'+k.face+' '+k.name+' học gì nào?</h2></div>'+
+    '<p class="note" style="font-size:16px">Mỗi lượt có <b>10 câu</b> và <b>5 ❤️</b> (riêng Tiếng Anh: học từ mới trước, luyện nhẹ, sai không trừ tim/sao). Mỗi trò có <b>3 cấp độ</b>: làm tốt sẽ mở cấp cao hơn. Cấp càng cao, đúng càng nhiều sao!</p>';
+  MODES[kidId].forEach(function(g){
+    html+='<div class="group-title">'+g.group+'</div><div class="mode-grid">';
+    g.items.forEach(function(m){
+      var open=unlockedLevel(kidId,m.id);
+      html+='<button class="mode-btn" data-mode="'+m.id+'"><span class="m-ico">'+m.ico+'</span>'+
+        '<span class="m-main"><span class="m-title">'+m.title+'</span><div class="m-desc">'+m.desc+'</div></span>'+
+        '<span class="m-level"><span class="dots">'+levelDots(open)+'</span><br>Đã mở<br>Cấp '+open+'</span></button>';
+    });
+    html+='</div>';
+  });
+  app.innerHTML=html;
+  document.getElementById("backBtn").onclick=renderHome;
+  var btns=app.querySelectorAll(".mode-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick=(function(mode){ return function(){ playPop(); renderLevels(kidId,mode); }; })(btns[i].getAttribute("data-mode"));
+  }
+  window.scrollTo(0,0);
+  if(kidId==="dat") speakLater("Duy Đạt ơi, con chọn trò nhé!",300,true);
+}
+function renderLevels(kidId,modeId){
+  stopSpeak();
+  var k=KIDS[kidId], m=modeInfo(kidId,modeId), open=unlockedLevel(kidId,modeId);
+  var html='<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Chọn trò</button>'+
+    '<h2>'+m.ico+' '+m.title+'</h2></div>'+
+    (modeId==="english"
+      ? '<p class="note" style="font-size:16px">'+k.face+' '+k.name+' chọn cấp độ nhé! Mỗi bài học <b>4–6 từ mới</b> bằng thẻ hình trước, rồi <b>luyện nhẹ</b> với đúng các từ vừa học và <b>ôn lại</b> cuối bài. Đúng được <b>+10 / +12 / +15 ⭐</b> tùy cấp; <b>sai không trừ tim hay sao</b>, chỉ nhắc lại đáp án đúng để con học lại.</p>'
+      : '<p class="note" style="font-size:16px">'+k.face+' '+k.name+' chọn cấp độ nhé! Đúng được <b>+10 / +12 / +15 ⭐</b> tùy cấp, đúng liên tục thưởng thêm +5 ⭐. Sai mất 1 ❤️ và trừ 2 ⭐.</p>')+
+    '<div class="level-grid">';
+  LEVEL_INFO.forEach(function(L){
+    var locked=L.lv>open;
+    html+='<button class="level-btn lv'+L.lv+(locked?" locked":"")+'" data-lv="'+L.lv+'">'+
+      '<span class="l-ico">'+(locked?"🔒":L.ico)+'</span>'+
+      '<span class="l-main"><span class="l-title">'+L.name+'</span>'+
+      '<div class="l-desc">'+m.lv[L.lv-1]+(locked?'<br>🔒 Làm tốt Cấp '+(L.lv-1)+' (từ 7 câu đúng) để mở cấp này.':"")+'</div></span>'+
+      '<span class="l-reward">+'+L.reward+' ⭐<br><span class="note">mỗi câu đúng</span></span></button>';
+  });
+  html+='</div>';
+  app.innerHTML=html;
+  document.getElementById("backBtn").onclick=function(){ renderModes(kidId); };
+  var btns=app.querySelectorAll(".level-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick=(function(lv){ return function(){
+      if(lv>open){
+        playWrong();
+        toast("🔒 Cấp này chưa mở. "+k.name+" làm tốt Cấp "+(lv-1)+" (từ 7 câu đúng) là mở được nhé!");
+        speak("Cấp này chưa mở đâu. Con làm tốt cấp trước đã nhé!",false,true);
+        return;
+      }
+      playPop(); startSession(kidId,modeId,lv);
+    }; })(parseInt(btns[i].getAttribute("data-lv"),10));
+  }
+  window.scrollTo(0,0);
+  if(kidId==="dat") speakLater("Con chọn cấp độ nhé! Cấp một là dễ nhất.",300,true);
+}
+
+/* ===== Sinh câu hỏi: Duy Đạt (mầm non) — lv 1 dễ, 2 vừa, 3 khó ===== */
+var THINGS=["🍎","🍌","🍓","🍊","🐶","🐱","🐰","🦋","🌸","⭐","🎈","🚗","🍪","🐠","🍇","🧸"];
+function repeatEmoji(e,n,faded){
+  var s="";
+  for(var i=0;i<n;i++) s+='<span'+(faded?' class="faded"':'')+'>'+e+'</span>';
+  return s;
+}
+function numOptions(answer,spread,count,maxV){
+  count=count||4; maxV=(maxV===undefined)?30:maxV;
+  var set={}; set[answer]=true; var opts=[answer];
+  var guard=0;
+  while(opts.length<count && guard<120){
+    guard++;
+    var v=answer+rnd(-spread,spread);
+    if(v<0||v>maxV||set[v]) continue;
+    set[v]=true; opts.push(v);
+  }
+  var w=0;
+  while(opts.length<count){ if(!set[w]&&w<=maxV){set[w]=true;opts.push(w);} w++; }
+  return shuffle(opts).map(function(v){ return {html:String(v), correct:v===answer}; });
+}
+function datMathQ(lv){
+  var e=pick(THINGS), nOpts=(lv===1?3:4), spread=(lv===3?2:3);
+  var kind=pick(lv===1?["add","sub","add"]:lv===2?["add","sub","add","sub"]:["add","sub","missingAdd","missingSub","add"]);
+  if(kind==="add"){
+    var a,b;
+    if(lv===1){ a=rnd(2,6); b=rnd(1,10-a); }
+    else if(lv===2){ a=rnd(4,12); b=rnd(2,Math.min(9,20-a)); }
+    else { a=rnd(9,15); b=rnd(4,20-a); }
+    return { prompt:"Có tất cả bao nhiêu hình?",
+      speak:"Có "+a+" hình, thêm "+b+" hình nữa. Tất cả có bao nhiêu hình?",
+      visual:'<span class="group">'+repeatEmoji(e,a)+'</span><span class="op">+</span><span class="group">'+repeatEmoji(e,b)+'</span>',
+      eq:a+" + "+b+" = ?",
+      options:numOptions(a+b,spread,nOpts,20), cols:(nOpts===3?3:2),
+      explain:a+" + "+b+" = "+(a+b) };
+  }
+  if(kind==="sub"){
+    var total,minus;
+    if(lv===1){ total=rnd(4,10); minus=rnd(1,total-1); }
+    else if(lv===2){ total=rnd(8,16); minus=rnd(2,total-2); }
+    else { total=rnd(14,20); minus=rnd(5,total-3); }
+    return { prompt:"Còn lại bao nhiêu hình?",
+      speak:"Có "+total+" hình, bớt đi "+minus+" hình. Còn lại bao nhiêu hình?",
+      visual:'<span class="group">'+repeatEmoji(e,total-minus)+repeatEmoji(e,minus,true)+'</span>',
+      eq:total+" − "+minus+" = ?",
+      options:numOptions(total-minus,spread,nOpts,20), cols:(nOpts===3?3:2),
+      explain:total+" − "+minus+" = "+(total-minus) };
+  }
+  if(kind==="missingAdd"){
+    var a2=rnd(6,14), need=rnd(3,20-a2), tot=a2+need;
+    return { prompt:"Cần thêm mấy hình nữa để đủ "+tot+" hình?",
+      speak:"Đang có "+a2+" hình. Cần thêm mấy hình nữa để đủ "+tot+" hình?",
+      visual:'<span class="group">'+repeatEmoji(e,a2)+'</span><span class="op">+ ? =</span><span class="group">'+repeatEmoji(e,tot)+'</span>',
+      eq:a2+" + ? = "+tot,
+      options:numOptions(need,2,4,20), cols:2,
+      explain:a2+" + "+need+" = "+tot };
+  }
+  var left=rnd(4,12), gone=rnd(3,8), tot2=left+gone;
+  if(tot2>20){ gone=20-left; tot2=20; }
+  return { prompt:"Đã bớt đi mấy hình?",
+    speak:"Lúc đầu có "+tot2+" hình, bây giờ còn "+left+" hình. Đã bớt đi mấy hình?",
+    visual:'<span class="group">'+repeatEmoji(e,left)+repeatEmoji(e,gone,true)+'</span>',
+    eq:tot2+" − ? = "+left,
+    options:numOptions(gone,2,4,20), cols:2,
+    explain:tot2+" − "+gone+" = "+left };
+}
+function datPictureQ(lv){
+  var kinds=lv===1?["odd","sequence","count","moreLess","bigSmall","same"]
+           :lv===2?["odd","sequence","count","moreLess","same","odd","sequence"]
+           :["odd","sequence","countMixed","moreLess","same","sequence"];
+  var kind=pick(kinds);
+  var e=pick(THINGS);
+  if(kind==="odd"){
+    var other=pick(THINGS.filter(function(x){return x!==e;}));
+    var cellsN=lv===1?6:lv===2?9:12;
+    var cells=[]; var oddAt=rnd(0,cellsN-1);
+    for(var i=0;i<cellsN;i++) cells.push({html:(i===oddAt?other:e), correct:i===oddAt});
+    return { prompt:"Chạm vào hình khác với các hình còn lại!",
+      speak:"Chạm vào hình khác với các hình còn lại nhé!",
+      visual:"", eq:"", options:cells, cols:3,
+      explain:"Hình khác là "+other+" đấy!" };
+  }
+  if(kind==="sequence"){
+    var e2=pick(THINGS.filter(function(x){return x!==e;}));
+    var e3=pick(THINGS.filter(function(x){return x!==e&&x!==e2;}));
+    var seq,next;
+    if(lv===1){ seq=[e,e2,e,e2,e]; next=e2; }
+    else if(lv===2){
+      var pat=pick([[e,e2,e2],[e,e,e2],[e,e2,e3]]);
+      seq=pat.concat(pat); next=pat[0];
+    }else{
+      var pat3=pick([[e,e2,e3,e2],[e,e,e2,e3],[e,e2,e2,e3]]);
+      seq=pat3.concat(pat3.slice(0,3)); next=pat3[3];
+    }
+    var opts=shuffle([e,e2,e3]);
+    return { prompt:"Hình nào tiếp theo?",
+      speak:"Nhìn dãy hình và đoán xem hình nào tiếp theo nhé!",
+      visual:seq.join(" ")+' <span class="op">→ ?</span>', eq:"",
+      options:opts.map(function(x){return {html:x,correct:x===next};}), cols:3,
+      explain:"Đáp án là "+next };
+  }
+  if(kind==="count"){
+    var n=lv===1?rnd(3,8):rnd(7,13);
+    return { prompt:"Đếm xem có bao nhiêu hình?",
+      speak:"Đếm thật chậm xem có bao nhiêu hình nhé!",
+      visual:repeatEmoji(e,n), eq:"",
+      options:numOptions(n,3,lv===1?3:4,20), cols:(lv===1?3:2),
+      explain:"Có tất cả "+n+" hình" };
+  }
+  if(kind==="countMixed"){
+    var other2=pick(THINGS.filter(function(x){return x!==e;}));
+    var target=rnd(5,9), distract=rnd(4,8);
+    var arr=[];
+    for(var i2=0;i2<target;i2++) arr.push(e);
+    for(var j2=0;j2<distract;j2++) arr.push(other2);
+    arr=shuffle(arr);
+    return { prompt:"Chỉ đếm hình "+e+" thôi nhé! Có bao nhiêu hình "+e+"?",
+      speak:"Chỉ đếm một loại hình thôi nhé. Có bao nhiêu hình giống hình đầu tiên?",
+      visual:arr.join(""), eq:"",
+      options:numOptions(target,2,4,20), cols:2,
+      explain:"Có "+target+" hình "+e };
+  }
+  if(kind==="moreLess"){
+    var a,b;
+    if(lv===1){ a=rnd(2,6); b=a+pick([-3,3,4]); if(b<1)b=a+3; }
+    else if(lv===2){ a=rnd(4,10); b=a+pick([-2,2,3,-3]); if(b<2)b=a+2; }
+    else { a=rnd(8,15); b=a+pick([-1,1]); }
+    var askMore=Math.random()<0.6;
+    var correctIdx=askMore?(a>b?0:1):(a<b?0:1);
+    var e2b=pick(THINGS.filter(function(x){return x!==e;}));
+    return { prompt:askMore?"Bên nào NHIỀU hình hơn?":"Bên nào ÍT hình hơn?",
+      speak:askMore?"Chạm vào bên có nhiều hình hơn nhé!":"Chạm vào bên có ít hình hơn nhé!",
+      visual:"", eq:"",
+      options:[
+        {html:repeatEmoji(e,a), sub:lv===1?(a+" hình"):"", correct:correctIdx===0, small:true},
+        {html:repeatEmoji(e2b,b), sub:lv===1?(b+" hình"):"", correct:correctIdx===1, small:true}
+      ], cols:2,
+      explain:(askMore?"Nhiều hơn":"Ít hơn")+" là bên "+(correctIdx===0?"trái":"phải")+" ("+a+" và "+b+" hình)" };
+  }
+  if(kind==="bigSmall"){
+    var askBig=Math.random()<0.6;
+    var bigFirst=Math.random()<0.5;
+    var sizes=bigFirst?[76,34]:[34,76];
+    var correctIdx2=askBig?(bigFirst?0:1):(bigFirst?1:0);
+    return { prompt:askBig?"Hình nào TO hơn?":"Hình nào NHỎ hơn?",
+      speak:askBig?"Chạm vào hình to hơn nhé!":"Chạm vào hình nhỏ hơn nhé!",
+      visual:"", eq:"",
+      options:[
+        {html:'<span style="font-size:'+sizes[0]+'px;line-height:1.1">'+e+'</span>', correct:correctIdx2===0},
+        {html:'<span style="font-size:'+sizes[1]+'px;line-height:1.1">'+e+'</span>', correct:correctIdx2===1}
+      ], cols:2,
+      explain:"Đáp án là hình bên "+(correctIdx2===0?"trái":"phải") };
+  }
+  var nSame=lv===1?3:4;
+  var others=shuffle(THINGS.filter(function(x){return x!==e;})).slice(0,nSame-1);
+  var opts2=shuffle([e].concat(others));
+  return { prompt:"Tìm hình giống hình này: "+e,
+    speak:"Tìm hình giống với hình ở trên nhé!",
+    visual:'<span style="font-size:72px">'+e+'</span>', eq:"",
+    options:opts2.map(function(x){return {html:x,correct:x===e};}), cols:(nSame===3?3:2),
+    explain:"Hình giống là "+e };
+}
+function datCountQ(lv){
+  var e=pick(THINGS);
+  var kind=pick(lv===1?["count","moreLess","bigger"]:lv===2?["count","moreLess","bigger","smaller"]:["count","moreLess","bigger","smaller","biggest"]);
+  if(kind==="count"){
+    var n=lv===1?rnd(3,10):lv===2?rnd(8,15):rnd(13,20);
+    return { prompt:"Đếm xem có bao nhiêu hình?",
+      speak:"Đếm thật chậm, chạm vào từng hình trong đầu nhé. Có bao nhiêu hình?",
+      visual:repeatEmoji(e,n), eq:"",
+      options:numOptions(n,lv===3?2:3,lv===1?3:4,20), cols:(lv===1?3:2),
+      explain:"Có tất cả "+n+" hình" };
+  }
+  if(kind==="moreLess"){
+    var a,b;
+    if(lv===1){ a=rnd(2,7); b=a+pick([3,4,-3]); if(b<1)b=a+3; }
+    else if(lv===2){ a=rnd(6,13); b=a+pick([2,-2,3]); if(b<3)b=a+2; }
+    else { a=rnd(11,19); b=a+pick([1,-1]); if(b>20)b=19; if(b===a)b=a-1; }
+    var askMore=Math.random()<0.5;
+    var correctIdx=askMore?(a>b?0:1):(a<b?0:1);
+    var e2=pick(THINGS.filter(function(x){return x!==e;}));
+    return { prompt:askMore?"Bên nào NHIỀU hơn?":"Bên nào ÍT hơn?",
+      speak:askMore?"Chạm vào bên nhiều hình hơn nhé!":"Chạm vào bên ít hình hơn nhé!",
+      visual:"", eq:"",
+      options:[
+        {html:repeatEmoji(e,a), correct:correctIdx===0, small:true},
+        {html:repeatEmoji(e2,b), correct:correctIdx===1, small:true}
+      ], cols:2,
+      explain:"Bên trái "+a+" hình, bên phải "+b+" hình" };
+  }
+  if(kind==="biggest"){
+    var base=rnd(10,16);
+    var vals=shuffle([base,base+1,base+2,base+3]);
+    var mx=Math.max.apply(null,vals);
+    return { prompt:"Số nào LỚN NHẤT?",
+      speak:"Chạm vào số lớn nhất nhé!",
+      visual:"", eq:"",
+      options:vals.map(function(v){return {html:String(v),correct:v===mx};}), cols:2,
+      explain:"Số lớn nhất là "+mx };
+  }
+  var askBig=(kind==="bigger");
+  var x,y;
+  if(lv===1){ x=rnd(1,8); y=x+rnd(2,4); if(y>10){y=10;x=rnd(1,6);} }
+  else if(lv===2){ x=rnd(5,15); y=x+pick([2,3,-2]); if(y<2||y>20)y=x+2; }
+  else { x=rnd(9,19); y=x+pick([1,-1]); if(y>20)y=19; if(y===x)y=x-1; }
+  var vals2=shuffle([x,y]);
+  var ans=askBig?Math.max(x,y):Math.min(x,y);
+  return { prompt:askBig?"Số nào LỚN hơn?":"Số nào BÉ hơn?",
+    speak:askBig?"Chạm vào số lớn hơn nhé!":"Chạm vào số bé hơn nhé!",
+    visual:"", eq:"", options:vals2.map(function(v){return {html:String(v),correct:v===ans};}), cols:2,
+    explain:"Số "+(askBig?"lớn":"bé")+" hơn là "+ans+" ("+x+" và "+y+")" };
+}
+function datMissingQ(lv){
+  var kind=pick(lv===1?["seq","seq","eq"]:lv===2?["seq","seqJump","eq"]:["seqJump","seqDown","seqFirst","eq"]);
+  if(kind==="eq"){
+    var a=lv===1?rnd(2,6):lv===2?rnd(5,12):rnd(9,15);
+    var need=lv===1?rnd(1,10-a):rnd(2,20-a);
+    var tot=a+need;
+    var e=pick(THINGS);
+    return { prompt:"Số nào còn thiếu?",
+      speak:a+" cộng mấy bằng "+tot+"?",
+      visual:'<span class="group">'+repeatEmoji(e,a)+'</span><span class="op">+ ?</span>',
+      eq:a+" + ? = "+tot,
+      options:numOptions(need,2,lv===1?3:4,20), cols:(lv===1?3:2),
+      explain:a+" + "+need+" = "+tot };
+  }
+  var step=1,start,len=5,missAt;
+  if(kind==="seq"){ start=rnd(1,lv===1?6:12); step=1; missAt=rnd(1,3); }
+  else if(kind==="seqJump"){ step=pick(lv===3?[2,2,5]:[2]); start=rnd(1,step===5?5:8); missAt=rnd(1,3); if(start+step*4>20)start=2; }
+  else if(kind==="seqDown"){ step=-1; start=rnd(14,20); missAt=rnd(1,3); }
+  else { step=pick([1,2]); start=rnd(3,10); missAt=0; }
+  var seq=[];
+  for(var i=0;i<len;i++) seq.push(start+step*i);
+  var answer=seq[missAt];
+  var shown=seq.map(function(v,i){ return i===missAt?"?":String(v); }).join(" , ");
+  return { prompt:"Số nào còn thiếu trong dãy?",
+    speak:"Đọc dãy số và tìm số còn thiếu nhé: "+seq.map(function(v,i){return i===missAt?"mấy":v;}).join(", "),
+    visual:"", eq:shown,
+    options:numOptions(answer,lv===3?1:2,lv===1?3:4,20), cols:(lv===1?3:2),
+    explain:"Dãy đúng là: "+seq.join(", ") };
+}
+var SHAPES=[
+  {name:"hình tròn",sym:"●"},{name:"hình vuông",sym:"■"},{name:"hình tam giác",sym:"▲"},
+  {name:"ngôi sao",sym:"★"},{name:"trái tim",sym:"♥"},{name:"hình thoi",sym:"◆"}
+];
+var COLORS=[
+  {name:"đỏ",css:"#ef4444"},{name:"xanh dương",css:"#2563eb"},{name:"xanh lá",css:"#16a34a"},
+  {name:"vàng",css:"#eab308"},{name:"tím",css:"#9333ea"},{name:"hồng",css:"#ec4899"},{name:"cam",css:"#f97316"}
+];
+function shapeHtml(shape,color){
+  return '<span class="shape-sym" style="color:'+color.css+'">'+shape.sym+'</span>';
+}
+function datShapesQ(lv){
+  var kind=pick(lv===1?["shape","color","shape"]:lv===2?["shapeColor","shapeColor","color"]:["shapeColor","countShape","shapeColor"]);
+  var shape=pick(SHAPES), color=pick(COLORS);
+  if(kind==="shape"){
+    var others=shuffle(SHAPES.filter(function(s){return s!==shape;})).slice(0,lv===1?2:3);
+    var opts=shuffle([shape].concat(others)).map(function(s){
+      return {html:shapeHtml(s,pick(COLORS)), correct:s===shape};
+    });
+    return { prompt:"Chạm vào "+shape.name+"!",
+      speak:"Chạm vào "+shape.name+" nhé!",
+      visual:"", eq:"", options:opts, cols:(lv===1?3:2),
+      explain:"Đó là "+shape.name+" "+shape.sym };
+  }
+  if(kind==="color"){
+    var othersC=shuffle(COLORS.filter(function(c){return c!==color;})).slice(0,lv===1?2:3);
+    var fixedShape=pick(SHAPES);
+    var optsC=shuffle([color].concat(othersC)).map(function(c){
+      return {html:shapeHtml(fixedShape,c), correct:c===color};
+    });
+    return { prompt:"Chạm vào hình màu "+color.name+"!",
+      speak:"Chạm vào hình có màu "+color.name+" nhé!",
+      visual:"", eq:"", options:optsC, cols:(lv===1?3:2),
+      explain:"Màu "+color.name+" là màu này đây" };
+  }
+  if(kind==="countShape"){
+    var otherShape=pick(SHAPES.filter(function(s){return s!==shape;}));
+    var target=rnd(3,6), distract=rnd(3,6), arr=[];
+    for(var i=0;i<target;i++) arr.push(shapeHtml(shape,pick(COLORS)));
+    for(var j=0;j<distract;j++) arr.push(shapeHtml(otherShape,pick(COLORS)));
+    arr=shuffle(arr);
+    return { prompt:"Có bao nhiêu "+shape.name+"?",
+      speak:"Đếm xem có bao nhiêu "+shape.name+" nhé!",
+      visual:arr.join(" "), eq:"",
+      options:numOptions(target,2,4,12), cols:2,
+      explain:"Có "+target+" "+shape.name };
+  }
+  var combos=[{s:shape,c:color,ok:true}];
+  var guard=0;
+  while(combos.length<4 && guard<60){
+    guard++;
+    var s2=pick(SHAPES), c2=pick(COLORS);
+    if(s2===shape&&c2===color) continue;
+    if(lv===3 && s2!==shape && c2!==color && Math.random()<0.7) continue;
+    var dup=false;
+    combos.forEach(function(x){ if(x.s===s2&&x.c===c2) dup=true; });
+    if(dup) continue;
+    combos.push({s:s2,c:c2,ok:false});
+  }
+  return { prompt:"Chạm vào "+shape.name+" màu "+color.name+"!",
+    speak:"Tìm "+shape.name+" màu "+color.name+" nhé. Nhớ đúng cả hình và màu!",
+    visual:"", eq:"",
+    options:shuffle(combos).map(function(x){ return {html:shapeHtml(x.s,x.c), correct:x.ok}; }),
+    cols:2,
+    explain:"Đáp án là "+shape.name+" màu "+color.name };
+}
+var LETTER_WORDS=[
+  {l:"A",w:"áo",e:"👕"},{l:"B",w:"bò",e:"🐄"},{l:"C",w:"cá",e:"🐠"},{l:"D",w:"dê",e:"🐐"},
+  {l:"Đ",w:"đèn",e:"💡"},{l:"E",w:"em bé",e:"👶"},{l:"G",w:"gà",e:"🐔"},{l:"H",w:"hoa",e:"🌸"},
+  {l:"K",w:"kẹo",e:"🍬"},{l:"L",w:"lá",e:"🍃"},{l:"M",w:"mèo",e:"🐱"},{l:"N",w:"nai",e:"🦌"},
+  {l:"O",w:"ong",e:"🐝"},{l:"Q",w:"quả",e:"🍎"},{l:"R",w:"rùa",e:"🐢"},{l:"S",w:"sao",e:"⭐"},
+  {l:"T",w:"thỏ",e:"🐰"},{l:"V",w:"vịt",e:"🦆"},{l:"X",w:"xe",e:"🚗"},{l:"Y",w:"y tá",e:"🩺"}
+];
+var ALL_LETTERS=["A","Ă","Â","B","C","D","Đ","E","Ê","G","H","I","K","L","M","N","O","Ô","Ơ","P","Q","R","S","T","U","Ư","V","X","Y"];
+var SIMILAR_LETTERS={ "A":["Ă","Â"],"Ă":["A","Â"],"Â":["A","Ă"],"E":["Ê"],"Ê":["E"],
+  "O":["Ô","Ơ"],"Ô":["O","Ơ"],"Ơ":["O","Ô"],"U":["Ư"],"Ư":["U"],"D":["Đ"],"Đ":["D"],
+  "B":["D","P"],"M":["N"],"N":["M"],"P":["Q"],"Q":["P"],"I":["Y"],"Y":["I"] };
+function letterOptions(correct,count,lv){
+  var pool=[];
+  if(lv===3 && SIMILAR_LETTERS[correct]) pool=pool.concat(SIMILAR_LETTERS[correct]);
+  pool=pool.concat(shuffle(ALL_LETTERS.filter(function(x){return x!==correct&&pool.indexOf(x)<0;})));
+  var opts=shuffle([correct].concat(pool.slice(0,count-1)));
+  return opts.map(function(x){ return {html:x, correct:x===correct}; });
+}
+function datLettersQ(lv){
+  var kind=pick(lv===1?["find","firstLetter"]:lv===2?["find","firstLetter","firstLetter"]:["find","firstLetter","similar"]);
+  var item=pick(LETTER_WORDS);
+  var count=lv===1?3:4;
+  if(kind==="firstLetter"){
+    return { prompt:"Hình này là “"+item.w+"”. Chữ cái đầu tiên là chữ gì?",
+      speak:"Đây là "+item.w+". Chữ cái đầu tiên của từ "+item.w+" là chữ gì? Chạm vào chữ đó nhé!",
+      visual:'<span style="font-size:72px">'+item.e+'</span><div style="font-size:30px;font-weight:800">'+esc(item.w)+'</div>',
+      eq:"", options:letterOptions(item.l,count,lv), cols:(count===3?3:2),
+      explain:"“"+item.w+"” bắt đầu bằng chữ "+item.l };
+  }
+  var letter=kind==="similar"?pick(["A","Ă","Â","E","Ê","O","Ô","Ơ","U","Ư","D","Đ","B","M","N"]):item.l;
+  return { prompt:"Nghe và chạm vào chữ "+letter+"!",
+    speak:"Chạm vào chữ "+letter+" nhé!",
+    visual:"", eq:"", options:letterOptions(letter,count,lv), cols:(count===3?3:2),
+    explain:"Chữ "+letter+" là chữ này đây" };
+}
+var SYLLABLES=[
+  {head:"b",tail:"a",word:"ba",e:"👨"},{head:"b",tail:"é",word:"bé",e:"👶"},
+  {head:"b",tail:"ò",word:"bò",e:"🐄"},{head:"c",tail:"á",word:"cá",e:"🐠"},
+  {head:"g",tail:"à",word:"gà",e:"🐔"},{head:"m",tail:"ẹ",word:"mẹ",e:"👩"},
+  {head:"m",tail:"èo",word:"mèo",e:"🐱"},{head:"th",tail:"ỏ",word:"thỏ",e:"🐰"},
+  {head:"v",tail:"ịt",word:"vịt",e:"🦆"},{head:"h",tail:"oa",word:"hoa",e:"🌸"},
+  {head:"l",tail:"á",word:"lá",e:"🍃"},{head:"x",tail:"e",word:"xe",e:"🚗"},
+  {head:"nh",tail:"à",word:"nhà",e:"🏠"},{head:"ch",tail:"ó",word:"chó",e:"🐶"},
+  {head:"t",tail:"ủ",word:"tủ",e:"🗄️"},{head:"m",tail:"ũ",word:"mũ",e:"🧢"},
+  {head:"c",tail:"ua",word:"cua",e:"🦀"},{head:"r",tail:"ùa",word:"rùa",e:"🐢"},
+  {head:"s",tail:"ao",word:"sao",e:"⭐"},{head:"n",tail:"ai",word:"nai",e:"🦌"}
+];
+function datSoundsQ(lv){
+  var item=pick(SYLLABLES);
+  var kind=pick(lv===1?["join","hear"]:lv===2?["join","hear","join"]:["missingHead","missingTail","join"]);
+  var count=lv===1?3:4;
+  function wordOpts(correct){
+    var others=shuffle(SYLLABLES.filter(function(s){return s.word!==correct;})).slice(0,count-1);
+    return shuffle([correct].concat(others.map(function(s){return s.word;})))
+      .map(function(w){ return {html:w, correct:w===correct, text:true}; });
+  }
+  if(kind==="join"){
+    return { prompt:"Ghép âm: "+item.head+" + "+item.tail+" = tiếng gì?",
+      speak:"Ghép nhé: "+item.head+", "+item.tail+", thành tiếng gì?",
+      visual:'<span style="font-size:64px">'+item.e+'</span>',
+      eq:item.head+" + "+item.tail+" = ?",
+      options:wordOpts(item.word), cols:(count===3?3:2), textOpts:true,
+      explain:item.head+" + "+item.tail+" = "+item.word };
+  }
+  if(kind==="hear"){
+    return { prompt:"Nghe tiếng rồi chạm vào chữ đúng nhé!",
+      speak:"Chạm vào tiếng "+item.word+". "+item.word+"!",
+      visual:'<span style="font-size:64px">'+item.e+'</span>',
+      eq:"", options:wordOpts(item.word), cols:(count===3?3:2), textOpts:true,
+      explain:"Tiếng đúng là “"+item.word+"”" };
+  }
+  if(kind==="missingHead"){
+    var heads=shuffle(SYLLABLES.map(function(s){return s.head;}).filter(function(h,i,a){return a.indexOf(h)===i&&h!==item.head;})).slice(0,3);
+    return { prompt:"Âm đầu nào còn thiếu? ? + "+item.tail+" = "+item.word,
+      speak:"Tiếng "+item.word+" thiếu âm đầu. Âm đầu là gì?",
+      visual:'<span style="font-size:64px">'+item.e+'</span><div style="font-size:32px;font-weight:800">'+esc(item.word)+'</div>',
+      eq:"? + "+item.tail+" = "+item.word,
+      options:shuffle([item.head].concat(heads)).map(function(h){return {html:h,correct:h===item.head,text:true};}),
+      cols:2, textOpts:true,
+      explain:item.head+" + "+item.tail+" = "+item.word };
+  }
+  var tails=shuffle(SYLLABLES.map(function(s){return s.tail;}).filter(function(t,i,a){return a.indexOf(t)===i&&t!==item.tail;})).slice(0,3);
+  return { prompt:"Vần nào còn thiếu? "+item.head+" + ? = "+item.word,
+    speak:"Tiếng "+item.word+" thiếu phần vần. Vần là gì?",
+    visual:'<span style="font-size:64px">'+item.e+'</span><div style="font-size:32px;font-weight:800">'+esc(item.word)+'</div>',
+    eq:item.head+" + ? = "+item.word,
+    options:shuffle([item.tail].concat(tails)).map(function(t){return {html:t,correct:t===item.tail,text:true};}),
+    cols:2, textOpts:true,
+    explain:item.head+" + "+item.tail+" = "+item.word };
+}
+
+/* ===== Sinh câu hỏi: Duy Đăng (lớp 2) — lv 1 dễ, 2 vừa, 3 khó ===== */
+var NAMES=["An","Bình","Chi","Dũng","Hà","Khánh","Linh","Minh","Ngọc","Phúc","Trang","Tuấn","Vy","Khoa","Mai","Sơn"];
+var ITEMS=[["viên bi","🔵"],["quyển vở","📒"],["cái kẹo","🍬"],["quả cam","🍊"],["bông hoa","🌸"],["con tem","✉️"],["cây bút","✏️"],["quyển truyện","📚"],["quả táo","🍎"],["chiếc nhãn vở","🏷️"]];
+function wordOptions(answer,spreadExtra){
+  var set={}; set[answer]=true; var opts=[answer]; var guard=0;
+  var deltas=spreadExtra||[-10,-5,-4,-3,-2,-1,1,2,3,4,5,10];
+  while(opts.length<4 && guard<120){
+    guard++;
+    var v=answer+pick(deltas);
+    if(v<0||set[v]) continue;
+    set[v]=true; opts.push(v);
+  }
+  while(opts.length<4){ var w=answer+opts.length+2; if(!set[w]){set[w]=true;opts.push(w);} }
+  return shuffle(opts).map(function(v){ return {html:String(v), correct:v===answer}; });
+}
+function dangWordQ(lv){
+  var pools={
+    1:["more","less","total","remain","share","groups"],
+    2:["more","less","total","remain","share","groups","money","time","length","age","double","half","difference","weight","liters"],
+    3:["twoStepBuy","twoStepGive","boxesPlus","moneyChange","timeMinutes","findOriginal","doublePlus","difference","weight","liters","more","less","share","groups"]
+  };
+  var kind=pick(pools[lv]);
+  var n1=pick(NAMES), n2=pick(NAMES.filter(function(x){return x!==n1;}));
+  var it=pick(ITEMS), item=it[0], ico=it[1];
+  var story, answer, hint, explain;
+  var big=(lv===3);
+  if(kind==="more"){
+    var a=big?rnd(45,160):lv===2?rnd(18,75):rnd(12,45), d=big?rnd(15,60):rnd(3,25); answer=a+d;
+    story=ico+" "+n1+" có "+a+" "+item+". "+n2+" có nhiều hơn "+n1+" "+d+" "+item+". Hỏi "+n2+" có bao nhiêu "+item+"?";
+    hint="Nhiều hơn nghĩa là cộng thêm: lấy "+a+" + "+d+".";
+    explain=a+" + "+d+" = "+answer+" ("+item+")";
+  }else if(kind==="less"){
+    var a2=big?rnd(90,220):lv===2?rnd(35,95):rnd(25,60), d2=big?rnd(20,70):rnd(4,28); answer=a2-d2;
+    story=ico+" "+n1+" có "+a2+" "+item+". "+n2+" có ít hơn "+n1+" "+d2+" "+item+". Hỏi "+n2+" có bao nhiêu "+item+"?";
+    hint="Ít hơn nghĩa là trừ đi: lấy "+a2+" − "+d2+".";
+    explain=a2+" − "+d2+" = "+answer+" ("+item+")";
+  }else if(kind==="total"){
+    var a3=lv===1?rnd(12,40):rnd(25,85), b3=lv===1?rnd(10,38):rnd(18,75); answer=a3+b3;
+    story=ico+" Lớp 2A trồng được "+a3+" cây, lớp 2B trồng được "+b3+" cây. Hỏi cả hai lớp trồng được bao nhiêu cây?";
+    hint="Cả hai lớp là gộp lại: "+a3+" + "+b3+". Nhớ cộng hàng đơn vị trước nhé!";
+    explain=a3+" + "+b3+" = "+answer+" (cây)";
+  }else if(kind==="remain"){
+    var a4=lv===1?rnd(25,60):rnd(45,120), b4=rnd(8,Math.min(45,a4-8)); answer=a4-b4;
+    story=ico+" Mẹ mua "+a4+" quả trứng, đã dùng "+b4+" quả. Hỏi còn lại bao nhiêu quả trứng?";
+    hint="Còn lại là trừ đi phần đã dùng: "+a4+" − "+b4+".";
+    explain=a4+" − "+b4+" = "+answer+" (quả trứng)";
+  }else if(kind==="share"){
+    var per=big?rnd(4,9):rnd(2,9), people=big?rnd(3,5):rnd(2,5); var total=per*people; answer=per;
+    story=ico+" Có "+total+" "+item+" chia đều cho "+people+" bạn. Hỏi mỗi bạn được bao nhiêu "+item+"?";
+    hint="Chia đều là phép chia: "+total+" : "+people+". Nghĩ bảng nhân "+people+" nhé!";
+    explain=total+" : "+people+" = "+answer+" ("+item+")";
+  }else if(kind==="groups"){
+    var boxes=big?rnd(4,9):rnd(2,6), each=big?rnd(4,9):rnd(3,9); answer=boxes*each;
+    story=ico+" Mỗi hộp có "+each+" "+item+". Hỏi "+boxes+" hộp như thế có tất cả bao nhiêu "+item+"?";
+    hint="Mỗi hộp bằng nhau nên dùng phép nhân: "+each+" × "+boxes+".";
+    explain=each+" × "+boxes+" = "+answer+" ("+item+")";
+  }else if(kind==="money"){
+    var price=pick([2,3,4,5,6,8,10]), qty=rnd(2,6); answer=price*qty;
+    story="💰 Một cây bút giá "+price+" nghìn đồng. Mua "+qty+" cây bút như thế hết bao nhiêu nghìn đồng?";
+    hint="Lấy giá một cây nhân số cây: "+price+" × "+qty+".";
+    explain=price+" × "+qty+" = "+answer+" (nghìn đồng)";
+  }else if(kind==="time"){
+    var start=rnd(6,10), dur=rnd(1,4); answer=start+dur;
+    story="🕐 "+n1+" bắt đầu học lúc "+start+" giờ, học trong "+dur+" giờ. Hỏi "+n1+" học xong lúc mấy giờ?";
+    hint="Cộng thêm số giờ học: "+start+" + "+dur+".";
+    explain=start+" + "+dur+" = "+answer+" (giờ)";
+  }else if(kind==="length"){
+    var len=rnd(35,95), cut=rnd(8,30); answer=len-cut;
+    story="📏 Một sợi dây dài "+len+" cm, cắt đi "+cut+" cm. Hỏi sợi dây còn dài bao nhiêu xăng-ti-mét?";
+    hint="Cắt đi là trừ: "+len+" − "+cut+".";
+    explain=len+" − "+cut+" = "+answer+" (cm)";
+  }else if(kind==="age"){
+    var dadAge=rnd(33,48), diff=rnd(24,33); answer=dadAge-diff;
+    story="🎂 Bố "+dadAge+" tuổi, bố hơn "+n1+" "+diff+" tuổi. Hỏi "+n1+" bao nhiêu tuổi?";
+    hint="Bố hơn con "+diff+" tuổi nên tuổi con = tuổi bố − "+diff+".";
+    explain=dadAge+" − "+diff+" = "+answer+" (tuổi)";
+  }else if(kind==="double"){
+    var a5=rnd(6,28); answer=a5*2;
+    story=ico+" "+n1+" có "+a5+" "+item+". Số "+item+" của "+n2+" gấp 2 lần của "+n1+". Hỏi "+n2+" có bao nhiêu "+item+"?";
+    hint="Gấp 2 lần là nhân với 2: "+a5+" × 2.";
+    explain=a5+" × 2 = "+answer+" ("+item+")";
+  }else if(kind==="half"){
+    var half=rnd(4,24), a6=half*2; answer=half;
+    story=ico+" "+n1+" có "+a6+" "+item+". "+n2+" có số "+item+" bằng một nửa của "+n1+". Hỏi "+n2+" có bao nhiêu "+item+"?";
+    hint="Một nửa là chia cho 2: "+a6+" : 2.";
+    explain=a6+" : 2 = "+answer+" ("+item+")";
+  }else if(kind==="difference"){
+    var a7=big?rnd(70,180):rnd(35,90), b7=big?rnd(30,a7-15):rnd(15,a7-8); answer=a7-b7;
+    story=ico+" "+n1+" có "+a7+" "+item+", "+n2+" có "+b7+" "+item+". Hỏi "+n1+" có nhiều hơn "+n2+" bao nhiêu "+item+"?";
+    hint="Nhiều hơn bao nhiêu là lấy số lớn trừ số bé: "+a7+" − "+b7+".";
+    explain=a7+" − "+b7+" = "+answer+" ("+item+")";
+  }else if(kind==="weight"){
+    var w1=rnd(12,45), w2=rnd(8,35); answer=w1+w2;
+    story="⚖️ Bao gạo thứ nhất nặng "+w1+" kg, bao thứ hai nặng "+w2+" kg. Hỏi cả hai bao nặng bao nhiêu ki-lô-gam?";
+    hint="Cả hai bao là cộng lại: "+w1+" + "+w2+".";
+    explain=w1+" + "+w2+" = "+answer+" (kg)";
+  }else if(kind==="liters"){
+    var l1=rnd(20,60), used=rnd(5,18); answer=l1-used;
+    story="🪣 Một thùng có "+l1+" lít nước, đã dùng "+used+" lít. Hỏi thùng còn lại bao nhiêu lít nước?";
+    hint="Còn lại là trừ đi: "+l1+" − "+used+".";
+    explain=l1+" − "+used+" = "+answer+" (lít)";
+  }else if(kind==="twoStepBuy"){
+    var have=pick([50,60,70,80,90,100]), price2=pick([3,4,5,6]), qty2=rnd(3,6);
+    var cost=price2*qty2; answer=have-cost;
+    story="💰 "+n1+" có "+have+" nghìn đồng. "+n1+" mua "+qty2+" quyển vở, mỗi quyển giá "+price2+" nghìn đồng. Hỏi "+n1+" còn lại bao nhiêu nghìn đồng?";
+    hint="Làm 2 bước: trước hết tính tiền vở "+price2+" × "+qty2+", rồi lấy "+have+" trừ đi số tiền đó.";
+    explain=price2+" × "+qty2+" = "+cost+"; "+have+" − "+cost+" = "+answer+" (nghìn đồng)";
+  }else if(kind==="twoStepGive"){
+    var startN=rnd(45,90), give=rnd(12,30), get=rnd(8,25); answer=startN-give+get;
+    story=ico+" "+n1+" có "+startN+" "+item+". "+n1+" cho "+n2+" "+give+" "+item+", sau đó được mẹ mua thêm "+get+" "+item+" nữa. Hỏi bây giờ "+n1+" có bao nhiêu "+item+"?";
+    hint="Làm từng bước: "+startN+" − "+give+" trước, rồi cộng thêm "+get+".";
+    explain=startN+" − "+give+" + "+get+" = "+answer+" ("+item+")";
+  }else if(kind==="boxesPlus"){
+    var boxes2=rnd(3,6), each2=rnd(4,9), extra=rnd(3,15); answer=boxes2*each2+extra;
+    story=ico+" Có "+boxes2+" hộp, mỗi hộp đựng "+each2+" "+item+", và còn "+extra+" "+item+" để ở ngoài. Hỏi có tất cả bao nhiêu "+item+"?";
+    hint="Tính trong hộp trước: "+each2+" × "+boxes2+", rồi cộng thêm "+extra+" ở ngoài.";
+    explain=each2+" × "+boxes2+" + "+extra+" = "+answer+" ("+item+")";
+  }else if(kind==="moneyChange"){
+    var price3=pick([15,18,24,27,32,36,45]), pay=pick([50,100]);
+    if(price3>=pay) pay=100;
+    answer=pay-price3;
+    story="💰 "+n1+" mua một món đồ chơi giá "+price3+" nghìn đồng và đưa cho cô bán hàng "+pay+" nghìn đồng. Hỏi cô bán hàng trả lại "+n1+" bao nhiêu nghìn đồng?";
+    hint="Tiền trả lại = tiền đưa − giá món đồ: "+pay+" − "+price3+".";
+    explain=pay+" − "+price3+" = "+answer+" (nghìn đồng)";
+  }else if(kind==="timeMinutes"){
+    var mins=pick([15,20,30,40,45,50]), remain=60-mins; answer=remain;
+    story="🕐 Một giờ có 60 phút. "+n1+" đã học "+mins+" phút. Hỏi còn bao nhiêu phút nữa mới đủ 1 giờ?";
+    hint="Lấy 60 trừ đi số phút đã học: 60 − "+mins+".";
+    explain="60 − "+mins+" = "+answer+" (phút)";
+  }else if(kind==="findOriginal"){
+    var left=rnd(18,55), gave=rnd(9,30); answer=left+gave;
+    story=ico+" Sau khi cho "+n2+" "+gave+" "+item+", "+n1+" còn lại "+left+" "+item+". Hỏi lúc đầu "+n1+" có bao nhiêu "+item+"?";
+    hint="Lúc đầu nhiều hơn bây giờ: lấy số còn lại cộng số đã cho: "+left+" + "+gave+".";
+    explain=left+" + "+gave+" = "+answer+" ("+item+")";
+  }else{ /* doublePlus */
+    var a8=rnd(7,20), plus=rnd(3,15); answer=a8*2+plus;
+    story=ico+" "+n1+" có "+a8+" "+item+". "+n2+" có số "+item+" gấp 2 lần của "+n1+" rồi thêm "+plus+" "+item+" nữa. Hỏi "+n2+" có bao nhiêu "+item+"?";
+    hint="Gấp 2 lần trước: "+a8+" × 2, rồi cộng thêm "+plus+".";
+    explain=a8+" × 2 + "+plus+" = "+answer+" ("+item+")";
+  }
+  return { prompt:"", speak:story.replace(/[^\p{L}\p{N}\s.,?]/gu,""),
+    story:story, visual:"", eq:"", hint:hint,
+    options:wordOptions(answer), cols:2, explain:explain };
+}
+function dangFastQ(lv){
+  var pools={1:["add","sub","mul","div"],2:["add","sub","mul","div","missing"],
+             3:["addBig","subBig","mul","div","findX","twoStep"]};
+  var kind=pick(pools[lv]);
+  var a,b,answer,eq,hint;
+  if(kind==="add"){
+    if(lv===1){ a=rnd(12,45); b=rnd(9,Math.min(40,60-a)); }
+    else { a=rnd(28,78); b=rnd(18,Math.min(85,100-a)); }
+    answer=a+b; eq=a+" + "+b+" = ?";
+    hint="Cộng hàng đơn vị trước: "+(a%10)+" + "+(b%10)+", nhớ sang hàng chục nếu quá 9.";
+  }else if(kind==="sub"){
+    if(lv===1){ a=rnd(25,60); b=rnd(9,a-6); }
+    else { a=rnd(45,99); b=rnd(16,a-8); }
+    answer=a-b; eq=a+" − "+b+" = ?";
+    hint="Trừ hàng đơn vị trước, nếu không đủ thì mượn 1 chục nhé.";
+  }else if(kind==="addBig"){
+    a=rnd(120,480); b=rnd(85,Math.min(420,900-a)); answer=a+b; eq=a+" + "+b+" = ?";
+    hint="Cộng lần lượt hàng đơn vị, hàng chục, hàng trăm. Nhớ số nhớ nhé!";
+  }else if(kind==="subBig"){
+    a=rnd(250,900); b=rnd(95,a-60); answer=a-b; eq=a+" − "+b+" = ?";
+    hint="Trừ lần lượt hàng đơn vị, hàng chục, hàng trăm. Không đủ thì mượn hàng bên trái.";
+  }else if(kind==="mul"){
+    a=rnd(2,5); b=lv===1?rnd(2,6):rnd(3,9); answer=a*b; eq=a+" × "+b+" = ?";
+    hint="Nhớ bảng nhân "+a+": đếm nhảy "+a+" lên "+b+" lần.";
+  }else if(kind==="div"){
+    b=rnd(2,5); answer=lv===1?rnd(2,6):rnd(3,9); a=b*answer; eq=a+" : "+b+" = ?";
+    hint="Nghĩ ngược bảng nhân "+b+": "+b+" nhân mấy bằng "+a+"?";
+  }else if(kind==="missing"){
+    a=rnd(15,60); answer=rnd(8,35); var tot=a+answer; eq=a+" + ? = "+tot;
+    hint="Số còn thiếu = "+tot+" − "+a+".";
+    return { prompt:"Tìm số còn thiếu!", speak:"Tìm số còn thiếu: "+a+" cộng mấy bằng "+tot+"?",
+      story:"", visual:"", eq:eq, hint:hint,
+      options:wordOptions(answer), cols:2, explain:a+" + "+answer+" = "+tot };
+  }else if(kind==="findX"){
+    if(Math.random()<0.5){
+      a=rnd(18,75); answer=rnd(12,60); var tot2=a+answer; eq="x + "+a+" = "+tot2;
+      hint="Muốn tìm x, lấy "+tot2+" − "+a+".";
+      return { prompt:"Tìm x nào!", speak:"Tìm x: x cộng "+a+" bằng "+tot2,
+        story:"", visual:"", eq:eq, hint:hint,
+        options:wordOptions(answer), cols:2, explain:"x = "+tot2+" − "+a+" = "+answer };
+    }
+    answer=rnd(12,55); var left=rnd(15,60); a=answer+left; eq=a+" − x = "+left;
+    hint="Muốn tìm x, lấy "+a+" − "+left+".";
+    return { prompt:"Tìm x nào!", speak:"Tìm x: "+a+" trừ x bằng "+left,
+      story:"", visual:"", eq:eq, hint:hint,
+      options:wordOptions(answer), cols:2, explain:"x = "+a+" − "+left+" = "+answer };
+  }else{ /* twoStep */
+    a=rnd(25,80); b=rnd(10,40); var c=rnd(5,30); answer=a+b-c; eq=a+" + "+b+" − "+c+" = ?";
+    hint="Tính từ trái sang phải: "+a+" + "+b+" trước, rồi trừ "+c+".";
+  }
+  return { prompt:"Tính nhanh nào!", speak:"Tính nhanh: "+eq.replace("×","nhân").replace(":","chia").replace("−","trừ").replace("+","cộng").replace("= ?","bằng mấy"),
+    story:"", visual:"", eq:eq, hint:hint,
+    options:wordOptions(answer), cols:2, explain:eq.replace("?",""+answer) };
+}
+/* --- Tiếng Việt lớp 2 --- */
+var VIET_FILL=[
+  ["Mặt trời mọc ở phía ___ .","đông",["tây","nam","bắc"],"Mặt trời mọc ở phía đông, lặn ở phía tây."],
+  ["Con cá sống dưới ___ .","nước",["đất","cây","mây"],"Cá sống dưới nước."],
+  ["Em bé uống ___ mỗi sáng.","sữa",["cơm","bánh","kẹo"],"Uống sữa — sữa là đồ uống."],
+  ["Mùa xuân, hoa ___ khắp vườn.","nở",["rụng","tàn","héo"],"Mùa xuân hoa nở đẹp."],
+  ["Bạn An chăm chỉ ___ bài mỗi tối.","học",["ngủ","chơi","ăn"],"Chăm chỉ học bài."],
+  ["Trời mưa, em mặc áo ___ đi học.","mưa",["len","dài","ngắn"],"Trời mưa mặc áo mưa."],
+  ["Con gà trống gáy ___ mỗi buổi sáng.","ò ó o",["meo meo","gâu gâu","cạp cạp"],"Gà trống gáy ò ó o."],
+  ["Bà kể ___ cho em nghe trước khi ngủ.","chuyện",["bài hát","bức tranh","món ăn"],"Bà kể chuyện cổ tích."],
+  ["Em rửa tay bằng ___ trước khi ăn.","xà phòng",["nước ngọt","dầu gội","kem đánh răng"],"Rửa tay bằng xà phòng cho sạch."],
+  ["Chim én báo hiệu mùa ___ về.","xuân",["hè","thu","đông"],"Chim én về khi mùa xuân đến."],
+  ["Cây lúa chín vàng trên ___ .","cánh đồng",["sân trường","mái nhà","con đường"],"Lúa chín trên cánh đồng."],
+  ["Em viết bài bằng bút ___ .","chì",["màu","lông","dạ"],"Viết bài bằng bút chì."]
+];
+var VIET_SPELL=[
+  ["Bé đi ___ học mỗi sáng.","trường",["chường","tường","trườn"],"Viết đúng là “trường học” (tr)."],
+  ["Con ___ kêu meo meo.","mèo",["mèu","mẽo","meò"],"Viết đúng là “mèo”."],
+  ["Em để sách vào cặp ___ .","sách",["xách","sát","xát"],"“Sách” viết bằng s; “xách” là xách đồ."],
+  ["Bà ___ cơm cho cả nhà.","nấu",["nẩu","nậu","nầu"],"Viết đúng là “nấu cơm”."],
+  ["Trời ___ nên em mặc áo ấm.","lạnh",["lạn","lanh","lãnh"],"Viết đúng là “lạnh”."],
+  ["Em ___ răng mỗi buổi sáng.","đánh",["đán","đành","đãnh"],"Viết đúng là “đánh răng”."],
+  ["Con ___ bơi dưới ao.","vịt",["vịch","vít","vịc"],"Viết đúng là “con vịt”."],
+  ["Mẹ đi ___ mua rau.","chợ",["trợ","chỡ","trỡ"],"Viết đúng là “đi chợ” (ch)."],
+  ["Em rất ___ mẹ.","yêu",["iêu","yểu","yếu"],"Viết đúng là “yêu mẹ”."],
+  ["Bạn Lan hát rất ___ .","hay",["hai","hài","hạy"],"Viết đúng là “hát hay”."],
+  ["Cây ___ xanh tốt trong vườn.","ổi",["ỗi","ồi","ổy"],"Viết đúng là “cây ổi” (dấu hỏi)."],
+  ["Em ___ bài tập về nhà.","làm",["lảm","lãm","làmh"],"Viết đúng là “làm bài”."]
+];
+var VIET_ANTONYM=[
+  ["to","nhỏ",["lớn","cao","dài"]],["nhanh","chậm",["vội","mau","gấp"]],
+  ["cao","thấp",["dài","to","rộng"]],["nóng","lạnh",["ấm","mát","khô"]],
+  ["sáng","tối",["trưa","chiều","sớm"]],["chăm chỉ","lười biếng",["siêng năng","ngoan","giỏi"]],
+  ["dũng cảm","nhút nhát",["gan dạ","mạnh mẽ","khỏe"]],["vui","buồn",["hớn hở","phấn khởi","thích thú"]],
+  ["đẹp","xấu",["xinh","duyên","tươi"]],["cứng","mềm",["chắc","bền","dày"]]
+];
+var VIET_SYNONYM=[
+  ["chăm chỉ","siêng năng",["lười biếng","chậm chạp","yếu ớt"]],
+  ["xinh đẹp","duyên dáng",["xấu xí","gầy gò","nhỏ bé"]],
+  ["dũng cảm","gan dạ",["nhút nhát","sợ hãi","yếu đuối"]],
+  ["vui vẻ","hớn hở",["buồn bã","mệt mỏi","lo lắng"]],
+  ["to lớn","khổng lồ",["bé nhỏ","gầy gò","mỏng manh"]],
+  ["nhanh nhẹn","lanh lẹ",["chậm chạp","lề mề","nặng nề"]],
+  ["yêu thương","quý mến",["ghét bỏ","xa lánh","lạnh nhạt"]],
+  ["sạch sẽ","gọn gàng",["bẩn thỉu","bừa bộn","lộn xộn"]]
+];
+var VIET_ARRANGE=[
+  ["Em","đi","học"],["Mẹ","nấu","cơm","ngon"],["Chú mèo","nằm","ngủ","trên","ghế"],
+  ["Bé","tưới","hoa","mỗi","sáng"],["Thầy giáo","dạy","em","học bài"],
+  ["Cá","bơi","dưới","ao"],["Bà","kể","chuyện","cho","em"],["Mặt trời","mọc","ở","phía đông"]
+];
+function textOptions(correct,wrongs){
+  return shuffle([correct].concat(wrongs)).map(function(w){
+    return {html:esc(w), correct:w===correct, text:true};
+  });
+}
+function dangVietQ(lv){
+  var kind=pick(lv===1?["fill","antonym","fill"]:lv===2?["fill","spell","antonym","arrange"]:["spell","arrange","synonym","spell"]);
+  if(kind==="fill"||kind==="spell"){
+    var bank=kind==="fill"?VIET_FILL:VIET_SPELL;
+    var item=pick(bank);
+    var wrongs=lv===1?item[2].slice(0,2):item[2];
+    return { prompt:kind==="fill"?"Điền từ còn thiếu vào chỗ trống:":"Chọn từ viết đúng chính tả:",
+      speak:item[0].replace("___","chỗ trống"),
+      story:"", visual:"", eq:item[0], hint:"Đọc kỹ cả câu rồi chọn từ hợp nhất nhé!",
+      options:textOptions(item[1],wrongs), cols:2, textOpts:true,
+      explain:item[0].replace("___",item[1])+" — "+item[3] };
+  }
+  if(kind==="antonym"||kind==="synonym"){
+    var bank2=kind==="antonym"?VIET_ANTONYM:VIET_SYNONYM;
+    var item2=pick(bank2);
+    var wrongs2=lv===1?item2[2].slice(0,2):item2[2];
+    return { prompt:kind==="antonym"?("Từ nào TRÁI NGHĨA với từ “"+item2[0]+"”?"):("Từ nào GẦN NGHĨA với từ “"+item2[0]+"”?"),
+      speak:(kind==="antonym"?"Tìm từ trái nghĩa với từ ":"Tìm từ gần nghĩa với từ ")+item2[0],
+      story:"", visual:'<span class="big-letter" style="font-size:clamp(34px,10vw,48px)">'+esc(item2[0])+'</span>', eq:"",
+      hint:kind==="antonym"?"Trái nghĩa là ngược hẳn nhau, ví dụ: to – nhỏ.":"Gần nghĩa là nghĩa giống nhau, ví dụ: chăm chỉ – siêng năng.",
+      options:textOptions(item2[1],wrongs2), cols:2, textOpts:true,
+      explain:"“"+item2[0]+"” "+(kind==="antonym"?"trái nghĩa với":"gần nghĩa với")+" “"+item2[1]+"”" };
+  }
+  var words=pick(VIET_ARRANGE);
+  var correct=words.join(" ");
+  var rev=words.slice().reverse().join(" ");
+  var swap=words.slice(); var t=swap[0]; swap[0]=swap[1]; swap[1]=t;
+  var swap2=words.slice(); var last=swap2.length-1; var t2=swap2[last]; swap2[last]=swap2[last-1]; swap2[last-1]=t2;
+  var wrongs3=[rev,swap.join(" "),swap2.join(" ")].filter(function(s,i,a){return s!==correct&&a.indexOf(s)===i;});
+  return { prompt:"Sắp xếp các từ thành câu đúng:",
+    speak:"Sắp xếp các từ thành một câu đúng nhé!",
+    story:"", visual:'<div class="q-words">'+shuffle(words).map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+'</div>',
+    eq:"", hint:"Ai làm gì? Tìm chủ ngữ trước rồi đến việc làm nhé!",
+    options:textOptions(correct,wrongs3.slice(0,3)), cols:1, textOpts:true,
+    explain:"Câu đúng là: “"+correct+"”" };
+}
+var READING=[
+  {lv:1,t:"Bạn Thỏ có bộ lông trắng muốt. Thỏ rất thích ăn cà rốt.",q:"Thỏ thích ăn gì?",a:"Cà rốt",w:["Cỏ khô","Hạt thóc","Cá"]},
+  {lv:1,t:"Sáng nay trời mưa to. Em mặc áo mưa và đội mũ khi đi học.",q:"Vì sao em mặc áo mưa?",a:"Vì trời mưa to",w:["Vì trời nắng","Vì trời lạnh","Vì đi chơi"]},
+  {lv:1,t:"Chú chó Vàng rất ngoan. Mỗi khi em đi học về, Vàng chạy ra vẫy đuôi đón em.",q:"Chú chó tên là gì?",a:"Vàng",w:["Mực","Đốm","Bông"]},
+  {lv:1,t:"Bà trồng một cây cam sau nhà. Mùa thu, cam chín vàng, ngọt lịm.",q:"Cây cam chín vào mùa nào?",a:"Mùa thu",w:["Mùa xuân","Mùa hè","Mùa đông"]},
+  {lv:2,t:"Lan dậy sớm quét sân giúp mẹ. Sau đó Lan ăn sáng rồi đạp xe đến trường. Cô giáo khen Lan chăm chỉ.",q:"Lan làm gì trước khi ăn sáng?",a:"Quét sân giúp mẹ",w:["Đạp xe đến trường","Học bài","Tưới hoa"]},
+  {lv:2,t:"Con kiến tha mồi về tổ. Dọc đường, kiến gặp một hạt cơm to. Kiến gọi bạn đến cùng khiêng về.",q:"Kiến gọi bạn đến để làm gì?",a:"Cùng khiêng hạt cơm",w:["Cùng đi chơi","Cùng xây tổ","Cùng ngủ"]},
+  {lv:2,t:"Hôm qua lớp em trồng cây ở sân trường. Mỗi bạn trồng một cây nhỏ và tưới nước cho cây. Thầy dặn phải chăm cây mỗi ngày.",q:"Thầy dặn các bạn điều gì?",a:"Chăm cây mỗi ngày",w:["Không tưới cây","Trồng thêm hoa","Nhổ cây lên"]},
+  {lv:2,t:"Mèo Mướp nằm sưởi nắng bên cửa sổ. Nghe tiếng chuột kêu, Mướp bật dậy, rón rén đi về phía góc bếp.",q:"Vì sao mèo Mướp bật dậy?",a:"Nghe tiếng chuột kêu",w:["Nghe tiếng mưa","Thấy con cá","Nghe em gọi"]},
+  {lv:3,t:"Dũng rất thích đọc sách. Mỗi tối, Dũng đọc một câu chuyện rồi kể lại cho em gái nghe. Nhờ đọc nhiều, Dũng viết văn ngày càng hay và biết thêm nhiều điều mới.",q:"Vì sao Dũng viết văn ngày càng hay?",a:"Vì Dũng đọc sách nhiều",w:["Vì Dũng ngủ sớm","Vì em gái dạy Dũng","Vì Dũng chơi nhiều"]},
+  {lv:3,t:"Cây bàng trước sân trường rụng lá vào mùa đông. Sang xuân, những chồi non xanh mướt lại nhú ra. Hè đến, tán bàng xanh um che mát cho học sinh vui chơi.",q:"Tán bàng che mát cho học sinh vào mùa nào?",a:"Mùa hè",w:["Mùa đông","Mùa thu","Mùa xuân"]},
+  {lv:3,t:"An nhặt được một chiếc ví ở cổng trường. An không mở ra xem mà mang ngay đến nộp cho thầy giám thị. Thầy khen An thật thà và dặn cả lớp học tập bạn.",q:"An được thầy khen vì điều gì?",a:"Thật thà, nhặt được của rơi trả lại",w:["Học giỏi nhất lớp","Chạy nhanh nhất lớp","Vẽ đẹp nhất lớp"]},
+  {lv:3,t:"Chim sâu nhỏ xíu nhưng rất có ích. Chim sâu bắt sâu hại lúa, giúp bác nông dân bảo vệ mùa màng. Vì thế ai cũng yêu quý chim sâu.",q:"Chim sâu có ích như thế nào?",a:"Bắt sâu hại lúa",w:["Hót rất hay","Làm tổ trên cây","Ăn hạt thóc"]}
+];
+function dangReadingQ(lv){
+  var pool=READING.filter(function(r){return r.lv===lv;});
+  if(!pool.length) pool=READING;
+  var item=pick(pool);
+  return { prompt:item.q,
+    speak:item.t+" "+item.q,
+    story:"📖 "+item.t, visual:"", eq:"",
+    hint:"Đọc lại đoạn văn thật chậm, tìm câu trả lời nằm trong bài nhé!",
+    options:textOptions(item.a,lv===1?item.w.slice(0,2):item.w), cols:1, textOpts:true,
+    explain:"Đáp án đúng: "+item.a };
+}
+
+/* ===== Tiếng Anh: Duy Đạt (nghe – chạm hình) & Duy Đăng (từ vựng, ghép nghĩa) =====
+   Hướng dẫn/lời khen bằng tiếng Việt; từ mẫu tiếng Anh đọc bằng giọng tiếng Anh riêng. */
+var EN_DAT=[
+  {en:"dog",vi:"con chó",e:"🐶",topic:"animals"},{en:"cat",vi:"con mèo",e:"🐱",topic:"animals"},
+  {en:"rabbit",vi:"con thỏ",e:"🐰",topic:"animals"},{en:"bird",vi:"con chim",e:"🐦",topic:"animals"},
+  {en:"fish",vi:"con cá",e:"🐠",topic:"animals"},{en:"elephant",vi:"con voi",e:"🐘",topic:"animals"},
+  {en:"lion",vi:"con sư tử",e:"🦁",topic:"animals"},{en:"monkey",vi:"con khỉ",e:"🐵",topic:"animals"},
+  {en:"duck",vi:"con vịt",e:"🦆",topic:"animals"},{en:"pig",vi:"con lợn",e:"🐷",topic:"animals"},
+  {en:"red",vi:"màu đỏ",e:"🔴",topic:"colors"},{en:"blue",vi:"màu xanh dương",e:"🔵",topic:"colors"},
+  {en:"green",vi:"màu xanh lá",e:"🟢",topic:"colors"},{en:"yellow",vi:"màu vàng",e:"🟡",topic:"colors"},
+  {en:"orange",vi:"màu cam",e:"🟠",topic:"colors"},{en:"purple",vi:"màu tím",e:"🟣",topic:"colors"},
+  {en:"black",vi:"màu đen",e:"⚫",topic:"colors"},{en:"white",vi:"màu trắng",e:"⚪",topic:"colors"},
+  {en:"apple",vi:"quả táo",e:"🍎",topic:"objects"},{en:"banana",vi:"quả chuối",e:"🍌",topic:"objects"},
+  {en:"car",vi:"ô tô",e:"🚗",topic:"objects"},{en:"ball",vi:"quả bóng",e:"⚽",topic:"objects"},
+  {en:"book",vi:"quyển sách",e:"📚",topic:"objects"},{en:"pencil",vi:"bút chì",e:"✏️",topic:"objects"},
+  {en:"house",vi:"ngôi nhà",e:"🏠",topic:"objects"},{en:"flower",vi:"bông hoa",e:"🌸",topic:"objects"},
+  {en:"hello",vi:"xin chào",e:"👋",topic:"greetings"},{en:"goodbye",vi:"tạm biệt",e:"🙋",topic:"greetings"},
+  {en:"thank you",vi:"cảm ơn",e:"🙏",topic:"greetings"},{en:"good morning",vi:"chào buổi sáng",e:"🌅",topic:"greetings"},
+  {en:"pink",vi:"màu hồng",e:"🌸",topic:"colors"},{en:"brown",vi:"màu nâu",e:"🟤",topic:"colors"},
+  {en:"milk",vi:"sữa",e:"🥛",topic:"food"},{en:"bread",vi:"bánh mì",e:"🍞",topic:"food"},
+  {en:"egg",vi:"quả trứng",e:"🥚",topic:"food"},{en:"cake",vi:"bánh ngọt",e:"🍰",topic:"food"},
+  {en:"mother",vi:"mẹ",e:"👩",topic:"family"},{en:"father",vi:"bố",e:"👨",topic:"family"},
+  {en:"baby",vi:"em bé",e:"👶",topic:"family"},{en:"sister",vi:"chị/em gái",e:"👧",topic:"family"},
+  {en:"brother",vi:"anh/em trai",e:"👦",topic:"family"}
+];
+var EN_NUMBERS=["one","two","three","four","five","six","seven","eight","nine","ten",
+                "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+function enDatQ(lv){
+  var count=lv===1?3:4;
+  var kind=pick(lv===1?["listenPic","listenPic","number","picWord"]
+               :lv===2?["listenPic","picWord","number","listenPic"]
+               :["listenPic","picWord","greeting","number"]);
+  if(kind==="number"){
+    var maxN=lv===1?5:10;
+    var n=rnd(1,maxN);
+    if(Math.random()<0.5){
+      var vals=[n];
+      while(vals.length<count){ var v=rnd(1,maxN); if(vals.indexOf(v)<0) vals.push(v); }
+      return { prompt:"Nghe số tiếng Anh rồi chạm vào số đúng nhé!",
+        speak:"Nghe nhé!", speakEn:EN_NUMBERS[n-1], afterEn:EN_NUMBERS[n-1],
+        visual:"", eq:"",
+        options:shuffle(vals).map(function(v){return {html:String(v),correct:v===n};}),
+        cols:(count===3?3:2),
+        explain:"“"+EN_NUMBERS[n-1]+"” là số "+n };
+    }
+    var words=[EN_NUMBERS[n-1]];
+    while(words.length<count){ var w=pick(EN_NUMBERS.slice(0,maxN)); if(words.indexOf(w)<0) words.push(w); }
+    return { prompt:"Số "+n+" nói tiếng Anh là gì?",
+      speak:"Số "+n+" nói tiếng Anh là gì? Chạm vào từ đúng nhé!",
+      visual:'<span class="big-letter">'+n+'</span><div>'+repeatEmoji("⭐",n)+'</div>', eq:"",
+      afterEn:EN_NUMBERS[n-1],
+      options:shuffle(words).map(function(w2){return {html:esc(w2),correct:w2===EN_NUMBERS[n-1],text:true};}),
+      cols:2, textOpts:true,
+      explain:"Số "+n+" là “"+EN_NUMBERS[n-1]+"”" };
+  }
+  var pool=EN_DAT.filter(function(x){
+    if(kind==="greeting") return x.topic==="greetings";
+    if(lv===1) return x.topic==="animals"||x.topic==="colors";
+    return x.topic!=="greetings";
+  });
+  var item=pick(pool);
+  var others=shuffle(EN_DAT.filter(function(x){return x!==item&&(lv<3||x.topic===item.topic||Math.random()<0.4);})).slice(0,count-1);
+  if(others.length<count-1)
+    others=others.concat(shuffle(EN_DAT.filter(function(x){return x!==item&&others.indexOf(x)<0;})).slice(0,count-1-others.length));
+  if(kind==="picWord"){
+    return { prompt:"Hình này nói tiếng Anh là gì?",
+      speak:"Hình này là "+item.vi+". Nói tiếng Anh là gì? Chạm vào từ đúng nhé!",
+      visual:'<span style="font-size:76px">'+item.e+'</span><div style="font-size:24px;font-weight:800">'+esc(item.vi)+'</div>',
+      eq:"", afterEn:item.en,
+      options:shuffle([item].concat(others)).map(function(x){return {html:esc(x.en),correct:x===item,text:true};}),
+      cols:2, textOpts:true,
+      explain:"“"+item.en+"” nghĩa là "+item.vi };
+  }
+  return { prompt:"Nghe từ tiếng Anh rồi chạm vào hình đúng nhé! 🔊",
+    speak:"Nghe nhé!", speakEn:item.en, afterEn:item.en,
+    visual:"", eq:"",
+    options:shuffle([item].concat(others)).map(function(x){
+      return {html:x.e, sub:lv===1?esc(x.vi):"", correct:x===item};
+    }),
+    cols:(count===3?3:2),
+    explain:"“"+item.en+"” nghĩa là "+item.vi+" "+item.e };
+}
+var EN_DANG=[
+  {en:"mother",vi:"mẹ",e:"👩",topic:"family"},{en:"father",vi:"bố",e:"👨",topic:"family"},
+  {en:"baby",vi:"em bé",e:"👶",topic:"family"},{en:"sister",vi:"chị/em gái",e:"👧",topic:"family"},
+  {en:"brother",vi:"anh/em trai",e:"👦",topic:"family"},{en:"family",vi:"gia đình",e:"👨‍👩‍👧‍👦",topic:"family"},
+  {en:"book",vi:"quyển sách",e:"📚",topic:"school"},{en:"pencil",vi:"bút chì",e:"✏️",topic:"school"},
+  {en:"bag",vi:"cái cặp",e:"🎒",topic:"school"},{en:"teacher",vi:"giáo viên",e:"👩‍🏫",topic:"school"},
+  {en:"chair",vi:"cái ghế",e:"🪑",topic:"school"},{en:"school",vi:"trường học",e:"🏫",topic:"school"},
+  {en:"dog",vi:"con chó",e:"🐶",topic:"animals"},{en:"cat",vi:"con mèo",e:"🐱",topic:"animals"},
+  {en:"rabbit",vi:"con thỏ",e:"🐰",topic:"animals"},{en:"elephant",vi:"con voi",e:"🐘",topic:"animals"},
+  {en:"tiger",vi:"con hổ",e:"🐯",topic:"animals"},{en:"monkey",vi:"con khỉ",e:"🐵",topic:"animals"},
+  {en:"apple",vi:"quả táo",e:"🍎",topic:"food"},{en:"banana",vi:"quả chuối",e:"🍌",topic:"food"},
+  {en:"bread",vi:"bánh mì",e:"🍞",topic:"food"},{en:"milk",vi:"sữa",e:"🥛",topic:"food"},
+  {en:"rice",vi:"cơm",e:"🍚",topic:"food"},{en:"egg",vi:"quả trứng",e:"🥚",topic:"food"},
+  {en:"red",vi:"màu đỏ",e:"🔴",topic:"colors"},{en:"blue",vi:"màu xanh dương",e:"🔵",topic:"colors"},
+  {en:"green",vi:"màu xanh lá",e:"🟢",topic:"colors"},{en:"yellow",vi:"màu vàng",e:"🟡",topic:"colors"},
+  {en:"pink",vi:"màu hồng",e:"🌸",topic:"colors"},{en:"white",vi:"màu trắng",e:"⚪",topic:"colors"},
+  {en:"hello",vi:"xin chào",e:"👋",topic:"greetings"},{en:"goodbye",vi:"tạm biệt",e:"🙋",topic:"greetings"},
+  {en:"thank you",vi:"cảm ơn",e:"🙏",topic:"greetings"},{en:"good morning",vi:"chào buổi sáng",e:"🌅",topic:"greetings"},
+  {en:"car",vi:"ô tô",e:"🚗",topic:"objects"},{en:"ball",vi:"quả bóng",e:"⚽",topic:"objects"},
+  {en:"house",vi:"ngôi nhà",e:"🏠",topic:"objects"},{en:"flower",vi:"bông hoa",e:"🌸",topic:"objects"},
+  {en:"bird",vi:"con chim",e:"🐦",topic:"animals"},{en:"fish",vi:"con cá",e:"🐠",topic:"animals"}
+];
+var EN_SENTENCES=[
+  {q:"___ morning! (Chào buổi sáng!)",a:"Good",w:["Thank","Please","Sorry"],full:"Good morning!",vi:"Chào buổi sáng!",e:"🌅"},
+  {q:"Thank ___! (Cảm ơn bạn!)",a:"you",w:["me","him","us"],full:"Thank you!",vi:"Cảm ơn bạn!",e:"🙏"},
+  {q:"How are you? — I am ___ . (Tôi khỏe)",a:"fine",w:["name","book","red"],full:"I am fine.",vi:"Tôi khỏe.",e:"🙂"},
+  {q:"What is your ___? (Tên bạn là gì?)",a:"name",w:["book","cat","bag"],full:"What is your name?",vi:"Tên bạn là gì?",e:"🙋"},
+  {q:"___ name is Dang. (Tên tôi là Đăng)",a:"My",w:["You","He","She"],full:"My name is Dang.",vi:"Tên tôi là Đăng.",e:"👦"},
+  {q:"Good ___! (Chúc ngủ ngon!)",a:"night",w:["morning","bye","day"],full:"Good night!",vi:"Chúc ngủ ngon!",e:"🌙"},
+  {q:"See you ___! (Hẹn gặp lại!)",a:"later",w:["morning","fine","name"],full:"See you later!",vi:"Hẹn gặp lại!",e:"👋"},
+  {q:"I ___ a student. (Tôi là học sinh)",a:"am",w:["is","are","be"],full:"I am a student.",vi:"Tôi là học sinh.",e:"🎒"}
+];
+function enDangQ(lv){
+  var count=lv===1?3:4;
+  var kind=pick(lv===1?["listenWord","picWord","meaning"]
+               :lv===2?["listenWord","picWord","meaning","missingLetter","number"]
+               :["missingLetter","sentence","meaning","number","listenWord"]);
+  if(kind==="number"){
+    var n=lv===3?rnd(11,20):rnd(1,10);
+    var vals=[n];
+    while(vals.length<count){ var v=lv===3?rnd(11,20):rnd(1,10); if(vals.indexOf(v)<0) vals.push(v); }
+    if(Math.random()<0.5){
+      return { prompt:"Nghe số tiếng Anh rồi chọn số đúng:",
+        speak:"Nghe nhé!", speakEn:EN_NUMBERS[n-1], afterEn:EN_NUMBERS[n-1],
+        visual:"", eq:"", hint:"Nghe lại bằng nút loa nếu chưa rõ nhé!",
+        options:shuffle(vals).map(function(x){return {html:String(x),correct:x===n};}),
+        cols:2, explain:"“"+EN_NUMBERS[n-1]+"” là số "+n };
+    }
+    return { prompt:"Số "+n+" viết tiếng Anh là:",
+      speak:"Số "+n+" viết tiếng Anh là gì?",
+      visual:'<span class="big-letter">'+n+'</span>', eq:"",
+      hint:"Đọc thầm số đó bằng tiếng Anh rồi chọn nhé!",
+      afterEn:EN_NUMBERS[n-1],
+      options:shuffle(vals).map(function(x){return {html:esc(EN_NUMBERS[x-1]),correct:x===n,text:true};}),
+      cols:2, textOpts:true, explain:"Số "+n+" là “"+EN_NUMBERS[n-1]+"”" };
+  }
+  if(kind==="sentence"){
+    var s=pick(EN_SENTENCES);
+    return { prompt:"Điền từ còn thiếu vào câu tiếng Anh:",
+      speak:"Điền từ còn thiếu vào câu tiếng Anh nhé!",
+      visual:"", eq:s.q, hint:"Đọc cả câu, nghĩ nghĩa tiếng Việt ở bên cạnh nhé!",
+      afterEn:s.full,
+      options:textOptions(s.a,s.w), cols:2, textOpts:true,
+      explain:"Câu đúng: “"+s.full+"”" };
+  }
+  var item=pick(EN_DANG);
+  var others=shuffle(EN_DANG.filter(function(x){return x!==item&&(lv<3||x.topic===item.topic||Math.random()<0.35);})).slice(0,count-1);
+  if(others.length<count-1)
+    others=others.concat(shuffle(EN_DANG.filter(function(x){return x!==item&&others.indexOf(x)<0;})).slice(0,count-1-others.length));
+  if(kind==="listenWord"){
+    return { prompt:"Nghe từ tiếng Anh rồi chọn từ đúng: 🔊",
+      speak:"Nghe nhé!", speakEn:item.en, afterEn:item.en,
+      visual:"", eq:"", hint:"Nghe lại bằng nút loa, chú ý âm đầu của từ nhé!",
+      options:shuffle([item].concat(others)).map(function(x){return {html:esc(x.en),correct:x===item,text:true};}),
+      cols:2, textOpts:true,
+      explain:"“"+item.en+"” nghĩa là "+item.vi+" "+item.e };
+  }
+  if(kind==="picWord"){
+    return { prompt:"Hình này nói tiếng Anh là gì?",
+      speak:"Hình này là "+item.vi+". Nói tiếng Anh là gì?",
+      visual:'<span style="font-size:76px">'+item.e+'</span><div style="font-size:24px;font-weight:800">'+esc(item.vi)+'</div>',
+      eq:"", hint:"Nhớ lại từ vựng chủ đề này nhé!",
+      afterEn:item.en,
+      options:shuffle([item].concat(others)).map(function(x){return {html:esc(x.en),correct:x===item,text:true};}),
+      cols:2, textOpts:true,
+      explain:"“"+item.en+"” nghĩa là "+item.vi };
+  }
+  if(kind==="meaning"){
+    if(Math.random()<0.5){
+      return { prompt:"Từ “"+item.en+"” nghĩa là gì?",
+        speak:"Từ tiếng Anh này nghĩa là gì? Bấm loa để nghe phát âm nhé!",
+        speakEn:item.en, afterEn:item.en,
+        visual:'<span style="font-size:56px">'+item.e+'</span>', eq:item.en,
+        hint:"Nghĩ đến hình ảnh của từ này nhé!",
+        options:shuffle([item].concat(others)).map(function(x){return {html:esc(x.vi),correct:x===item,text:true};}),
+        cols:2, textOpts:true,
+        explain:"“"+item.en+"” nghĩa là "+item.vi };
+    }
+    return { prompt:"“"+item.vi+"” nói tiếng Anh là gì?",
+      speak:item.vi+" nói tiếng Anh là gì?",
+      visual:'<span style="font-size:56px">'+item.e+'</span>', eq:"",
+      hint:"Nhớ lại từ vựng đã học nhé!",
+      afterEn:item.en,
+      options:shuffle([item].concat(others)).map(function(x){return {html:esc(x.en),correct:x===item,text:true};}),
+      cols:2, textOpts:true,
+      explain:"“"+item.vi+"” là “"+item.en+"”" };
+  }
+  /* missingLetter */
+  var word=item.en;
+  var idxs=[];
+  for(var i=1;i<word.length;i++) if(/[a-z]/.test(word[i])) idxs.push(i);
+  var at=pick(idxs.length?idxs:[0]);
+  var missing=word[at];
+  var shown=word.slice(0,at)+"_"+word.slice(at+1);
+  var letters=[missing];
+  while(letters.length<4){ var L=pick("aeioubcdfghlmnprst".split("")); if(letters.indexOf(L)<0) letters.push(L); }
+  return { prompt:"Điền chữ còn thiếu để được từ đúng (nghĩa là "+item.vi+"):",
+    speak:"Điền chữ còn thiếu nhé! Từ này nghĩa là "+item.vi+".",
+    visual:'<span style="font-size:56px">'+item.e+'</span>', eq:shown,
+    hint:"Đọc thầm từ đầy đủ rồi xem thiếu chữ nào nhé!",
+    afterEn:item.en,
+    options:shuffle(letters).map(function(L2){return {html:L2,correct:L2===missing,text:true};}),
+    cols:2, textOpts:true,
+    explain:"Từ đúng là “"+word+"” (nghĩa là "+item.vi+")" };
+}
+
+/* ===== Tiếng Anh DẠY HỌC: học từ mới (thẻ) -> luyện nhẹ -> ôn lại =====
+   Hai bé chưa tiếp xúc tiếng Anh nên không hỏi ngay: mỗi lượt dạy 4–6 từ/câu
+   theo một chủ đề, luyện tập CHỈ dùng đúng các từ vừa học trong lượt đó,
+   sai không trừ tim/sao, chỉ nhắc nhẹ và đọc lại đáp án đúng. */
+var EN_PHONETIC={
+  "dog":"đog","cat":"két","rabbit":"ré-bịt","bird":"bớd","fish":"phít","elephant":"e-lơ-phầnt",
+  "lion":"lai-ần","monkey":"măng-ki","duck":"đắk","pig":"pích","tiger":"tai-gờ",
+  "red":"rét","blue":"blu","green":"grin","yellow":"dé-lâu","orange":"o-rin","purple":"pơ-pồ",
+  "black":"bléc","white":"oai-t","pink":"pinh","brown":"brao-n",
+  "apple":"ép-pồ","banana":"bơ-na-na","car":"ca","ball":"bol","book":"búc","pencil":"pen-sồ",
+  "house":"hao-s","flower":"flao-ờ","milk":"miu-k","bread":"brét","egg":"éc","cake":"kây-k","rice":"rai-s",
+  "mother":"mơ-thờ","father":"pha-thờ","baby":"bây-bi","sister":"sis-tờ","brother":"brơ-thờ",
+  "family":"phé-mi-li","bag":"béc","teacher":"ti-chờ","chair":"che-ờ","school":"sờ-cul",
+  "hello":"hơ-lâu","goodbye":"gút-bai","thank you":"thanh-kiu","good morning":"gút mo-ning",
+  "one":"oăn","two":"tu","three":"thri","four":"pho","five":"phai-v","six":"síc",
+  "seven":"se-vần","eight":"ây-t","nine":"nai-n","ten":"then",
+  "Hello!":"hơ-lâu","Good morning!":"gút mo-ning","Thank you!":"thanh-kiu","Goodbye!":"gút-bai",
+  "This is a cat.":"đít i-dờ ờ két","This is a dog.":"đít i-dờ ờ đog",
+  "This is a rabbit.":"đít i-dờ ờ ré-bịt","I like apples.":"ai lai-k ép-pồz",
+  "I like bananas.":"ai lai-k bơ-na-naz","It is red.":"ít i-dờ rét","It is blue.":"ít i-dờ blu",
+  "I am fine.":"ai em phai-n","What is your name?":"oát i-dờ do nây-m",
+  "My name is Dang.":"mai nây-m i-dờ Đăng","Good night!":"gút nai-t",
+  "See you later!":"si iu lây-tờ","I am a student.":"ai em ờ sờ-tiu-đầnt"
+};
+function phoneticOf(item){ return EN_PHONETIC[item.en]||""; }
+var enTimers=[];
+function clearEnTimers(){
+  for(var i=0;i<enTimers.length;i++) clearTimeout(enTimers[i]);
+  enTimers=[];
+}
+function enAfter(ms,fn){ enTimers.push(setTimeout(fn,ms)); }
+function enFind(pool,en){
+  for(var i=0;i<pool.length;i++) if(pool[i].en===en) return pool[i];
+  return null;
+}
+function enItems(pool,names){
+  var out=[];
+  names.forEach(function(n){ var it=enFind(pool,n); if(it) out.push(it); });
+  return out;
+}
+function enNumberItems(from,to){
+  var out=[];
+  for(var n=from;n<=to;n++)
+    out.push({en:EN_NUMBERS[n-1],vi:"số "+n,e:"⭐",num:n,topic:"numbers"});
+  return out;
+}
+function enSentenceItem(en,vi,e){ return {en:en,vi:vi,e:e,topic:"sentences",sentence:true}; }
+function pickEnLesson(kidId,lv){
+  var pool=(kidId==="dat")?EN_DAT:EN_DANG;
+  var sets;
+  if(lv===1){
+    sets=[
+      {title:"Con vật",ico:"🐶",items:enItems(pool,["dog","cat","rabbit","bird"])},
+      {title:"Màu sắc",ico:"🎨",items:enItems(pool,["red","blue","green","yellow"])},
+      {title:"Số đếm 1–5",ico:"🔢",items:enNumberItems(1,5)},
+      {title:"Chào hỏi",ico:"👋",items:enItems(pool,["hello","goodbye","thank you","good morning"])}
+    ];
+    if(kidId==="dang") sets[0].items=enItems(pool,["dog","cat","rabbit","elephant","tiger"]);
+  }else if(lv===2){
+    if(kidId==="dat"){
+      sets=[
+        {title:"Con vật",ico:"🦁",items:enItems(pool,["elephant","lion","monkey","duck","pig"])},
+        {title:"Màu sắc",ico:"🎨",items:enItems(pool,["orange","purple","pink","brown","black","white"])},
+        {title:"Đồ vật quanh bé",ico:"🧸",items:enItems(pool,["apple","banana","car","ball","book","pencil"])},
+        {title:"Thức ăn",ico:"🍎",items:enItems(pool,["apple","banana","milk","bread","egg"])},
+        {title:"Gia đình",ico:"👨‍👩‍👧",items:enItems(pool,["mother","father","baby","sister","brother"])},
+        {title:"Số đếm",ico:"🔢",items:Math.random()<0.5?enNumberItems(1,6):enNumberItems(5,10)}
+      ];
+    }else{
+      sets=[
+        {title:"Gia đình",ico:"👨‍👩‍👧‍👦",items:enItems(pool,["mother","father","baby","sister","brother","family"])},
+        {title:"Trường học",ico:"🏫",items:enItems(pool,["book","pencil","bag","teacher","chair","school"])},
+        {title:"Thức ăn",ico:"🍞",items:enItems(pool,["apple","banana","bread","milk","rice","egg"])},
+        {title:"Đồ vật",ico:"🚗",items:enItems(pool,["car","ball","house","flower","book","pencil"])},
+        {title:"Con vật",ico:"🐯",items:enItems(pool,["dog","cat","rabbit","elephant","tiger","monkey"])},
+        {title:"Số đếm",ico:"🔢",items:Math.random()<0.5?enNumberItems(1,6):enNumberItems(5,10)}
+      ];
+    }
+  }else{
+    if(kidId==="dat"){
+      sets=[
+        {title:"Câu chào hỏi",ico:"👋",items:[
+          enSentenceItem("Hello!","Xin chào!","👋"),
+          enSentenceItem("Good morning!","Chào buổi sáng!","🌅"),
+          enSentenceItem("Thank you!","Cảm ơn!","🙏"),
+          enSentenceItem("Goodbye!","Tạm biệt!","🙋"),
+          enSentenceItem("This is a cat.","Đây là con mèo.","🐱")]},
+        {title:"Giới thiệu con vật",ico:"🐶",items:[
+          enSentenceItem("This is a dog.","Đây là con chó.","🐶"),
+          enSentenceItem("This is a cat.","Đây là con mèo.","🐱"),
+          enSentenceItem("This is a rabbit.","Đây là con thỏ.","🐰"),
+          enSentenceItem("I like apples.","Con thích táo.","🍎"),
+          enSentenceItem("I like bananas.","Con thích chuối.","🍌")]},
+        {title:"Nói về màu sắc",ico:"🎨",items:[
+          enSentenceItem("It is red.","Nó màu đỏ.","🔴"),
+          enSentenceItem("It is blue.","Nó màu xanh dương.","🔵"),
+          enSentenceItem("Hello!","Xin chào!","👋"),
+          enSentenceItem("Thank you!","Cảm ơn!","🙏"),
+          enSentenceItem("This is a dog.","Đây là con chó.","🐶")]}
+      ];
+    }else{
+      var sentItems=shuffle(EN_SENTENCES).slice(0,5).map(function(s){
+        return {en:s.full,vi:s.vi,e:s.e,topic:"sentences",sentence:true,sent:s};
+      });
+      sets=[
+        {title:"Câu giao tiếp",ico:"💬",items:sentItems},
+        {title:"Gia đình",ico:"👨‍👩‍👧‍👦",items:enItems(pool,["mother","father","baby","sister","brother","family"])},
+        {title:"Trường học",ico:"🏫",items:enItems(pool,["book","pencil","bag","teacher","chair","school"])},
+        {title:"Thức ăn",ico:"🍞",items:enItems(pool,["apple","banana","bread","milk","rice","egg"])}
+      ];
+    }
+  }
+  sets=sets.filter(function(s){ return s.items.length>=4; });
+  return pick(sets);
+}
+function enOptionCount(kidId,lv){ return lv===1?3:4; }
+function enDistractors(lesson,item,count){
+  return shuffle(lesson.items.filter(function(x){ return x!==item; })).slice(0,count-1);
+}
+function enWordOptions(lesson,item,count){
+  return shuffle([item].concat(enDistractors(lesson,item,count))).map(function(x){
+    return {html:esc(x.en),correct:x===item,text:true,speakEn:x.en};
+  });
+}
+function enPicOptions(lesson,item,count){
+  return shuffle([item].concat(enDistractors(lesson,item,count))).map(function(x){
+    return {html:x.num?String(x.num):x.e,sub:esc(x.vi),correct:x===item};
+  });
+}
+function enExplain(item){
+  var p=phoneticOf(item);
+  return "“"+item.en+"”"+(p?" (đọc: "+p+")":"")+" nghĩa là "+item.vi+" "+(item.num?"":item.e);
+}
+function buildEnPractice(kidId,lv,lesson){
+  var items=lesson.items, count=enOptionCount(kidId,lv);
+  var target=items.length<=4?8:10;
+  var qs=[];
+  /* Vòng 1: nhìn hình + nghĩa tiếng Việt, chọn từ/câu tiếng Anh vừa học */
+  shuffle(items).forEach(function(item){
+    qs.push({ kind:"picWord", enItem:item,
+      prompt:item.sentence?"Câu này nói tiếng Anh thế nào?":(item.num?"Số này nói tiếng Anh là gì?":"Hình này nói tiếng Anh là gì?"),
+      speak:"Nhìn hình nhé! "+item.vi+" nói tiếng Anh là gì? Bấm loa ở mỗi đáp án để nghe thử.",
+      visual:item.num?('<span class="big-letter">'+item.num+'</span><div>'+repeatEmoji("⭐",item.num)+'</div>')
+                     :('<span style="font-size:76px">'+item.e+'</span><div style="font-size:24px;font-weight:800">'+esc(item.vi)+'</div>'),
+      eq:"", afterEn:item.en,
+      speakExplainVi:"Đáp án đúng nghĩa là "+item.vi+". Con nghe lại nhé!",
+      options:enWordOptions(lesson,item,count),
+      cols:item.sentence?1:2, textOpts:true,
+      explain:enExplain(item) });
+  });
+  /* Vòng 2: nghe chọn hình / ghép nghĩa / điền chữ / điền câu / ghép cặp */
+  var round2Count=Math.max(0,target-qs.length);
+  var types=[];
+  if(kidId==="dat"){
+    types=["listenPic","listenPic","listenPic","match"];
+  }else if(lv===3 && items[0].sentence){
+    types=["sentenceFill","listenPic","meaning","match"];
+  }else if(lv===3){
+    types=["missingLetter","meaning","listenWord","match"];
+  }else{
+    types=["meaning","listenWord","listenPic","match"];
+  }
+  types=shuffle(types);
+  /* Ghép cặp để gần cuối vòng luyện cho bé đỡ ngợp */
+  types.sort(function(a,b){ return (a==="match"?1:0)-(b==="match"?1:0); });
+  var pool2=shuffle(items);
+  for(var i=0;i<round2Count;i++){
+    var type=types[i%types.length];
+    var item=pool2[i%pool2.length];
+    if(type==="match"){
+      qs.push({ kind:"match", prompt:"Ghép cặp: chạm từ tiếng Anh rồi chạm hình đúng nhé!",
+        speak:"Ghép cặp nhé! Chạm vào từ tiếng Anh, rồi chạm vào hình đúng của từ đó.",
+        pairs:shuffle(items).slice(0,4), visual:"", eq:"", options:[], cols:2,
+        explain:"Các cặp đúng: "+items.slice(0,4).map(function(x){return x.en+" = "+x.vi;}).join(" · ") });
+    }else if(type==="listenPic"){
+      qs.push({ kind:"listenPic", enItem:item,
+        prompt:"Nghe rồi chạm vào hình đúng nhé! 🔊",
+        speak:"Nghe nhé!", speakEn:item.en, afterEn:item.en,
+        visual:"", eq:"",
+        speakExplainVi:"Từ con vừa nghe nghĩa là "+item.vi+". Con nghe lại nhé!",
+        options:enPicOptions(lesson,item,count),
+        cols:(count===3?3:2),
+        explain:enExplain(item) });
+    }else if(type==="listenWord"){
+      qs.push({ kind:"listenWord", enItem:item,
+        prompt:"Nghe rồi chọn từ đúng nhé! 🔊",
+        speak:"Nghe nhé!", speakEn:item.en, afterEn:item.en,
+        visual:'<span style="font-size:56px">'+(item.num?"⭐":item.e)+'</span>', eq:"",
+        speakExplainVi:"Từ con vừa nghe nghĩa là "+item.vi+". Con nghe lại nhé!",
+        options:enWordOptions(lesson,item,count),
+        cols:item.sentence?1:2, textOpts:true,
+        explain:enExplain(item) });
+    }else if(type==="meaning"){
+      qs.push({ kind:"meaning", enItem:item,
+        prompt:"Từ “"+item.en+"” nghĩa là gì?",
+        speak:"Từ tiếng Anh này nghĩa là gì? Bấm loa để nghe phát âm nhé!",
+        speakEn:item.en, afterEn:item.en,
+        visual:"", eq:item.en,
+        speakExplainVi:"Từ này nghĩa là "+item.vi+". Con nghe lại nhé!",
+        options:shuffle([item].concat(enDistractors(lesson,item,count))).map(function(x){
+          return {html:esc(x.vi),correct:x===item,text:true};
+        }),
+        cols:2, textOpts:true,
+        explain:enExplain(item) });
+    }else if(type==="sentenceFill" && item.sent){
+      var s=item.sent;
+      qs.push({ kind:"sentenceFill", enItem:item,
+        prompt:"Điền từ còn thiếu vào câu vừa học:",
+        speak:"Điền từ còn thiếu vào câu con vừa học nhé!",
+        visual:'<span style="font-size:56px">'+item.e+'</span>', eq:s.q,
+        afterEn:s.full,
+        speakExplainVi:"Câu đúng nghĩa là "+item.vi+". Con nghe lại cả câu nhé!",
+        options:shuffle([{html:esc(s.a),correct:true,text:true,speakEn:s.a}]
+          .concat(s.w.map(function(w){ return {html:esc(w),correct:false,text:true,speakEn:w}; }))),
+        cols:2, textOpts:true,
+        explain:"Câu đúng: “"+s.full+"” nghĩa là "+item.vi });
+    }else if(type==="missingLetter" && !item.num && !item.sentence){
+      var word=item.en, idxs=[];
+      for(var j=1;j<word.length;j++) if(/[a-z]/.test(word[j])) idxs.push(j);
+      var at=pick(idxs.length?idxs:[0]), missing=word[at];
+      var shown=word.slice(0,at)+"_"+word.slice(at+1);
+      var letters=[missing];
+      while(letters.length<4){ var L=pick("aeioubcdfghlmnprst".split("")); if(letters.indexOf(L)<0) letters.push(L); }
+      qs.push({ kind:"missingLetter", enItem:item,
+        prompt:"Điền chữ còn thiếu của từ vừa học (nghĩa là "+item.vi+"):",
+        speak:"Điền chữ còn thiếu nhé! Từ này nghĩa là "+item.vi+".",
+        visual:'<span style="font-size:56px">'+item.e+'</span>', eq:shown,
+        afterEn:item.en,
+        speakExplainVi:"Từ đúng nghĩa là "+item.vi+". Con nghe lại nhé!",
+        options:shuffle(letters).map(function(L2){ return {html:L2,correct:L2===missing,text:true}; }),
+        cols:2, textOpts:true,
+        explain:"Từ đúng là “"+word+"” (nghĩa là "+item.vi+")" });
+    }else{
+      /* Dự phòng: nghe chọn hình */
+      qs.push({ kind:"listenPic", enItem:item,
+        prompt:"Nghe rồi chạm vào hình đúng nhé! 🔊",
+        speak:"Nghe nhé!", speakEn:item.en, afterEn:item.en,
+        visual:"", eq:"",
+        speakExplainVi:"Từ con vừa nghe nghĩa là "+item.vi+". Con nghe lại nhé!",
+        options:enPicOptions(lesson,item,count),
+        cols:(count===3?3:2),
+        explain:enExplain(item) });
+    }
+  }
+  return qs;
+}
+function enCardVisual(item){
+  if(item.num)
+    return '<div class="en-big-num">'+item.num+'</div><div class="en-stars-row">'+repeatEmoji("⭐",item.num)+'</div>';
+  return '<div class="en-emoji">'+item.e+'</div>';
+}
+/* ===== Bé đọc theo tiếng Anh: máy nghe và chấm gần đúng =====
+   Chấm thoáng cho trẻ nhỏ: chuẩn hóa chữ, bỏ dấu câu, chấp nhận từ gần âm
+   (cat/cut, three/tree, two/too...) và câu đúng phần lớn từ quan trọng.
+   Mức Dễ / Vừa do bố mẹ chọn trong Góc bố mẹ. */
+var EN_SPEECH_ALIASES={
+  "one":["won","wan"],"two":["too","to"],"three":["tree","free","tee"],
+  "four":["for","fore"],"five":["fife"],"six":["sick","sicks"],
+  "seven":["sevin"],"eight":["ate","ait"],"nine":["nain"],"ten":["then","tin"],
+  "cat":["ket","cut","cats"],"dog":["dock","dogs"],"rabbit":["rabit","rabbits"],
+  "bird":["birds","burd"],"fish":["fis"],"elephant":["elefan","elephants"],
+  "lion":["lyon","lions"],"monkey":["monki","monkeys"],"duck":["ducks","dak"],
+  "pig":["pigs","pick"],"tiger":["tigers","tiga"],
+  "red":["rat","reds"],"blue":["bloo","blues"],"green":["grin","greens"],
+  "yellow":["yelo","yellows"],"orange":["orinj","oranges"],"purple":["purpel"],
+  "black":["blak"],"white":["wite","why"],"pink":["pin","pinks"],"brown":["browns"],
+  "apple":["apples","appel"],"banana":["bananas","benana"],"car":["cars","ka"],
+  "ball":["balls","bol"],"book":["books","buk"],"pencil":["pencils","pensil"],
+  "house":["houses","haus"],"flower":["flowers","flour"],"milk":["miuk","milks"],
+  "bread":["bred","breads"],"egg":["eggs","ek"],"cake":["cakes","kake"],
+  "rice":["rise","rices"],"mother":["mothers","mama"],"father":["fathers","papa"],
+  "baby":["babies","babi"],"sister":["sisters","sista"],"brother":["brothers","brotha"],
+  "family":["families","famli"],"bag":["bags","back"],"teacher":["teachers","ticha"],
+  "chair":["chairs","cheer"],"school":["schools","skool"],
+  "hello":["helo","hallo"],"goodbye":["good bye","bye bye"],
+  "thank":["tank","thanks"],"morning":["moning","mornin"],"night":["nite","nights"],
+  "apples":["apple"],"bananas":["banana"],"student":["students","studant"],
+  "later":["lata","laters"],"name":["names","naim"],"fine":["fines","fain"]
+};
+var EN_DIGIT_WORDS={"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five",
+  "6":"six","7":"seven","8":"eight","9":"nine","10":"ten"};
+function normalizeSpeechText(s){
+  var t=String(s||"").toLowerCase().replace(/đ/g,"d");
+  try{ t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }catch(e){}
+  t=t.replace(/['’]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+  if(!t) return "";
+  return t.split(" ").map(function(w){ return EN_DIGIT_WORDS[w]||w; }).join(" ");
+}
+function levDistance(a,b){
+  var m=a.length,n=b.length,i,j,prev=[],cur=[];
+  for(j=0;j<=n;j++) prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i;
+    for(j=1;j<=n;j++)
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[n];
+}
+function textSimilarity(a,b){
+  if(!a||!b) return 0;
+  if(a===b) return 1;
+  return 1-levDistance(a,b)/Math.max(a.length,b.length);
+}
+/* Rút gọn âm: ph=f, c=k, th=t, bỏ e câm cuối, gộp chữ đôi... để so gần âm */
+function speechSoundKey(w){
+  var t=w.replace(/ph/g,"f").replace(/ck/g,"k").replace(/qu/g,"kw")
+    .replace(/x/g,"ks").replace(/th/g,"t").replace(/sh/g,"s").replace(/ch/g,"c")
+    .replace(/c/g,"k").replace(/z/g,"s").replace(/v/g,"f").replace(/j/g,"y")
+    .replace(/h/g,"").replace(/(.)\1+/g,"$1");
+  if(t.length>3&&t.charAt(t.length-1)==="e") t=t.slice(0,-1);
+  return t;
+}
+function speechAliasMatch(a,b){
+  if(a===b) return true;
+  var la=EN_SPEECH_ALIASES[a], lb=EN_SPEECH_ALIASES[b];
+  return !!((la&&la.indexOf(b)>=0)||(lb&&lb.indexOf(a)>=0));
+}
+var EN_HOMOPHONES={"one|won":1,"two|too":1,"two|to":1,"four|for":1,"eight|ate":1,"see|sea":1};
+function speechWordScore(target,heard){
+  if(!target||!heard) return 0;
+  if(target===heard) return 1;
+  if(EN_HOMOPHONES[target+"|"+heard]||EN_HOMOPHONES[heard+"|"+target]) return 0.98;
+  if(speechAliasMatch(target,heard)) return 0.82;
+  var score=textSimilarity(target,heard);
+  var kt=speechSoundKey(target), kh=speechSoundKey(heard);
+  if(kt&&kt===kh) score=Math.max(score,0.9);
+  else score=Math.max(score,textSimilarity(kt,kh)*0.95);
+  var shorter=Math.min(target.length,heard.length);
+  if(shorter>=3&&(target.indexOf(heard)===0||heard.indexOf(target)===0))
+    score=Math.max(score,0.78);
+  return score;
+}
+function enSpeechScore(targetText,candidates){
+  var target=normalizeSpeechText(targetText);
+  var tWords=target?target.split(" "):[];
+  var best={score:0,heard:""};
+  (candidates||[]).forEach(function(cand){
+    var heard=normalizeSpeechText(cand);
+    if(!heard||!tWords.length) return;
+    var hWords=heard.split(" "), score=0;
+    if(heard===target) score=1;
+    else if(tWords.length===1){
+      hWords.forEach(function(hw){ score=Math.max(score,speechWordScore(tWords[0],hw)); });
+      if(heard.replace(/\s/g,"")===target) score=1;
+    }else{
+      var stop={"this":1,"is":1,"a":1,"an":1,"i":1,"am":1,"it":1,"my":1,"your":1,"the":1};
+      var used={}, got=0, total=0;
+      tWords.forEach(function(tw){
+        var w=stop[tw]?0.5:1; total+=w;
+        var bestIdx=-1,bestScore=0;
+        hWords.forEach(function(hw,hi){
+          if(used[hi]) return;
+          var sc=speechWordScore(tw,hw);
+          if(sc>bestScore){ bestScore=sc; bestIdx=hi; }
+        });
+        var wordNeed=(data.enSpeakLevel==="medium")?0.7:0.55;
+        if(bestIdx>=0&&bestScore>=wordNeed){ used[bestIdx]=true;
+          got+=w*Math.min(1,bestScore+((data.enSpeakLevel==="medium")?0:0.15)); }
+      });
+      score=total?got/total:0;
+      /* Bé đọc dính âm (good mo-ning) vẫn tính theo độ giống cả câu */
+      score=Math.max(score,textSimilarity(target.replace(/\s/g,""),heard.replace(/\s/g,""))*0.97);
+    }
+    if(score>best.score) best={score:score,heard:String(cand||"").trim()};
+  });
+  return best;
+}
+function enSpeechPass(targetText,candidates){
+  var r=enSpeechScore(targetText,candidates);
+  var words=normalizeSpeechText(targetText).split(" ").filter(Boolean).length;
+  var medium=(data.enSpeakLevel==="medium");
+  var need=words<=1?(medium?0.85:0.55):(medium?0.8:0.58);
+  r.pass=r.score>=need; r.need=need;
+  return r;
+}
+/* Nhận dạng giọng nói: ưu tiên cầu nối native của APK
+   window.AndroidSpeech.listen('en-US') (trả Promise hoặc gọi
+   window.__speechResult(text, alternatives)); không có thì dùng
+   SpeechRecognition / webkitSpeechRecognition của trình duyệt. */
+var enRecog=null, enRecogSeq=0, enRecogTimer=null;
+function speechRecognitionCtor(){
+  try{ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }catch(e){ return null; }
+}
+function enSpeechSupported(){
+  try{
+    if(window.AndroidSpeech&&typeof window.AndroidSpeech.listen==="function") return true;
+  }catch(e){}
+  return !!speechRecognitionCtor();
+}
+function stopEnListening(){
+  enRecogSeq++;
+  if(enRecogTimer){ clearTimeout(enRecogTimer); enRecogTimer=null; }
+  if(enRecog){ try{ enRecog.abort(); }catch(e){} enRecog=null; }
+  try{
+    if(window.AndroidSpeech&&typeof window.AndroidSpeech.stop==="function") window.AndroidSpeech.stop();
+  }catch(e){}
+}
+function listenEnglish(onDone,onInterim){
+  var seq=++enRecogSeq, finished=false;
+  function done(err,candidates){
+    if(finished||seq!==enRecogSeq) return;
+    finished=true;
+    if(enRecogTimer){ clearTimeout(enRecogTimer); enRecogTimer=null; }
+    enRecog=null;
+    onDone(err,candidates||[]);
+  }
+  function collect(text,alternatives){
+    var out=[];
+    if(Array.isArray(text)){ out=text.slice(); }
+    else if(text&&typeof text==="object"){
+      if(text.text) out.push(text.text);
+      if(text.transcript) out.push(text.transcript);
+      if(Array.isArray(text.alternatives)) out=out.concat(text.alternatives);
+    }else if(text) out.push(String(text));
+    if(Array.isArray(alternatives)) out=out.concat(alternatives);
+    else if(alternatives) out.push(String(alternatives));
+    return out.filter(function(x){ return x&&String(x).trim(); });
+  }
+  enRecogTimer=setTimeout(function(){ done("timeout",[]); },15000);
+  try{
+    if(window.AndroidSpeech&&typeof window.AndroidSpeech.listen==="function"){
+      window.__speechResult=function(text,alternatives){ done(null,collect(text,alternatives)); };
+      window.__speechError=function(err){ done(String(err||"error"),[]); };
+      var ret=window.AndroidSpeech.listen("en-US");
+      if(ret&&typeof ret.then==="function"){
+        ret.then(function(text){ done(null,collect(text)); },
+                 function(err){ done(String((err&&err.message)||err||"error"),[]); });
+      }
+      return true;
+    }
+  }catch(e){ done("error",[]); return true; }
+  var Ctor=speechRecognitionCtor();
+  if(!Ctor){ done("unsupported",[]); return false; }
+  try{
+    var rec=new Ctor();
+    enRecog=rec;
+    rec.lang="en-US"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
+    var finals=[], interimText="";
+    rec.onresult=function(ev){
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var res=ev.results[i], alts=[];
+        for(var j=0;j<res.length;j++) if(res[j]&&res[j].transcript) alts.push(res[j].transcript);
+        if(res.isFinal) finals=finals.concat(alts);
+        else if(alts.length) interimText=alts[0];
+      }
+      if(finals.length) done(null,finals);
+      else if(interimText&&onInterim) onInterim(interimText);
+    };
+    rec.onerror=function(ev){ done((ev&&ev.error)||"error",finals); };
+    rec.onend=function(){
+      if(finals.length) done(null,finals);
+      else if(interimText) done(null,[interimText]);
+      else done("no-speech",[]);
+    };
+    rec.start();
+    return true;
+  }catch(e){ done("error",[]); return true; }
+}
+function renderEnCard(){
+  stopEnListening();
+  stopSpeak();
+  var s=session, k=KIDS[s.kid], lesson=s.lesson, item=lesson.items[s.cardIdx];
+  var total=lesson.items.length, last=s.cardIdx>=total-1;
+  var phon=phoneticOf(item);
+  var required=(data.enSpeakRequired!==false);
+  var supported=enSpeechSupported();
+  if(!s.enCardState) s.enCardState={};
+  var st=s.enCardState[s.cardIdx];
+  if(!st){ st={attempts:0,passed:false,skipped:false,starGiven:false,heard:"",micProblem:false};
+    s.enCardState[s.cardIdx]=st; }
+  var listening=false, advancing=false;
+  var micReady=(!data.sound||st.passed);
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="quitBtn">⬅ Thoát</button>'+
+    '<h2>'+k.face+' '+k.name+' <span class="level-badge">'+LEVEL_INFO[s.level-1].ico+' Cấp '+s.level+'</span></h2></div>'+
+    '<span class="en-phase">📖 Học từ mới · '+lesson.ico+' '+esc(lesson.title)+'</span>'+
+    '<div class="progress" style="margin-top:10px"><div class="progress-fill" style="width:'+((s.cardIdx+1)/total*100)+'%"></div></div>'+
+    '<p class="note" style="margin:8px 2px 0;font-weight:700">Thẻ '+(s.cardIdx+1)+' / '+total+' · Nghe cô đọc 2 lần, bấm mic rồi đọc theo. Đọc đúng hoặc gần đúng là qua thẻ nhé!</p>'+
+    '<div class="en-card" id="enCard">'+
+      enCardVisual(item)+
+      '<div class="en-word'+(item.sentence?" sentence":"")+'">'+esc(item.en)+'</div>'+
+      (phon?'<div class="en-phon">đọc là: /'+esc(phon)+'/</div>':"")+
+      '<div class="en-vi">'+esc(item.vi)+'</div>'+
+      '<div id="readBubble"></div>'+
+      '<div class="en-actions">'+
+        '<button class="en-btn listen" id="enListenBtn">🔊 Nghe lại</button>'+
+        '<button class="en-btn mic" id="enMicBtn">🎤 Bé đọc theo</button>'+
+        '<button class="en-btn parent-ok" id="enParentOkBtn" style="display:none">✅ Bé đã đọc (bố mẹ bấm)</button>'+
+        '<button class="en-btn skip" id="enSkipBtn" style="display:none">⏭️ Bỏ qua thẻ này (không trừ sao)</button>'+
+        '<button class="en-btn next" id="enNextBtn">'+(last?"✏️ Học xong rồi, luyện tập thôi!":"Tiếp theo ➜")+'</button>'+
+        (s.cardIdx>0?'<button class="en-btn prev" id="enPrevBtn">⬅ Thẻ trước</button>':"")+
+      '</div>'+
+    '</div>';
+  var micBtn=document.getElementById("enMicBtn");
+  var nextBtn=document.getElementById("enNextBtn");
+  var skipBtn=document.getElementById("enSkipBtn");
+  var parentOkBtn=document.getElementById("enParentOkBtn");
+  function canGo(){ return !required||st.passed||st.skipped; }
+  function heardHtml(){
+    return st.heard?'<span class="heard-small">Máy nghe được: “'+esc(st.heard)+'”</span>':"";
+  }
+  function bubble(html,cls){
+    document.getElementById("readBubble").innerHTML=
+      '<div class="read-bubble'+(cls?" "+cls:"")+'">'+html+'</div>';
+  }
+  function refreshGate(){
+    nextBtn.disabled=!canGo();
+    nextBtn.textContent=!canGo()?"🔒 Đọc gần đúng để qua thẻ"
+      :(last?"✏️ Học xong rồi, luyện tập thôi!":"Tiếp theo ➜");
+    skipBtn.style.display=(required&&!st.passed&&!st.skipped&&st.attempts>=3)?"":"none";
+    parentOkBtn.style.display=(required&&!st.passed&&!st.skipped&&(!supported||st.micProblem))?"":"none";
+  }
+  function setMic(){
+    micBtn.classList.toggle("listening",listening);
+    if(listening){ micBtn.disabled=false;
+      micBtn.textContent="🎤 Đang nghe... con đọc to nhé! (bấm để dừng)"; return; }
+    if(!supported){ micBtn.disabled=true;
+      micBtn.textContent="🎤 Máy chưa hỗ trợ nghe giọng bé"; return; }
+    micBtn.disabled=!micReady;
+    micBtn.textContent=!micReady?"🔊 Nghe cô đọc trước nhé..."
+      :(st.passed?"🎤 Đọc lại lần nữa":"🎤 Bé đọc theo");
+  }
+  function advance(){
+    if(advancing||!canGo()) return;
+    advancing=true;
+    stopEnListening(); stopSpeak(); playPop();
+    if(last){
+      s.phase="practice"; s.idx=0;
+      s.practice=buildEnPractice(s.kid,s.level,lesson);
+      s.total=s.practice.length;
+      speakLater("Giỏi lắm! Bây giờ mình luyện tập nhẹ với các từ vừa học nhé. Sai cũng không sao đâu!",300,true);
+      setTimeout(function(){ nextQuestion(); },900);
+    }else{
+      s.cardIdx++; renderEnCard();
+    }
+  }
+  function passCard(byParent){
+    var firstPass=!st.passed;
+    st.passed=true; micReady=true;
+    var gained=0;
+    if(firstPass&&!st.starGiven){ st.starGiven=true; gained=1; awardStars(s,1); }
+    playCorrect(2);
+    bubble("🌟 "+(byParent?"Bố mẹ xác nhận bé đã đọc rồi! ":"Đúng hoặc gần đúng rồi, giỏi lắm! ")+
+      "“"+esc(item.en)+"”"+(gained?" &nbsp;+1 ⭐":"")+heardHtml(),"good");
+    speakLater(pick(PRAISE)+", "+k.name+" đọc giỏi lắm!",300,true);
+    refreshGate(); setMic();
+    if(required) enAfter(2100,advance);
+  }
+  function failAttempt(noSpeech){
+    st.attempts++;
+    playWrong();
+    bubble((noSpeech?"🎤 Máy chưa nghe rõ giọng con. ":"💪 Gần được rồi! ")+
+      "Nghe lại rồi đọc theo nhé: “"+esc(item.en)+"”"+
+      '<span class="heard-small">Lần thử '+st.attempts+(st.attempts<3?" · đọc gần đúng là qua thẻ":" · bé có thể bỏ qua thẻ này ở nút dưới")+'</span>'+
+      heardHtml(),"try");
+    speakLater(noSpeech?"Máy chưa nghe rõ. Con nghe lại rồi đọc to hơn nhé!"
+      :"Gần được rồi! Nghe lại và đọc theo nhé!",350,true);
+    micReady=false; refreshGate(); setMic();
+    enAfter(2400,function(){ speakEnglish(item.en); });
+    enAfter(3900,function(){ micReady=true; setMic(); });
+  }
+  function micProblem(err){
+    st.micProblem=true; micReady=true;
+    var denied=(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"||
+      /permission|denied|not-allowed/i.test(String(err||"")));
+    bubble("🎤 "+(denied
+      ?"Máy chưa cho app dùng mic. Bố mẹ vào <b>Cài đặt → Ứng dụng → quyền Micrô</b> (hoặc bấm biểu tượng khóa trên trình duyệt) để cấp quyền, rồi bấm mic thử lại nhé."
+      :"Máy chưa nghe được giọng bé lúc này (có thể do mạng hoặc trình duyệt chưa hỗ trợ). Bố mẹ thử lại bằng Chrome, hoặc bấm nút dưới khi bé đã đọc xong nhé.")+
+      heardHtml(),"try");
+    speakLater("Bố mẹ kiểm tra quyền mic giúp con nhé. Bé đọc xong, bố mẹ bấm nút Bé đã đọc là qua thẻ.",350,true);
+    refreshGate(); setMic();
+  }
+  function startListening(){
+    if(listening){
+      stopEnListening(); listening=false; micReady=true;
+      bubble("🗣️ Con bấm mic rồi đọc to theo nhé: “"+esc(item.en)+"”"+heardHtml());
+      setMic(); return;
+    }
+    clearEnTimers(); stopSpeak(); playPop();
+    listening=true; setMic();
+    bubble("🎤 Đang nghe... con đọc to nhé: “"+esc(item.en)+"”","listening");
+    listenEnglish(function(err,candidates){
+      listening=false;
+      if(candidates&&candidates.length){
+        var r=enSpeechPass(item.en,candidates);
+        st.heard=r.heard||candidates[0];
+        if(r.pass){ passCard(false); return; }
+        failAttempt(false); return;
+      }
+      if(err==="no-speech"||err==="timeout"||err==="aborted"){ st.heard=""; failAttempt(true); return; }
+      micProblem(err);
+    },function(interim){
+      if(listening) bubble("🎤 Đang nghe... con đọc to nhé: “"+esc(item.en)+"”"+
+        '<span class="heard-small">Máy đang nghe: “'+esc(interim)+'”</span>',"listening");
+    });
+  }
+  document.getElementById("quitBtn").onclick=function(){
+    stopEnListening(); stopSpeak(); session=null; renderModes(s.kid); };
+  document.getElementById("enListenBtn").onclick=function(){
+    if(listening) return;
+    clearEnTimers(); playPop();
+    micReady=false; setMic();
+    speakEnglish(item.en);
+    enAfter(1500,function(){ speakEnglish(item.en); });
+    enAfter(data.sound?3000:200,function(){ micReady=true; setMic(); });
+  };
+  micBtn.onclick=startListening;
+  parentOkBtn.onclick=function(){ stopEnListening(); passCard(true); };
+  skipBtn.onclick=function(){
+    st.skipped=true; refreshGate();
+    speakLater("Không sao đâu, mình sang thẻ tiếp theo nhé!",200,true);
+    enAfter(700,advance);
+  };
+  nextBtn.onclick=advance;
+  var prevBtn=document.getElementById("enPrevBtn");
+  if(prevBtn) prevBtn.onclick=function(){
+    stopEnListening(); stopSpeak(); playPop(); s.cardIdx--; renderEnCard(); };
+  /* Vuốt trái/phải để chuyển thẻ (vuốt trái không bỏ qua được bước đọc theo) */
+  var card=document.getElementById("enCard"), touchX=null;
+  card.addEventListener("touchstart",function(ev){ touchX=ev.changedTouches[0].clientX; },{passive:true});
+  card.addEventListener("touchend",function(ev){
+    if(touchX===null) return;
+    var dx=ev.changedTouches[0].clientX-touchX; touchX=null;
+    if(dx<-60){
+      if(canGo()) advance();
+      else { bubble("🎤 Con bấm mic và đọc theo trước nhé: “"+esc(item.en)+"”"+heardHtml(),"try");
+        speakLater("Con đọc theo trước nhé!",200,true); }
+    }
+    else if(dx>60 && s.cardIdx>0){
+      stopEnListening(); stopSpeak(); s.cardIdx--; renderEnCard(); }
+  },{passive:true});
+  if(st.passed)
+    bubble("🌟 Bé đã đọc được thẻ này rồi! “"+esc(item.en)+"”"+heardHtml(),"good");
+  else if(!supported)
+    bubble("🎤 Máy/trình duyệt này chưa hỗ trợ nghe giọng bé. Bé nghe mẫu, đọc to theo, rồi bố mẹ bấm <b>Bé đã đọc</b> ở dưới nhé.","try");
+  else
+    bubble("👂 Nghe cô đọc trước, rồi bấm nút mic to và đọc theo nhé! Đọc gần đúng là qua thẻ, không sợ sai đâu.");
+  refreshGate(); setMic();
+  window.scrollTo(0,0);
+  /* Tự đọc: nghĩa tiếng Việt trước, rồi tiếng Anh chậm 2 lần, xong mới mở mic */
+  if(data.sound&&!st.passed){
+    speakLater(item.vi,350,true);
+    enAfter(1400,function(){ speakEnglish(item.en); });
+    enAfter(2900,function(){ speakEnglish(item.en); });
+    enAfter(4400,function(){ micReady=true; setMic(); });
+  }else if(data.sound){
+    enAfter(500,function(){ speakEnglish(item.en); });
+  }
+}
+function renderEnReview(){
+  stopSpeak();
+  var s=session, k=KIDS[s.kid], lesson=s.lesson;
+  var cards=lesson.items.map(function(item,i){
+    var phon=phoneticOf(item);
+    return '<button class="review-card" data-i="'+i+'">'+
+      '<div class="r-emoji">'+(item.num?item.num:item.e)+'</div>'+
+      '<div class="r-en">'+esc(item.en)+'</div>'+
+      (phon?'<div class="r-phon">/'+esc(phon)+'/</div>':"")+
+      '<div class="r-vi">'+esc(item.vi)+'</div>'+
+      '<div style="font-size:20px;margin-top:4px">🔊</div></button>';
+  }).join("");
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="quitBtn">⬅ Thoát</button>'+
+    '<h2>'+k.face+' '+k.name+' <span class="level-badge">'+LEVEL_INFO[s.level-1].ico+' Cấp '+s.level+'</span></h2></div>'+
+    '<span class="en-phase">🌟 Ôn lại · '+lesson.ico+' '+esc(lesson.title)+'</span>'+
+    '<p class="note" style="font-size:17px;margin-top:10px">Hôm nay con đã học <b>'+lesson.items.length+' từ</b> và đúng <b>'+s.correct+'/'+s.total+' câu</b> luyện tập. Chạm vào từng thẻ để nghe lại nhé!</p>'+
+    '<div class="review-grid">'+cards+'</div>'+
+    '<button class="big-btn next-level" id="enDoneBtn">⭐ Xem kết quả</button>';
+  document.getElementById("quitBtn").onclick=function(){ stopSpeak(); session=null; renderModes(s.kid); };
+  document.getElementById("enDoneBtn").onclick=function(){ stopSpeak(); playPop(); s.reviewed=true; renderEnd(); };
+  var btns=app.querySelectorAll(".review-card");
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick=(function(idx){ return function(){
+      clearEnTimers(); playPop();
+      speakEnglish(lesson.items[idx].en);
+    }; })(i);
+  }
+  window.scrollTo(0,0);
+  speakLater("Mình ôn lại các từ đã học nhé! Chạm vào từng thẻ để nghe lại.",350,true);
+}
+function awardStars(s,gain){
+  var starsBefore=data.stars[s.kid];
+  data.stars[s.kid]+=gain; s.earned+=gain; saveData();
+  var giftHit=null;
+  for(var gi=0;gi<data.gifts.length;gi++){
+    if(starsBefore<data.gifts[gi].stars && data.stars[s.kid]>=data.gifts[gi].stars)
+      giftHit=data.gifts[gi];
+  }
+  if(giftHit) s.giftReached=true;
+  return giftHit;
+}
+function renderEnMatch(q){
+  var s=session, k=KIDS[s.kid];
+  var pairs=q.pairs;
+  var rightOrder=shuffle(pairs.map(function(_,i){ return i; }));
+  var leftHtml=pairs.map(function(item,i){
+    return '<div class="match-row"><button class="match-btn" data-left="'+i+'">'+esc(item.en)+'</button>'+
+      '<button class="opt-speak" data-speak="'+esc(item.en)+'" aria-label="Nghe từ '+esc(item.en)+'">🔊</button></div>';
+  }).join("");
+  var rightHtml=rightOrder.map(function(pi){
+    var item=pairs[pi];
+    return '<button class="match-btn" data-right="'+pi+'"><span class="m-emoji">'+(item.num?item.num:item.e)+'</span>'+
+      '<span class="m-vi">'+esc(item.vi)+'</span></button>';
+  }).join("");
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="quitBtn">⬅ Thoát</button>'+
+    '<h2>'+k.face+' '+k.name+' <span class="level-badge">'+LEVEL_INFO[s.level-1].ico+' Cấp '+s.level+'</span></h2></div>'+
+    '<div class="hud"><div class="hearts" style="font-size:17px;font-weight:800">🌱 Sai không sao</div>'+
+    '<div class="score">⭐ '+data.stars[s.kid]+'</div></div>'+
+    '<div class="progress"><div class="progress-fill" style="width:'+(s.idx/s.total*100)+'%"></div></div>'+
+    '<p class="note" style="margin:8px 2px 0;font-weight:700">Luyện tập · Câu '+(s.idx+1)+' / '+s.total+' · '+s.lesson.ico+' '+esc(s.lesson.title)+'</p>'+
+    '<div class="q-card"><div class="q-top"><div class="q-prompt">'+esc(q.prompt)+'</div>'+
+    '<button class="speak-btn" id="speakBtn" aria-label="Nghe hướng dẫn">🔊</button></div></div>'+
+    '<div class="match-grid"><div class="match-col" id="matchLeft">'+leftHtml+'</div>'+
+    '<div class="match-col" id="matchRight">'+rightHtml+'</div></div>'+
+    '<div id="feedback"></div>';
+  document.getElementById("quitBtn").onclick=function(){ stopSpeak(); session=null; renderModes(s.kid); };
+  document.getElementById("speakBtn").onclick=function(){ speak(q.speak); };
+  var speakBtns=app.querySelectorAll("[data-speak]");
+  for(var i=0;i<speakBtns.length;i++){
+    speakBtns[i].onclick=(function(word){ return function(ev){
+      ev.stopPropagation(); clearEnTimers(); speakEnglish(word);
+    }; })(speakBtns[i].getAttribute("data-speak"));
+  }
+  var selected=null, matchedCount=0, mistakes=0, finished=false;
+  var leftBtns=app.querySelectorAll("[data-left]");
+  var rightBtns=app.querySelectorAll("[data-right]");
+  function finishMatch(){
+    if(finished) return; finished=true;
+    s.answered=true;
+    var good=mistakes<=1;
+    if(good){ s.correct++; s.streak++; } else { s.streak=0; }
+    var bonus=(good&&s.streak>=3)?5:0;
+    var gain=good?LEVEL_INFO[s.level-1].reward+bonus:Math.round(LEVEL_INFO[s.level-1].reward/2);
+    var giftHit=awardStars(s,gain);
+    playCorrect(giftHit?3:(good?2:1));
+    starBurst();
+    var praise=pick(PRAISE);
+    document.getElementById("feedback").innerHTML=
+      '<div class="feedback good">🎉 '+praise+', '+k.name+'! Con ghép đúng hết rồi! +'+gain+' ⭐'+
+      (giftHit?'<br>🎁 Đủ mốc quà rồi: '+esc(giftHit.label)+"!":"")+'</div>'+
+      '<button class="next-btn" id="nextBtn">Câu tiếp theo ➜</button>';
+    speakLater(giftHit?("Chúc mừng "+k.name+"! Con đã đủ mốc đổi quà rồi!")
+                      :(praise+" "+k.name+"! Con ghép đúng hết rồi!"),620,true);
+    updateHud();
+    document.getElementById("nextBtn").onclick=function(){ stopSpeak(); playPop(); s.idx++; nextQuestion(); };
+  }
+  for(var a=0;a<leftBtns.length;a++){
+    leftBtns[a].onclick=(function(btn){ return function(){
+      if(btn.disabled||finished) return;
+      for(var x=0;x<leftBtns.length;x++) leftBtns[x].classList.remove("selected");
+      btn.classList.add("selected");
+      selected=parseInt(btn.getAttribute("data-left"),10);
+      playPop();
+      clearEnTimers(); speakEnglish(pairs[selected].en);
+    }; })(leftBtns[a]);
+  }
+  for(var b=0;b<rightBtns.length;b++){
+    rightBtns[b].onclick=(function(btn){ return function(){
+      if(btn.disabled||finished) return;
+      if(selected===null){
+        document.getElementById("feedback").innerHTML=
+          '<div class="feedback" style="background:var(--dang-soft)">👈 Chạm vào từ tiếng Anh bên trái trước nhé!</div>';
+        speak("Chạm vào từ tiếng Anh bên trái trước nhé!",false,true);
+        return;
+      }
+      var pi=parseInt(btn.getAttribute("data-right"),10);
+      if(pi===selected){
+        btn.disabled=true; btn.classList.add("matched");
+        leftBtns[selected].disabled=true;
+        leftBtns[selected].classList.remove("selected");
+        leftBtns[selected].classList.add("matched");
+        matchedCount++; selected=null;
+        playCorrect(1);
+        document.getElementById("feedback").innerHTML=
+          '<div class="feedback good">✅ Đúng rồi! '+esc(pairs[pi].en)+' nghĩa là '+esc(pairs[pi].vi)+'</div>';
+        if(matchedCount>=pairs.length) setTimeout(finishMatch,700);
+      }else{
+        mistakes++;
+        btn.classList.add("wrong");
+        playWrong();
+        document.getElementById("feedback").innerHTML=
+          '<div class="feedback" style="background:var(--dang-soft)">🌱 Chưa khớp rồi, không sao đâu. Thử hình khác nhé!</div>';
+        speak("Chưa khớp rồi, không sao đâu. Thử lại nhé!",false,true);
+        setTimeout(function(){ btn.classList.remove("wrong"); },500);
+      }
+    }; })(rightBtns[b]);
+  }
+  window.scrollTo(0,0);
+  speakLater(q.speak,350,true);
+}
+
+/* ===== Lượt chơi 10 câu ===== */
+var session=null;
+var PRAISE=["Giỏi lắm","Xuất sắc","Đúng rồi","Tuyệt vời","Con làm tốt lắm","Chính xác"];
+function startSession(kidId,mode,level){
+  session={ kid:kidId, mode:mode, level:level||1, idx:0, total:10, hearts:5,
+    streak:0, correct:0, earned:0, answered:false, q:null, giftReached:false, seen:{} };
+  if(mode==="english"){
+    /* Tiếng Anh: dạy trước (thẻ học) rồi mới luyện nhẹ và ôn lại */
+    session.phase="learn";
+    session.lesson=pickEnLesson(kidId,session.level);
+    session.cardIdx=0;
+    session.practice=[];
+    session.reviewed=false;
+    renderEnCard();
+    return;
+  }
+  nextQuestion();
+}
+function genOne(kidId,mode,lv){
+  if(kidId==="dat"){
+    if(mode==="math") return datMathQ(lv);
+    if(mode==="picture") return datPictureQ(lv);
+    if(mode==="count") return datCountQ(lv);
+    if(mode==="missing") return datMissingQ(lv);
+    if(mode==="shapes") return datShapesQ(lv);
+    if(mode==="letters") return datLettersQ(lv);
+    if(mode==="sounds") return datSoundsQ(lv);
+    if(mode==="english") return enDatQ(lv);
+    return genOne(kidId,pick(["math","picture","count","missing","shapes","letters","sounds"]),lv);
+  }
+  if(mode==="word") return dangWordQ(lv);
+  if(mode==="fast") return dangFastQ(lv);
+  if(mode==="viet") return dangVietQ(lv);
+  if(mode==="reading") return dangReadingQ(lv);
+  if(mode==="english") return enDangQ(lv);
+  return genOne(kidId,pick(["word","word","fast","viet","reading"]),lv);
+}
+function genQuestion(){
+  var s=session, q=null;
+  for(var tries=0;tries<14;tries++){
+    q=genOne(s.kid,s.mode,s.level);
+    var sig=(q.prompt||"")+"|"+(q.story||"")+"|"+(q.eq||"")+"|"+(q.visual||"")+"|"+
+      q.options.map(function(o){return o.html;}).join(",");
+    if(!s.seen[sig]){ s.seen[sig]=true; break; }
+  }
+  return q;
+}
+function heartsHtml(){
+  var s="";
+  for(var i=0;i<5;i++) s+=(i<session.hearts?"❤️":"🤍");
+  return s;
+}
+function nextQuestion(){
+  var s=session;
+  if(s.mode==="english"){
+    if(s.idx>=s.total){
+      if(!s.reviewed){ renderEnReview(); return; }
+      renderEnd(); return;
+    }
+    s.q=s.practice[s.idx]; s.answered=false;
+    if(s.q.kind==="match"){ renderEnMatch(s.q); return; }
+    renderQuestion();
+    var eq=s.q;
+    if(eq.speakEn){
+      if(eq.speak) speakLater(eq.speak,300,true);
+      enAfter(eq.speak?1250:350,function(){ speakEnglish(eq.speakEn); });
+    }else{
+      speakLater(eq.speak,350,true);
+    }
+    return;
+  }
+  if(s.idx>=s.total || s.hearts<=0){ renderEnd(); return; }
+  s.q=genQuestion(); s.answered=false;
+  renderQuestion();
+  var q=s.q;
+  if(q.speakEn){
+    /* Hướng dẫn tiếng Việt ngắn trước, rồi đọc từ tiếng Anh bằng giọng tiếng Anh */
+    if(q.speak) speakLater(q.speak,300,true);
+    setTimeout(function(){ speakEnglish(q.speakEn); },q.speak?1250:350);
+  }else if(s.kid==="dat"){
+    speakLater(q.speak,350);
+  }
+}
+function renderQuestion(){
+  var s=session, k=KIDS[s.kid], q=s.q;
+  var optsHtml=q.options.map(function(o,i){
+    var btn='<button class="opt'+(o.small?" small":"")+(o.text?" text":"")+'" data-i="'+i+'">'+o.html+
+      (o.sub?'<span class="opt-sub">'+o.sub+'</span>':"")+'</button>';
+    if(o.speakEn)
+      return '<div class="opt-wrap">'+btn+
+        '<button class="opt-speak" data-speak="'+esc(o.speakEn)+'" aria-label="Nghe phát âm '+esc(o.speakEn)+'">🔊</button></div>';
+    return btn;
+  }).join("");
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="quitBtn">⬅ Thoát</button>'+
+    '<h2>'+k.face+' '+k.name+' <span class="level-badge">'+LEVEL_INFO[s.level-1].ico+' Cấp '+s.level+'</span></h2></div>'+
+    '<div class="hud"><div class="hearts">'+(s.mode==="english"?'<span style="font-size:17px;font-weight:800">🌱 Sai không sao</span>':heartsHtml())+'</div>'+
+    '<div class="score">⭐ '+data.stars[s.kid]+(s.streak>=2?' &nbsp;<span class="combo">🔥 x'+s.streak+'</span>':"")+'</div></div>'+
+    '<div class="progress"><div class="progress-fill" style="width:'+(s.idx/s.total*100)+'%"></div></div>'+
+    '<p class="note" style="margin:8px 2px 0;font-weight:700">'+
+      (s.mode==="english"
+        ? '✏️ Luyện tập · Câu '+(s.idx+1)+' / '+s.total+' · '+s.lesson.ico+' '+esc(s.lesson.title)
+        : 'Câu '+(s.idx+1)+' / '+s.total+' · '+modeInfo(s.kid,s.mode).title)+'</p>'+
+    '<div class="game-layout"><div class="q-card">'+
+      '<div class="q-top"><div class="q-prompt">'+esc(q.prompt||"Đọc bài toán rồi chọn đáp án đúng nhé!")+'</div>'+
+      '<button class="speak-btn" id="speakBtn" aria-label="Nghe đọc câu hỏi">🔊</button></div>'+
+      (q.story?'<div class="q-story">'+esc(q.story)+'</div>':"")+
+      (q.visual?'<div class="q-visual">'+q.visual+'</div>':"")+
+      (q.eq?'<div class="q-eq">'+esc(q.eq)+'</div>':"")+
+      (q.hint?'<button class="hint-btn" id="hintBtn">💡 Gợi ý</button><div id="hintBox"></div>':"")+
+    '</div>'+
+    '<div><div class="options cols'+q.cols+(q.textOpts?" textopts":"")+'" id="opts">'+optsHtml+'</div>'+
+    '<div id="feedback"></div></div></div>';
+  document.getElementById("quitBtn").onclick=function(){ stopSpeak(); session=null; renderModes(s.kid); };
+  document.getElementById("speakBtn").onclick=function(){
+    clearEnTimers();
+    if(q.speakEn) speakEnglish(q.speakEn);
+    else speak(q.speak);
+  };
+  var optSpeakBtns=app.querySelectorAll(".opt-speak");
+  for(var sp=0;sp<optSpeakBtns.length;sp++){
+    optSpeakBtns[sp].onclick=(function(word){ return function(ev){
+      ev.stopPropagation(); clearEnTimers(); speakEnglish(word);
+    }; })(optSpeakBtns[sp].getAttribute("data-speak"));
+  }
+  var hintBtn=document.getElementById("hintBtn");
+  if(hintBtn) hintBtn.onclick=function(){
+    playPop();
+    document.getElementById("hintBox").innerHTML='<div class="hint-box">💡 '+esc(q.hint)+'</div>';
+    hintBtn.style.display="none";
+  };
+  var btns=app.querySelectorAll(".opt");
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick=(function(idx){ return function(){ answer(idx); }; })(i);
+  }
+  window.scrollTo(0,0);
+}
+function answer(i){
+  var s=session;
+  if(s.answered) return;
+  s.answered=true;
+  var q=s.q, chosen=q.options[i], k=KIDS[s.kid];
+  var btns=app.querySelectorAll(".opt");
+  for(var j=0;j<btns.length;j++){
+    btns[j].disabled=true;
+    if(q.options[j].correct) btns[j].classList.add("correct");
+  }
+  var fb=document.getElementById("feedback");
+  if(chosen.correct){
+    s.correct++; s.streak++;
+    var bonus=(s.streak>=3)?5:0;
+    var gain=LEVEL_INFO[s.level-1].reward+bonus;
+    var giftHit=awardStars(s,gain);
+    playCorrect(giftHit?3:(bonus?2:1));
+    starBurst();
+    var praise=pick(PRAISE);
+    var msg="🎉 "+praise+", "+k.name+"! +"+gain+" ⭐"+
+      (bonus?' <span class="combo">🔥 Đúng liên tiếp x'+s.streak+" được thưởng thêm +5 ⭐!</span>":"")+
+      (giftHit?'<br>🎁 Đủ mốc quà rồi: '+esc(giftHit.label)+"!":"");
+    fb.innerHTML='<div class="feedback good">'+msg+'</div>';
+    speakLater(giftHit?("Chúc mừng "+k.name+"! Con đã đủ mốc đổi quà rồi!")
+                      :(praise+" "+k.name+"!"), giftHit?1100:620, true);
+    var wait=giftHit?2600:(bonus?2300:1900);
+    if(q.afterEn){
+      /* Đọc lại từ tiếng Anh bằng giọng tiếng Anh sau lời khen tiếng Việt */
+      setTimeout(function(){ speakEnglish(q.afterEn); },giftHit?2400:1750);
+      wait=Math.max(wait,3200);
+    }
+    updateHud();
+    setTimeout(function(){ if(session!==s) return; s.idx++; nextQuestion(); }, wait);
+  }else if(s.mode==="english"){
+    /* Tiếng Anh: sai không trừ tim/sao, nhắc nhẹ và đọc lại đáp án đúng để học lại */
+    btns[i].classList.add("wrong");
+    s.streak=0;
+    fb.innerHTML='<div class="feedback" style="background:var(--dang-soft)">🌱 Không sao đâu, mình học lại nhé!'+
+      '<br><span style="font-size:18px">Đáp án đúng: '+esc(q.explain)+'</span></div>'+
+      '<button class="next-btn" id="nextBtn">Câu tiếp theo ➜</button>';
+    playWrong();
+    speakLater("Không sao đâu con. "+(q.speakExplainVi||"Con nghe lại đáp án đúng nhé!"),520,true);
+    if(q.afterEn) enAfter(2600,function(){ speakEnglish(q.afterEn); });
+    updateHud();
+    document.getElementById("nextBtn").onclick=function(){ stopSpeak(); playPop(); s.idx++; nextQuestion(); };
+  }else{
+    btns[i].classList.add("wrong");
+    s.streak=0; s.hearts--;
+    var deducted=Math.min(2,data.stars[s.kid]);
+    data.stars[s.kid]-=deducted; s.earned-=deducted; saveData();
+    fb.innerHTML='<div class="feedback bad">😢 Chưa đúng rồi, mất 1 ❤️'+(deducted?" và −"+deducted+" ⭐":"")+
+      '<br><span style="font-size:18px">Đáp án đúng: '+esc(q.explain)+'</span></div>'+
+      '<button class="next-btn" id="nextBtn">'+(s.hearts<=0?"Xem kết quả ➜":"Câu tiếp theo ➜")+'</button>';
+    playWrong();
+    speakLater("Chưa đúng rồi. "+q.explain.replace(/[^\p{L}\p{N}\s.,=+\-×:]/gu,""),520,true);
+    if(q.afterEn) setTimeout(function(){ speakEnglish(q.afterEn); },2600);
+    updateHud();
+    document.getElementById("nextBtn").onclick=function(){ stopSpeak(); playPop(); s.idx++; nextQuestion(); };
+  }
+}
+function updateHud(){
+  var s=session;
+  var hearts=document.querySelector(".hearts");
+  if(hearts && s.mode!=="english") hearts.innerHTML=heartsHtml();
+  var score=document.querySelector(".score");
+  if(score) score.innerHTML="⭐ "+data.stars[s.kid]+(s.streak>=2?' &nbsp;<span class="combo">🔥 x'+s.streak+'</span>':"");
+}
+function renderEnd(){
+  stopSpeak();
+  var s=session, k=KIDS[s.kid], m=modeInfo(s.kid,s.mode);
+  var outOfHearts=s.hearts<=0 && s.idx<s.total;
+  var title, ico;
+  if(outOfHearts){ ico="💪"; title="Hết tim rồi, nghỉ một chút nhé "+k.name+"!"; }
+  else if(s.correct>=9){ ico="🏆"; title="Xuất sắc, "+k.name+"!"; }
+  else if(s.correct>=7){ ico="🌟"; title="Giỏi lắm, "+k.name+"!"; }
+  else if(s.correct>=5){ ico="👍"; title="Tốt lắm, cố thêm chút nữa nhé!"; }
+  else { ico="💪"; title="Không sao, luyện thêm sẽ giỏi hơn!"; }
+  /* Mở cấp cao hơn khi làm tốt: 7/10 câu; tiếng Anh luyện 8–10 câu nên tính 70% */
+  var unlockNeed=(s.mode==="english")?Math.ceil(s.total*0.7):7;
+  var newlyUnlocked=false;
+  if(s.correct>=unlockNeed && s.level<3) newlyUnlocked=setUnlocked(s.kid,s.mode,s.level+1);
+  var canNext=s.level<3 && unlockedLevel(s.kid,s.mode)>=s.level+1;
+  var unlockHtml="";
+  if(newlyUnlocked){
+    unlockHtml='<div class="unlock-banner">🔓🎉 Chúc mừng '+k.name+' đã mở <b>Cấp '+(s.level+1)+'</b> của trò “'+m.title+'”! Cấp cao hơn khó hơn và nhiều sao hơn đấy!</div>';
+  }else if(s.level<3 && !canNext){
+    unlockHtml='<p class="note" style="font-size:16px">🔒 Đúng từ <b>'+unlockNeed+' câu</b> trở lên ở Cấp '+s.level+' sẽ mở Cấp '+(s.level+1)+' của trò này nhé!</p>';
+  }else if(s.level===3 && s.correct>=unlockNeed){
+    unlockHtml='<div class="unlock-banner">👑 '+k.name+' đã chinh phục Cấp 3 khó nhất của trò “'+m.title+'” rồi!</div>';
+  }
+  app.innerHTML=
+    '<div class="end-card"><div class="end-ico">'+ico+'</div>'+
+    '<div class="end-title">'+title+'</div>'+
+    '<p class="note" style="font-size:16px">'+m.ico+' '+m.title+' · '+LEVEL_INFO[s.level-1].name+
+      (s.mode==="english"&&s.lesson?' · '+s.lesson.ico+' '+esc(s.lesson.title):"")+'</p>'+
+    '<div class="end-stats">'+
+      '<div class="stat"><div class="s-num">'+s.correct+'/'+Math.min(s.idx,s.total)+'</div><div class="s-lab">câu đúng</div></div>'+
+      '<div class="stat"><div class="s-num">'+(s.earned>=0?"+":"")+s.earned+' ⭐</div><div class="s-lab">sao lượt này</div></div>'+
+      '<div class="stat"><div class="s-num">⭐ '+data.stars[s.kid]+'</div><div class="s-lab">tổng sao của con</div></div>'+
+    '</div>'+unlockHtml+
+    '<p class="note" style="font-size:16px">🎁 Đổi quà: '+giftState(s.kid)+'</p>'+
+    (canNext?'<button class="big-btn next-level" id="nextLevelBtn">🚀 Thử Cấp '+(s.level+1)+' khó hơn (+'+LEVEL_INFO[s.level].reward+' ⭐/câu)</button>':"")+
+    '<div class="end-btns">'+
+    '<button class="big-btn '+k.color+'" id="againBtn">'+(s.mode==="english"?'📖 Học bài mới Cấp '+s.level:'🔁 Chơi lại Cấp '+s.level)+'</button>'+
+    '<button class="big-btn ghost" id="modesBtn">🎮 Chọn trò khác</button>'+
+    '</div>'+
+    '<button class="big-btn ghost" id="homeBtn">🏠 Về màn hình chính</button></div>';
+  document.getElementById("againBtn").onclick=function(){ stopSpeak(); playPop(); startSession(s.kid,s.mode,s.level); };
+  document.getElementById("modesBtn").onclick=function(){ stopSpeak(); playPop(); renderModes(s.kid); };
+  document.getElementById("homeBtn").onclick=function(){ stopSpeak(); playPop(); renderHome(); };
+  var nlb=document.getElementById("nextLevelBtn");
+  if(nlb) nlb.onclick=function(){ stopSpeak(); playPop(); startSession(s.kid,s.mode,s.level+1); };
+  window.scrollTo(0,0);
+  var endSuccess=s.correct>=5 || s.giftReached;
+  if(endSuccess) starBurst();
+  playEndSound(endSuccess);
+  speakLater(newlyUnlocked?("Chúc mừng "+k.name+" đã mở cấp "+(s.level+1)+"!"):title,endSuccess?1150:750,true);
+}
+
+/* ===== Góc bố mẹ ===== */
+var lockAnswer=0;
+function renderParentLock(){
+  stopSpeak();
+  var a=rnd(6,9), b=rnd(6,9); lockAnswer=a*b;
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Quay lại</button><h2>🔒 Góc bố mẹ</h2></div>'+
+    '<div class="panel"><p class="note" style="font-size:16px">Bố mẹ trả lời phép nhân này để vào phần cài đặt (tránh các bé tự nghịch):</p>'+
+    '<div class="lock-q">'+a+' × '+b+' = ?</div>'+
+    '<div class="field"><input id="lockInput" type="number" inputmode="numeric" placeholder="Nhập đáp án"></div>'+
+    '<button class="save-btn" id="lockBtn">Mở khóa</button>'+
+    '<p class="note" id="lockMsg"></p></div>';
+  document.getElementById("backBtn").onclick=renderHome;
+  document.getElementById("lockBtn").onclick=function(){
+    var v=parseInt(document.getElementById("lockInput").value,10);
+    if(v===lockAnswer){ playPop(); renderParent(); }
+    else { playWrong(); document.getElementById("lockMsg").textContent="Chưa đúng, bố mẹ thử lại nhé."; }
+  };
+}
+function levelsSummary(kidId){
+  return allModeIds(kidId).map(function(id){
+    return modeInfo(kidId,id).title+": Cấp "+unlockedLevel(kidId,id);
+  }).join(" · ");
+}
+function syncPanelHtml(){
+  var code=familyCode();
+  var html='<div class="panel"><h2>☁️ Đồng bộ gia đình</h2>'+
+    '<p class="note" style="font-size:15px">Nhập cùng một <b>mã gia đình</b> trên điện thoại, máy tính bảng và bản web thì sao, cấp độ đã mở và mốc quà của hai bé tự giống nhau ở mọi nơi. Không có mạng bé vẫn chơi bình thường, có mạng app tự đồng bộ.</p>'+
+    '<p class="sync-status" id="syncStatus">'+esc(syncStatusText())+'</p>';
+  if(pendingRemote && pendingCode){
+    html+='<div id="syncChoice"><p style="font-size:16px;font-weight:700;line-height:1.55">Mã <b>'+esc(pendingCode)+'</b> đã có kết quả trên kho: '+
+      '🦁 Duy Đạt ⭐ '+pendingRemote.stars.dat+' • 🐯 Duy Đăng ⭐ '+pendingRemote.stars.dang+
+      '. Máy này đang có: 🦁 ⭐ '+data.stars.dat+' • 🐯 ⭐ '+data.stars.dang+'. Bố mẹ muốn xử lý thế nào?</p>'+
+      '<div class="sync-choice">'+
+      '<button class="choice-merge" id="syncChoiceMerge">🤝 Gộp cả hai (khuyên dùng) — giữ sao và cấp độ cao nhất của cả hai nơi, không mất gì</button>'+
+      '<button class="choice-plain" id="syncChoiceRemote">⬇️ Lấy dữ liệu trên kho về máy này — thay kết quả máy này bằng kết quả trên kho</button>'+
+      '<button class="choice-plain" id="syncChoiceLocal">⬆️ Đẩy dữ liệu máy này lên kho — thay kết quả trên kho bằng kết quả máy này</button>'+
+      '</div></div>';
+  }
+  if(code){
+    html+='<p class="note" style="font-size:15px">Mã gia đình của nhà mình (nhập mã này ở Góc bố mẹ trên máy khác):</p>'+
+      '<div class="sync-code">'+esc(code)+'</div>'+
+      '<div class="sync-row">'+
+      '<button class="save-btn" id="syncCopyBtn">📋 Sao chép mã</button>'+
+      '<button class="save-btn" id="syncNowBtn" style="background:var(--dang)">🔄 Đồng bộ ngay</button>'+
+      '</div>'+
+      '<button class="danger-btn" id="syncDisconnectBtn">Ngắt kết nối trên máy này (chỉ xóa mã, không xóa sao)</button>';
+  }else{
+    html+='<button class="save-btn" id="syncCreateBtn">✨ Tạo mã gia đình mới</button>'+
+      '<p class="note" style="margin-top:14px">Đã có mã từ máy khác? Nhập mã vào đây để kết nối máy này:</p>'+
+      '<div class="field"><input id="syncCodeInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="Ví dụ: HAI-BE-7K2M9Q4X" aria-label="Mã gia đình"></div>'+
+      '<button class="save-btn" id="syncConnectBtn" style="background:var(--dang)">🔗 Kết nối máy này</button>';
+  }
+  html+='</div>';
+  return html;
+}
+function renderParent(){
+  var giftsHtml=data.gifts.map(function(g,i){
+    return '<div class="gift-edit"><input type="number" inputmode="numeric" min="1" id="giftStars'+i+'" value="'+g.stars+'" aria-label="Số sao mốc '+(i+1)+'">'+
+      '<input type="text" id="giftLabel'+i+'" value="'+esc(g.label)+'" aria-label="Phần quà mốc '+(i+1)+'"></div>';
+  }).join("");
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Quay lại</button><h2>🔒 Góc bố mẹ</h2></div>'+
+    syncPanelHtml()+
+    '<div class="panel"><h2>🎁 Mốc đổi quà (số sao — phần quà)</h2>'+giftsHtml+
+    '<button class="save-btn" id="saveGifts">💾 Lưu mốc quà</button></div>'+
+    '<div class="panel"><h2>🚀 Cấp độ của hai bé</h2>'+
+    '<p class="note" style="font-size:15px">Mỗi trò có 3 cấp độ. Bé đúng từ 7 câu trở lên (Tiếng Anh: từ 70% câu luyện tập) sẽ tự mở cấp cao hơn. Nếu bé đã giỏi sẵn, bố mẹ có thể mở hết cấp độ tại đây.</p>'+
+    '<p style="font-size:15px;line-height:1.6"><b>🦁 Duy Đạt:</b> '+esc(levelsSummary("dat"))+'</p>'+
+    '<p style="font-size:15px;line-height:1.6"><b>🐯 Duy Đăng:</b> '+esc(levelsSummary("dang"))+'</p>'+
+    '<button class="save-btn" id="unlockAllBtn">🔓 Mở hết 3 cấp độ cho cả hai bé</button>'+
+    '<button class="danger-btn" id="resetLevelsBtn">Khóa lại về Cấp 1 cho cả hai bé</button></div>'+
+    '<div class="panel"><h2>⭐ Sao hiện tại</h2>'+
+    '<p style="font-size:17px;font-weight:700">🦁 Duy Đạt: ⭐ '+data.stars.dat+' &nbsp;•&nbsp; 🐯 Duy Đăng: ⭐ '+data.stars.dang+'</p>'+
+    '<button class="danger-btn" id="resetDat">Xóa sao của Duy Đạt</button>'+
+    '<button class="danger-btn" id="resetDang">Xóa sao của Duy Đăng</button>'+
+    '<button class="danger-btn" id="resetBoth">Xóa sao của cả hai bé</button>'+
+    '<p class="note">Bấm một lần để xác nhận, bấm lần nữa mới xóa thật.</p></div>'+
+    '<div class="panel"><h2>🔔 Âm thanh chúc mừng &amp; báo sai</h2>'+
+    '<p class="note" style="font-size:16px">Đúng là có tiếng chúc mừng vui, đúng liên tục hoặc đủ mốc quà tiếng càng vui hơn; sai là tiếng trầm ngắn nhẹ nhàng để bé biết. Âm thanh này phát ngay khi chạm đáp án, kể cả khi máy chưa có giọng đọc, và chạy không cần mạng.</p>'+
+    '<button class="save-btn" id="sfxToggleBtn">'+(data.sfx?"🔊 Âm thanh hiệu ứng: Đang bật (bấm để tắt)":"🔇 Âm thanh hiệu ứng: Đang tắt (bấm để bật)")+'</button>'+
+    '<button class="save-btn" id="voiceToggleBtn" style="background:var(--ink)">'+(data.sound?"🔊 Tiếng đọc câu hỏi: Đang bật (bấm để tắt)":"🔇 Tiếng đọc câu hỏi: Đang tắt (bấm để bật)")+'</button>'+
+    '<button class="hint-btn" id="sfxCorrectBtn">🎉 Nghe thử tiếng đúng</button> '+
+    '<button class="hint-btn" id="sfxWrongBtn">🔔 Nghe thử tiếng sai</button></div>'+
+    '<div class="panel"><h2>🔊 Giọng đọc tiếng Việt &amp; tiếng Anh</h2>'+
+    '<p class="note" id="voiceStatus" style="font-size:16px"></p>'+
+    '<p class="note">Hướng dẫn và lời khen luôn đọc bằng giọng tiếng Việt; riêng từ tiếng Anh trong mục Tiếng Anh đọc bằng giọng tiếng Anh, đọc chậm cho bé nghe rõ. Nếu máy chưa có giọng tiếng Việt, bố mẹ cài như sau: mở <b>Cài đặt</b> trên điện thoại → tìm <b>“Chuyển văn bản thành giọng nói”</b> → chọn công cụ của <b>Google</b> → <b>Cài đặt dữ liệu giọng nói</b> → tải <b>Tiếng Việt (Việt Nam)</b> và <b>English (US)</b>. Cài xong quay lại app và bấm nghe thử.</p>'+
+    '<button class="save-btn" id="voiceTestBtn">🔊 Nghe thử tiếng Việt</button>'+
+    '<button class="save-btn" id="voiceTestEnBtn" style="background:var(--dang)">🇬🇧 Nghe thử tiếng Anh</button></div>'+
+    '<div class="panel"><h2>🎤 Tiếng Anh: bé đọc theo</h2>'+
+    '<p class="note" style="font-size:16px">Ở thẻ học từ mới, bé nghe mẫu đọc chậm 2 lần rồi bấm mic đọc theo. Máy nghe giọng bé (tiếng Anh) và chấm thoáng cho trẻ nhỏ: đọc <b>đúng hoặc gần đúng</b> mới qua thẻ tiếp theo, được khen và +1 ⭐. Chưa gần đúng app nhắc nhẹ, đọc mẫu lại cho bé thử tiếp; sau 3 lần chưa đạt sẽ hiện nút <b>Bỏ qua thẻ này</b> để bé không bị kẹt, không trừ sao.</p>'+
+    '<p class="note">Lần đầu bấm mic, máy sẽ hỏi quyền dùng micrô — bố mẹ bấm <b>Cho phép</b> giúp bé. Nếu máy không hỗ trợ nghe giọng hoặc chưa cấp quyền, app hiện nút <b>Bé đã đọc (bố mẹ bấm)</b> để đi tiếp. Nhận dạng giọng nói trên trình duyệt có thể cần mạng.</p>'+
+    '<button class="save-btn" id="enSpeakToggleBtn" style="background:var(--dang)">'+
+      (data.enSpeakRequired!==false?"🎤 Bắt buộc đọc theo: Đang bật (bấm để tắt)":"🎤 Bắt buộc đọc theo: Đang tắt (bấm để bật)")+'</button>'+
+    '<p class="note" style="margin-top:14px;font-weight:700">Mức chấm phát âm:</p>'+
+    '<div class="en-level-row">'+
+      '<button class="en-level-btn'+(data.enSpeakLevel!=="medium"?" selected":"")+'" id="enLevelEasyBtn" aria-pressed="'+(data.enSpeakLevel!=="medium")+'">🌱 Dễ<br><span style="font-size:14px">gần đúng là qua</span></button>'+
+      '<button class="en-level-btn'+(data.enSpeakLevel==="medium"?" selected":"")+'" id="enLevelMediumBtn" aria-pressed="'+(data.enSpeakLevel==="medium")+'">⭐ Vừa<br><span style="font-size:14px">đọc rõ hơn mới qua</span></button>'+
+    '</div></div>'+
+    '<div class="panel"><h2>⬇️ File tải về</h2>'+
+    '<p class="note">Tải file HTML này về điện thoại Android, mở bằng trình duyệt là học được khi không có mạng. Sao và cấp độ được lưu ngay trên máy đó; nhập cùng mã gia đình trong Góc bố mẹ của file tải về thì kết quả tự đồng bộ với bản web và các máy khác khi có mạng.</p>'+
+    '<button class="save-btn" id="dlBtn2">⬇️ Tải file về máy</button></div>';
+  document.getElementById("backBtn").onclick=renderHome;
+  document.getElementById("dlBtn2").onclick=downloadSelf;
+  updateVoiceStatus();
+  var syncCreateBtn=document.getElementById("syncCreateBtn");
+  if(syncCreateBtn) syncCreateBtn.onclick=function(){ createFamilyCode(this); };
+  var syncConnectBtn=document.getElementById("syncConnectBtn");
+  if(syncConnectBtn) syncConnectBtn.onclick=function(){
+    connectFamilyCode(document.getElementById("syncCodeInput").value);
+  };
+  var syncCodeInput=document.getElementById("syncCodeInput");
+  if(syncCodeInput) syncCodeInput.onkeydown=function(e){
+    if(e.key==="Enter") connectFamilyCode(this.value);
+  };
+  var syncCopyBtn=document.getElementById("syncCopyBtn");
+  if(syncCopyBtn) syncCopyBtn.onclick=copyFamilyCode;
+  var syncNowBtn=document.getElementById("syncNowBtn");
+  if(syncNowBtn) syncNowBtn.onclick=function(){
+    syncNow().then(function(ok){
+      if(ok){ toast("Đã đồng bộ xong ☁️"); renderParent(); }
+      else refreshSyncUI();
+    });
+  };
+  var syncDisconnectBtn=document.getElementById("syncDisconnectBtn");
+  if(syncDisconnectBtn){
+    var disconnectArmed=false;
+    syncDisconnectBtn.onclick=function(){
+      if(!disconnectArmed){
+        disconnectArmed=true;
+        this.textContent="⚠️ Chắc chắn ngắt? Sao trên máy vẫn giữ nguyên. Bấm lần nữa để ngắt";
+        var btn=this;
+        setTimeout(function(){ disconnectArmed=false;
+          if(document.body.contains(btn)) renderParent(); },4000);
+        return;
+      }
+      setFamilyCode(""); syncState="idle";
+      syncMeta.pending=false; saveSyncMeta();
+      toast("Đã ngắt kết nối trên máy này. Sao của hai bé vẫn còn nguyên.");
+      renderParent();
+    };
+  }
+  var choiceMerge=document.getElementById("syncChoiceMerge");
+  if(choiceMerge) choiceMerge.onclick=function(){ resolvePendingConnect("merge"); };
+  var choiceRemote=document.getElementById("syncChoiceRemote");
+  if(choiceRemote) choiceRemote.onclick=function(){ resolvePendingConnect("remote"); };
+  var choiceLocal=document.getElementById("syncChoiceLocal");
+  if(choiceLocal) choiceLocal.onclick=function(){ resolvePendingConnect("local"); };
+  document.getElementById("unlockAllBtn").onclick=function(){
+    ["dat","dang"].forEach(function(kidId){
+      allModeIds(kidId).forEach(function(id){ data.levels[kidId][id]=3; });
+    });
+    saveData(); playCorrect(2); toast("Đã mở hết 3 cấp độ cho cả hai bé 🔓"); renderParent();
+  };
+  document.getElementById("resetLevelsBtn").onclick=function(){
+    data.levels={dat:{},dang:{}}; data.levelsEpochDat=Date.now(); data.levelsEpochDang=Date.now(); saveData();
+    toast("Đã khóa lại về Cấp 1. Bé làm tốt sẽ tự mở cấp cao hơn."); renderParent();
+  };
+  document.getElementById("sfxToggleBtn").onclick=function(){
+    data.sfx=!data.sfx; saveData();
+    this.textContent=data.sfx?"🔊 Âm thanh hiệu ứng: Đang bật (bấm để tắt)":"🔇 Âm thanh hiệu ứng: Đang tắt (bấm để bật)";
+    if(data.sfx) playCorrect(1);
+  };
+  document.getElementById("voiceToggleBtn").onclick=function(){
+    data.sound=!data.sound; saveData();
+    this.textContent=data.sound?"🔊 Tiếng đọc câu hỏi: Đang bật (bấm để tắt)":"🔇 Tiếng đọc câu hỏi: Đang tắt (bấm để bật)";
+    if(data.sound) speak("Đã bật tiếng đọc",false,true); else stopSpeak();
+  };
+  document.getElementById("sfxCorrectBtn").onclick=function(){
+    if(data.sfx===false){ data.sfx=true; saveData();
+      document.getElementById("sfxToggleBtn").textContent="🔊 Âm thanh hiệu ứng: Đang bật (bấm để tắt)"; }
+    playCorrect(2);
+  };
+  document.getElementById("sfxWrongBtn").onclick=function(){
+    if(data.sfx===false){ data.sfx=true; saveData();
+      document.getElementById("sfxToggleBtn").textContent="🔊 Âm thanh hiệu ứng: Đang bật (bấm để tắt)"; }
+    playWrong();
+  };
+  document.getElementById("voiceTestBtn").onclick=function(){
+    data.sound=true; saveData(); voiceWarned=false;
+    document.getElementById("voiceToggleBtn").textContent="🔊 Tiếng đọc câu hỏi: Đang bật (bấm để tắt)";
+    speak("Xin chào! Đây là giọng đọc tiếng Việt của Duy Đạt và Duy Đăng. Chúc hai con học thật giỏi nhé!");
+  };
+  document.getElementById("voiceTestEnBtn").onclick=function(){
+    data.sound=true; saveData(); enVoiceWarned=false;
+    document.getElementById("voiceToggleBtn").textContent="🔊 Tiếng đọc câu hỏi: Đang bật (bấm để tắt)";
+    speakEnglish("Hello! Dog, cat, apple. Good morning!");
+  };
+  document.getElementById("enSpeakToggleBtn").onclick=function(){
+    data.enSpeakRequired=(data.enSpeakRequired===false);
+    saveData(); playPop();
+    this.textContent=data.enSpeakRequired
+      ?"🎤 Bắt buộc đọc theo: Đang bật (bấm để tắt)"
+      :"🎤 Bắt buộc đọc theo: Đang tắt (bấm để bật)";
+    toast(data.enSpeakRequired
+      ?"Đã bật: bé đọc gần đúng mới qua thẻ tiếng Anh 🎤"
+      :"Đã tắt bắt buộc đọc theo, bé vẫn bấm mic luyện đọc được nhé");
+  };
+  function setEnSpeakLevel(level){
+    data.enSpeakLevel=level; saveData(); playPop();
+    var easyBtn=document.getElementById("enLevelEasyBtn");
+    var mediumBtn=document.getElementById("enLevelMediumBtn");
+    easyBtn.classList.toggle("selected",level!=="medium");
+    mediumBtn.classList.toggle("selected",level==="medium");
+    easyBtn.setAttribute("aria-pressed",String(level!=="medium"));
+    mediumBtn.setAttribute("aria-pressed",String(level==="medium"));
+    toast(level==="medium"?"Mức chấm: Vừa ⭐":"Mức chấm: Dễ, gần đúng là qua 🌱");
+  }
+  document.getElementById("enLevelEasyBtn").onclick=function(){ setEnSpeakLevel("easy"); };
+  document.getElementById("enLevelMediumBtn").onclick=function(){ setEnSpeakLevel("medium"); };
+  document.getElementById("saveGifts").onclick=function(){
+    for(var i=0;i<3;i++){
+      var st=parseInt(document.getElementById("giftStars"+i).value,10);
+      var lb=document.getElementById("giftLabel"+i).value.trim();
+      if(st>0) data.gifts[i].stars=st;
+      if(lb) data.gifts[i].label=lb;
+    }
+    data.gifts.sort(function(x,y){return x.stars-y.stars;});
+    saveData(); toast("Đã lưu mốc đổi quà 🎁"); renderParent();
+  };
+  armReset("resetDat","dat"); armReset("resetDang","dang"); armReset("resetBoth","both");
+  window.scrollTo(0,0);
+}
+function armReset(btnId,who){
+  var btn=document.getElementById(btnId);
+  var armed=false;
+  btn.onclick=function(){
+    if(!armed){
+      armed=true;
+      btn.textContent="⚠️ Chắc chắn xóa? Bấm lần nữa để xóa";
+      setTimeout(function(){ armed=false; renderParent(); },4000);
+      return;
+    }
+    if(who==="both"){ data.stars.dat=0; data.stars.dang=0;
+      data.starsEpochDat=Date.now(); data.starsEpochDang=Date.now(); }
+    else { data.stars[who]=0;
+      if(who==="dat") data.starsEpochDat=Date.now(); else data.starsEpochDang=Date.now(); }
+    saveData(); toast("Đã xóa sao ⭐"); renderParent();
+  };
+}
+
+renderHome();
+initSync();
+</script>
+</body>
+</html>
