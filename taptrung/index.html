@@ -523,15 +523,15 @@ html{font-size:clamp(14px,1.5vmin + 8.5px,17px)}
 "use strict";
 /* ============================================================
    App rèn tập trung cho Duy Đạt (mầm non) và Duy Đăng (lớp 2)
-   Bản tải về dùng offline: một file HTML duy nhất. Chưa đăng nhập bé chơi thử 2 hồ sơ mặc định; bố mẹ đăng nhập tài khoản chính để cấp tài khoản con, mỗi bé đăng nhập riêng, sao đồng bộ theo tài khoản bé. Đồng bộ mã gia đình cũ vẫn giữ trong Góc bố mẹ; mất mạng vẫn chơi bình thường.
+   Giai đoạn 2: trò và độ khó theo lớp mầm non đến lớp 5. Bản tải về dùng offline: một file HTML duy nhất. Chưa đăng nhập bé chơi thử 2 hồ sơ mặc định; bố mẹ đăng nhập tài khoản chính để cấp tài khoản con, mỗi bé đăng nhập riêng, sao đồng bộ theo tài khoản bé. Đồng bộ mã gia đình cũ vẫn giữ trong Góc bố mẹ; mất mạng vẫn chơi bình thường.
    ============================================================ */
 
 var CHILDREN = {
-  dat:  { id:"dat",  name:"Duy Đạt",  sub:"Mầm non • Chưa cần đọc, chỉ nghe và chạm", avatar:"🐣", cls:"dat", grade:"mamnon", track:"dat" },
-  dang: { id:"dang", name:"Duy Đăng", sub:"Lớp 2 • Quan sát, ghi nhớ và đọc hiểu", avatar:"🦉", cls:"dang", grade:"lop2", track:"dang" }
+  dat:  { id:"dat",  name:"Duy Đạt",  sub:"Mầm non • Nghe và chạm, đếm trong 10, làm quen chữ cái", avatar:"🐣", cls:"dat", grade:"mamnon", track:"dat" },
+  dang: { id:"dang", name:"Duy Đăng", sub:"Lớp 2 • Quan sát, ghi nhớ, đọc hiểu, bảng nhân chia 2 và 5", avatar:"🦉", cls:"dang", grade:"lop2", track:"dang" }
 };
-/* Lộ trình mầm non đến lớp 5: mầm non và lớp 2 đã có bài đầy đủ.
-   Lớp 1 tạm ôn bài mầm non, lớp 3-5 tạm ôn bài lớp 2, bài theo lớp sắp bổ sung. */
+/* Lộ trình mầm non đến lớp 5: mỗi lớp có trò nội dung và độ khó riêng
+   theo chương trình GDPT 2018 / Kết nối tri thức (giai đoạn 2). */
 var GRADES = {
   mamnon:{ label:"Mầm non", track:"dat",  avatar:"🐣" },
   lop1:  { label:"Lớp 1",   track:"dat",  avatar:"🎒" },
@@ -544,16 +544,24 @@ var GRADE_ORDER = ["mamnon","lop1","lop2","lop3","lop4","lop5"];
 function gradeInfo(g){ return GRADES[g] || GRADES.mamnon; }
 function gradeLabel(g){ return gradeInfo(g).label; }
 function gradeSub(g){
-  if(g === "mamnon") return "Mầm non • Chưa cần đọc, chỉ nghe và chạm";
-  if(g === "lop2") return "Lớp 2 • Quan sát, ghi nhớ và đọc hiểu";
-  var review = gradeInfo(g).track === "dat" ? "mầm non" : "lớp 2";
-  return gradeLabel(g) + " • Đang ôn bài " + review + ", bài " + gradeLabel(g).toLowerCase() + " sắp bổ sung";
+  var subs = {
+    mamnon:"Mầm non • Nghe và chạm, đếm trong 10, làm quen chữ cái",
+    lop1:"Lớp 1 • Số đến 100, âm vần, nghe lệnh và ghi nhớ hình",
+    lop2:"Lớp 2 • Quan sát, ghi nhớ, đọc hiểu, bảng nhân chia 2 và 5",
+    lop3:"Lớp 3 • Bảng nhân chia 3–9, chu vi diện tích, đọc hiểu",
+    lop4:"Lớp 4 • Phân số, danh động tính từ, tập trung bền",
+    lop5:"Lớp 5 • Thập phân, phần trăm, vận tốc, câu ghép"
+  };
+  return subs[g] || subs.mamnon;
 }
-function gradeReviewNote(g){
-  if(g === "mamnon" || g === "lop2" || !g) return "";
-  var review = gradeInfo(g).track === "dat" ? "mầm non" : "lớp 2";
-  return "Bài " + gradeLabel(g).toLowerCase() + " sắp bổ sung, con ôn bài " + review + " trước nhé!";
+function gradeReviewNote(g){ return ""; }
+function gradeOf(id){
+  var c = childInfo(id);
+  if(c && c.grade && GRADES[c.grade]) return c.grade;
+  return trackOf(id) === "dang" ? "lop2" : "mamnon";
 }
+function gradeIdxOf(id){ return GRADE_ORDER.indexOf(gradeOf(id)); }
+function gradeBonus(){ return Math.max(0, gradeIdxOf(S.child) - 2); }
 
 var GROUPS = [
   { id:"observe", icon:"👀", title:"Quan sát", desc:"Nhìn kỹ, tìm đúng, không chạm vội" },
@@ -610,7 +618,7 @@ var GAMES = {
     { id:"listenrecall", group:"language", icon:"🎧", bg:"#cdeaff", title:"Nghe và nhớ chi tiết", skill:"Nghe tập trung",      desc:"Nghe một đoạn ngắn không nhìn chữ, rồi trả lời câu hỏi.", total:4,
       lv:["Đoạn 2 câu ngắn","Đoạn 3 câu","Đoạn 4 câu, nhiều chi tiết"] },
     { id:"wordmath", group:"language",icon:"🧮", bg:"#fff0c2", title:"Toán đố đọc kỹ",            skill:"Toán đố lớp 2",       desc:"Đọc kỹ bài toán đố rồi chọn đáp án đúng, cẩn thận kẻo nhầm.", total:5,
-      lv:["Cộng trừ trong phạm vi 50","Cộng trừ đến 100, nhân chia đơn giản","Bài toán 2 bước tính"] },
+      lv:["Cộng trừ trong phạm vi 50","Cộng trừ đến 100, bảng nhân chia 2 và 5","Bài toán 2 bước tính"] },
     { id:"viet",     group:"language",icon:"✏️", bg:"#ffd9e8", title:"Tiếng Việt vui",            skill:"Chính tả & câu",      desc:"Tìm từ viết đúng chính tả và sắp xếp các từ thành câu.", total:5,
       lv:["Từ dễ, câu 4 từ","Từ dễ nhầm, câu 5 từ","Chính tả khó, câu 6–7 từ"] },
     { id:"enlisten2",group:"english", icon:"🇬🇧", bg:"#cdeaff", title:"Học tiếng Anh rồi chọn nghĩa", skill:"Học tiếng Anh", desc:"Học từ hoặc câu ngắn bằng thẻ hình, nghe đọc và đọc theo trước. Sau đó mới nghe và chọn hình hoặc nghĩa đúng.", total:5,
@@ -619,6 +627,46 @@ var GAMES = {
       lv:["Học 4 từ, nhớ chuỗi 3 từ vừa học","Học 5 từ, nhớ chuỗi 4 từ vừa học","Học câu ngắn, sắp xếp các từ thành câu đã học"] },
     { id:"enodd",    group:"english", icon:"🔍", bg:"#ffe3b3", title:"Học từ rồi tìm từ khác",     skill:"Quan sát chữ",        desc:"Học các từ bằng thẻ hình trước, rồi tìm từ khác biệt duy nhất trong dãy từ vừa học.", total:5,
       lv:["Học 4 từ, dãy 12 từ khác rõ ràng","Học 4 từ dễ nhầm, dãy 20 từ","Học 5 từ dễ nhầm, dãy 30 từ"] }
+  ]
+};
+
+/* Giai đoạn 2: trò nội dung theo lớp (GDPT 2018 / Kết nối tri thức) */
+var GRADE_EXTRA = {
+  mamnon:[
+    { id:"count10", group:"language", icon:"🍎", bg:"#ffe3b3", title:"Đếm, gộp và tách trong 10", skill:"Toán mầm non", desc:"Đếm đồ vật bằng hình, gộp hai nhóm và tách một nhóm trong phạm vi 10.", total:5,
+      lv:["Đếm đến 5","Gộp hai nhóm trong 10","Tách nhóm, tìm phần còn thiếu"] },
+    { id:"letters", group:"language", icon:"🔤", bg:"#cdeaff", title:"Làm quen chữ cái", skill:"Chữ cái đầu", desc:"Nghe tên đồ vật, con vật rồi chạm chữ cái đầu của từ đó.", total:5,
+      lv:["Chữ cái quen thuộc","Nhiều chữ để chọn","Chữ dễ nhìn nhầm"] }
+  ],
+  lop1:[
+    { id:"count100", group:"language", icon:"🔢", bg:"#ffe3b3", title:"Số đến 100, cộng trừ", skill:"Toán lớp 1", desc:"Chục và đơn vị, so sánh số, cộng trừ không nhớ trong phạm vi 100.", total:5,
+      lv:["Số đến 20, chục đơn vị","Cộng trừ không nhớ trong 100","Bài toán một bước trong 100"] },
+    { id:"amvan", group:"language", icon:"🗣️", bg:"#ffd9e8", title:"Âm và vần vui", skill:"Tiếng Việt lớp 1", desc:"Tìm tiếng chứa vần, nhận biết vần và ghép âm đầu với vần thành tiếng.", total:5,
+      lv:["Tìm tiếng chứa vần","Tiếng này có vần gì?","Ghép âm đầu và vần"] }
+  ],
+  lop3:[
+    { id:"math3", group:"language", icon:"🧮", bg:"#fff0c2", title:"Toán đố lớp 3 đọc kỹ", skill:"Toán lớp 3", desc:"Bảng nhân chia 3–9, chu vi diện tích hình chữ nhật, hình vuông và bài toán hai bước.", total:5,
+      lv:["Nhân chia trong bảng 3–9","Chu vi, diện tích","Bài toán hai bước, một phần mấy"] },
+    { id:"viet3", group:"language", icon:"✏️", bg:"#ffd9e8", title:"Tiếng Việt lớp 3", skill:"Từ và câu", desc:"Từ chỉ sự vật, hoạt động, tính chất; từ đồng nghĩa, trái nghĩa và các kiểu câu.", total:5,
+      lv:["Từ chỉ sự vật, hoạt động, tính chất","Đồng nghĩa, trái nghĩa","Câu kể, hỏi, khiến, cảm"] }
+  ],
+  lop4:[
+    { id:"findnum", group:"observe", icon:"🎯", bg:"#cdeaff", title:"Tìm số theo thứ tự", skill:"Tập trung bền", desc:"Quét mắt tìm các số theo đúng thứ tự từ nhỏ đến lớn trong lưới số.", total:3,
+      lv:["Lưới 20 số","Lưới 30 số","Lưới 42 số"] },
+    { id:"math4", group:"language", icon:"🍰", bg:"#fff0c2", title:"Phân số & toán lớp 4", skill:"Toán lớp 4", desc:"Phân số qua hình chia phần bằng nhau, so sánh, rút gọn, trung bình cộng và tổng hiệu.", total:5,
+      lv:["Đọc phân số từ hình","So sánh, rút gọn phân số","Trung bình cộng, tổng hiệu"] },
+    { id:"viet4", group:"language", icon:"✏️", bg:"#ffd9e8", title:"Tiếng Việt lớp 4", skill:"Từ loại & câu", desc:"Danh từ, động từ, tính từ; chủ ngữ, vị ngữ và trạng ngữ trong câu.", total:5,
+      lv:["Danh từ, động từ, tính từ","Chủ ngữ, vị ngữ","Trạng ngữ"] }
+  ],
+  lop5:[
+    { id:"findnum", group:"observe", icon:"🎯", bg:"#cdeaff", title:"Tìm số theo thứ tự", skill:"Tập trung bền", desc:"Quét mắt tìm các số theo đúng thứ tự từ nhỏ đến lớn trong lưới số lớn.", total:3,
+      lv:["Lưới 30 số","Lưới 42 số","Lưới 56 số"] },
+    { id:"dual5", group:"control", icon:"🎧", bg:"#e6ddff", title:"Nghe nhớ hai việc", skill:"Nhiệm vụ kép", desc:"Nghe một lệnh gồm hình cần chạm và một con số phải nhớ, làm đúng cả hai việc.", total:5,
+      lv:["Nhớ hình và số nhỏ","Số lớn hơn, nhiều hình gây nhiễu","Nghe thật kỹ, làm hai bước"] },
+    { id:"math5", group:"language", icon:"📊", bg:"#fff0c2", title:"Toán lớp 5 đọc kỹ", skill:"Toán lớp 5", desc:"Số thập phân, tỉ số phần trăm và vận tốc, quãng đường, thời gian.", total:5,
+      lv:["So sánh, cộng trừ thập phân","Tỉ số phần trăm","Vận tốc, quãng đường, thời gian"] },
+    { id:"viet5", group:"language", icon:"✏️", bg:"#ffd9e8", title:"Tiếng Việt lớp 5", skill:"Câu ghép", desc:"Đại từ, kết từ và nối hai vế câu ghép cho đúng quan hệ ý.", total:5,
+      lv:["Đại từ","Kết từ","Nối vế câu ghép"] }
   ]
 };
 
@@ -1154,7 +1202,21 @@ function registerAccountProfile(child){
 }
 function childInfo(id){ return accountProfiles[id] || CHILDREN[id] || CHILDREN.dat; }
 function trackOf(id){ return childInfo(id).track || "dat"; }
-function gamesFor(id){ return GAMES[trackOf(id)]; }
+function gamesFor(id){
+  var grade = gradeOf(id);
+  var base = GAMES[trackOf(id)].slice();
+  if(grade === "lop3" || grade === "lop4" || grade === "lop5")
+    base = base.filter(function(g){ return g.id !== "wordmath" && g.id !== "viet"; });
+  var extras = GRADE_EXTRA[grade] || [];
+  /* Trò nội dung lớp đặt trong nhóm ngôn ngữ, sau các trò đọc/nghe */
+  var out = [], inserted = false;
+  base.forEach(function(g){
+    if(!inserted && g.group === "english"){ out = out.concat(extras); inserted = true; }
+    out.push(g);
+  });
+  if(!inserted) out = out.concat(extras);
+  return out;
+}
 function visibleProfileIds(){
   if(session && session.kind === "child"){
     var key = registerAccountProfile(session);
@@ -1439,7 +1501,7 @@ function renderAccount(){
           '<div class="f-hint">Giọng đọc sẽ gọi đúng tên này khi khen bé.</div></div>' +
         '<div class="field"><label for="new-child-grade">Lớp của bé</label>' +
           '<select id="new-child-grade">' + gradeOptionsHTML("mamnon") + "</select>" +
-          '<div class="f-hint">Mầm non và lớp 2 đã có bài đầy đủ; lớp 1, 3, 4, 5 tạm ôn bài gần nhất, bài theo lớp sắp bổ sung.</div></div>' +
+          '<div class="f-hint">Mỗi lớp từ mầm non đến lớp 5 có bài và độ khó riêng theo chương trình; đổi lớp khi bé lên lớp, sao vẫn giữ nguyên.</div></div>' +
         '<div class="field"><label for="new-child-user">Tên đăng nhập của bé</label>' +
           '<input type="text" id="new-child-user" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ví dụ: minhanh">' +
           '<div class="f-hint">Chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang; ít nhất 3 ký tự, không trùng với bé khác.</div></div>' +
@@ -2019,7 +2081,7 @@ function renderHome(){
     heroTitle = "Rèn tập trung cùng<br>" + esc(session.display_name);
     var note = gradeReviewNote(session.grade);
     heroText = "Chào " + esc(session.display_name) + "! Con đang học " + esc(gradeLabel(session.grade).toLowerCase()) + ". " +
-      (note ? esc(note) + " " : "") +
+      "Bài học và độ khó theo đúng chương trình " + esc(gradeLabel(session.grade).toLowerCase()) + ". " +
       'Mỗi trò có <b>3 cấp độ</b> từ dễ đến khó, hoàn thành trọn một lượt được <b>+10 đến +16 sao</b>, sai không bị trừ sao.';
   } else if(isParent && !ids.length){
     heroTitle = "Rèn tập trung cho bé";
@@ -2099,7 +2161,7 @@ function openChild(childId, silent){
         '<div style="min-width:0"><h3>' + g.title + '</h3><p>' + g.desc + '</p>' +
         '<div class="game-meta"><span class="tag">' + g.skill + '</span>' +
         '<span class="tag">' + LEVEL_ICONS[opened] + ' Đã mở tới Cấp ' + opened + '/3</span>' +
-        '<span class="tag">★ +10 đến +16 sao</span></div></div>' +
+        '<span class="tag">★ +10 đến +16 sao</span><span class="tag">📚 Bài ' + gradeLabel(c.grade).toLowerCase() + '</span></div></div>' +
       '</button>' +
       '<button class="game-loa" data-game-loa="' + g.id + '" aria-label="Nghe giới thiệu trò ' + g.title + '" style="align-self:center">🔊</button>' +
     '</div>';
@@ -2597,9 +2659,9 @@ var DIFF_THEMES = [
 var DIFF_SPARE = ["🎈","🧸","⚽","🎨","🥁","🪁","🍩","🦄","🐢","🌵"];
 
 function genDiff(){
-  var diffCount = S.level; /* cấp 1: 1 điểm, cấp 2: 2, cấp 3: 3 */
-  var cols = S.level >= 3 ? 4 : 3;
-  var cells = S.level >= 3 ? 12 : 9;
+  var diffCount = Math.min(6, S.level + gradeBonus());
+  var cols = (S.level >= 3 || gradeBonus() > 0) ? 4 : 3;
+  var cells = cols * 3;
   var theme = pick(DIFF_THEMES);
   var poolAll = theme.concat(DIFF_SPARE.filter(function(x){ return theme.indexOf(x) < 0; }));
   var scene = sample(poolAll, cells);
@@ -2640,13 +2702,14 @@ function genDiff(){
 }
 
 function genSequence(){
-  var len = 3 + S.level; /* cấp 1: 4 hình, cấp 2: 5, cấp 3: 6 */
+  var len = Math.min(8, 3 + S.level + gradeBonus());
   var showMs = [4500, 3800, 3000][S.level-1];
-  var seq = sample(MEMORY_POOL, len);
-  var palette = shuffle(seq.concat(sample(MEMORY_POOL.filter(function(x){ return seq.indexOf(x) < 0; }), 6 - Math.min(len, 6) + (len > 4 ? 2 : 0))));
+  var seqPool = (gradeIdxOf(S.child) >= 3 && Math.random() < 0.55) ? ["3","7","1","9","4","8","2","6","5","0","A","B","K","M","X","R"] : MEMORY_POOL;
+  var seq = sample(seqPool, len);
+  var palette = shuffle(seq.concat(sample(seqPool.filter(function(x){ return seq.indexOf(x) < 0; }), 6 - Math.min(len, 6) + (len > 4 ? 2 : 0))));
   palette = palette.slice(0, Math.max(6, len + 2));
-  if(seq.some(function(x){ return palette.indexOf(x) < 0; })) palette = shuffle(seq.concat(sample(MEMORY_POOL.filter(function(x){ return seq.indexOf(x) < 0; }), 2)));
-  var text = "Nhớ dãy " + len + " hình này theo đúng thứ tự nhé, " + childInfo(S.child).name + "!";
+  if(seq.some(function(x){ return palette.indexOf(x) < 0; })) palette = shuffle(seq.concat(sample(seqPool.filter(function(x){ return seq.indexOf(x) < 0; }), 2)));
+  var text = "Nhớ dãy " + len + (seqPool === MEMORY_POOL ? " hình" : " số, chữ") + " này theo đúng thứ tự nhé, " + childInfo(S.child).name + "!";
   setInstruction(text); speak(text);
   var pos = 0, showing = true;
 
@@ -2722,7 +2785,7 @@ var TOKENS = [
   { shape:"♥", color:"#0e9594", name:"trái tim xanh ngọc" }
 ];
 function genCommands(){
-  var count = S.level + 1; /* cấp 1: 2 bước, cấp 2: 3, cấp 3: 4 */
+  var count = Math.min(5, S.level + 1 + (gradeIdxOf(S.child) >= 4 ? 1 : 0));
   var chosen = sample(TOKENS, [6, 8, 10][S.level-1]);
   var command = sample(chosen, count);
   var commandText = command.map(function(t, i){
@@ -2805,7 +2868,7 @@ function genReflex(){
       setFeedback("👍 Giữ tay yên rất tốt!", "good");
       advance(350);
     }
-  }, [1400, 1150, 900][S.level-1]);
+  }, Math.max(650, [1400, 1150, 900][S.level-1] - gradeBonus() * 90));
 }
 
 function genPattern(){
@@ -2814,6 +2877,7 @@ function genPattern(){
     [ {seq:[0,1,2,0,1], ans:2}, {seq:[0,1,1,2,0], ans:1}, {seq:[0,0,1,2,0], ans:0} ],
     [ {seq:[0,1,2,3,0,1], ans:2}, {seq:[0,0,1,2,0,0], ans:1}, {seq:[0,1,2,2,0,1], ans:2} ]
   ];
+  if(gradeIdxOf(S.child) >= 4) patternsByLevel[2] = patternsByLevel[2].concat([{seq:[0,1,2,1,0,1], ans:2},{seq:[0,0,1,1,2,2,0], ans:0},{seq:[0,1,0,2,0,1,0], ans:2}]);
   var pat = pick(patternsByLevel[S.level-1]);
   var pool = pick(SAME_POOLS.concat([MEMORY_POOL]));
   var items = sample(pool, 4);
@@ -2874,15 +2938,88 @@ var READING_BANK = [
   { lv:3, text:"Đêm qua mưa rất to, sáng nay đường đến trường có nhiều vũng nước. Duy Đăng đi chậm, tránh các vũng sâu để giày không bị ướt. Đến lớp, em vẫn kịp giờ đọc bài đầu tiên.",
     q:"Vì sao Duy Đăng đi chậm trên đường?", options:["Vì đường đông người","Để tránh vũng nước sâu","Vì cặp sách nặng"], answer:1 }
 ];
-var readingDeck = [];
+
+READING_BANK.push(
+  { grade:"lop3", lv:1, text:"Buổi sáng, tổ trực nhật tưới nước cho luống rau sau trường. Bạn Hà nhổ cỏ, bạn Tuấn xách nước, còn bạn Mai ghi lại số cây mới mọc vào sổ của lớp.", q:"Bạn Mai làm việc gì?", options:["Nhổ cỏ","Xách nước","Ghi số cây mới mọc"], answer:2 },
+  { grade:"lop3", lv:2, text:"Con diều của Minh bay cao dần trên bãi cỏ. Gió thổi mạnh, sợi dây căng như muốn đứt. Minh nới dây từ từ, diều lượn một vòng rồi đứng yên giữa trời xanh.", q:"Khi gió thổi mạnh, Minh làm gì?", options:["Kéo dây thật mạnh","Nới dây từ từ","Thả dây ra"], answer:1 },
+  { grade:"lop3", lv:3, text:"Bà ngoại trồng một giàn mướp trước sân. Hoa mướp vàng rực, ong bay đến hút mật. Bà dặn hai chị em không hái hoa vì hoa rụng đi sẽ thành quả non.", q:"Vì sao bà dặn không hái hoa mướp?", options:["Hoa sẽ thành quả non","Ong sẽ đốt","Giàn mướp sẽ đổ"], answer:0 },
+  { grade:"lop3", lv:3, text:"Trong giờ thủ công, lớp 3B gấp thuyền giấy. Thuyền của Lan gấp rất phẳng, còn thuyền của Đức hơi lệch một bên. Cô giáo khen cả hai bạn vì đều kiên nhẫn làm đến cùng.", q:"Cô giáo khen hai bạn vì điều gì?", options:["Thuyền gấp đẹp nhất lớp","Kiên nhẫn làm đến cùng","Làm nhanh nhất"], answer:1 },
+  { grade:"lop4", lv:1, text:"Chiều thứ bảy, câu lạc bộ đọc sách của trường tổ chức buổi kể chuyện dưới gốc phượng. Mỗi bạn kể một đoạn, bạn sau nối tiếp câu chuyện của bạn trước sao cho mạch truyện không bị đứt.", q:"Các bạn kể chuyện theo cách nào?", options:["Mỗi bạn kể một truyện riêng","Nối tiếp đoạn của bạn trước","Đọc thuộc lòng cả quyển"], answer:1 },
+  { grade:"lop4", lv:2, text:"Dòng sông quê em mùa nước nổi mang theo phù sa bồi đắp ruộng đồng. Người dân giăng lưới bắt cá, trẻ con bơi lội gần bờ. Khi nước rút, bãi bồi xanh mướt những luống rau mới.", q:"Nước nổi mang lại điều gì cho ruộng đồng?", options:["Phù sa bồi đắp","Cát trắng","Muối mặn"], answer:0 },
+  { grade:"lop4", lv:3, text:"Chiếc đồng hồ cũ của ông chạy chậm mười phút mỗi ngày. Ông không sửa mà lấy đó làm cớ dậy sớm hơn mọi người. Nhờ vậy, khu vườn của ông luôn được tưới nước trước khi nắng lên.", q:"Chi tiết đồng hồ chạy chậm cho thấy ông là người thế nào?", options:["Hay quên giờ","Biết biến khó khăn thành thói quen tốt","Không thích sửa đồ"], answer:1 },
+  { grade:"lop4", lv:3, text:"Khi làm thí nghiệm gieo hạt đậu, nhóm của Hoa đặt một cốc ở cửa sổ và một cốc trong tủ tối. Sau một tuần, cây ở cửa sổ xanh và cứng cáp, cây trong tủ vàng vọt, thân dài ngoằng.", q:"Thí nghiệm cho thấy cây cần điều gì để xanh tốt?", options:["Bóng tối","Ánh sáng","Cốc lớn"], answer:1 },
+  { grade:"lop5", lv:1, text:"Thư viện trường vừa nhận thêm hai trăm đầu sách mới. Ban phụ trách sắp xếp sách theo chủ đề, dán nhãn màu cho từng kệ và lập sổ mượn điện tử để học sinh tra cứu nhanh hơn trước.", q:"Sách mới được sắp xếp theo cách nào?", options:["Theo màu bìa","Theo chủ đề, dán nhãn màu từng kệ","Xếp chồng ở góc phòng"], answer:1 },
+  { grade:"lop5", lv:2, text:"Trên chuyến tàu về quê, Nam ngồi cạnh cửa sổ đếm những cây cầu bắc qua sông. Mỗi cây cầu lại gợi cho em một câu chuyện ông kể về thời người dân phải qua sông bằng đò, chờ đợi cả buổi mới sang được bờ bên kia.", q:"Kỉ niệm về những cây cầu gắn với điều gì?", options:["Chuyện ông kể về thời qua sông bằng đò","Chuyến đi biển của Nam","Bài học địa lí trên lớp"], answer:0 },
+  { grade:"lop5", lv:3, text:"Đội bóng của lớp thua trận bán kết vì một bàn thua ở phút cuối. Thay vì trách nhau, đội trưởng đề nghị cả đội ở lại tập thêm sút phạt mỗi chiều. Một tháng sau, chính những quả sút phạt ấy giúp đội thắng trận tranh giải ba.", q:"Bài học rút ra từ câu chuyện là gì?", options:["Thua thì nên bỏ cuộc","Biết rút kinh nghiệm và luyện tập sẽ tiến bộ","Chỉ đội trưởng mới quyết định thắng thua"], answer:1 },
+  { grade:"lop5", lv:3, text:"Rừng ngập mặn ven biển là nơi trú ngụ của nhiều loài cá tôm và là bức tường xanh chắn sóng, giữ đất cho làng chài. Khi rừng bị chặt phá, bờ biển sạt lở nhanh, cá tôm cũng ít dần.", q:"Rừng ngập mặn có vai trò gì?", options:["Chỉ để lấy củi","Chắn sóng, giữ đất và là nơi ở của cá tôm","Làm nước biển mặn hơn"], answer:1 }
+);
+/* Bổ sung để mỗi lớp (2–5) × mỗi cấp độ đều có ít nhất 4 đoạn,
+   đủ một lượt chơi 4 câu mà không phải lặp đoạn hay mượn cấp khác. */
+READING_BANK.push(
+  { grade:"lop2", lv:2, text:"Giờ ra chơi, Duy Đăng mượn quả bóng của lớp để đá cùng các bạn. Trước khi trống vào lớp, em lau sạch bóng rồi cất vào tủ đồ dùng. Cô giáo mỉm cười khen em biết giữ gìn đồ chung.", q:"Duy Đăng làm gì trước khi cất quả bóng?", options:["Lau sạch bóng","Bơm thêm hơi","Đưa cho bạn Minh"], answer:0 },
+  { grade:"lop2", lv:3, text:"Bạn Linh vẽ tranh rất chậm vì luôn tô từng góc nhỏ thật cẩn thận. Khi lớp trưng bày tranh, bức tranh của Linh được nhiều bạn khen vì màu sắc đều và không lem ra ngoài. Linh nói: chậm một chút nhưng làm kỹ thì kết quả sẽ đẹp hơn.", q:"Điều gì giúp bức tranh của Linh được khen?", options:["Vẽ nhanh nhất lớp","Tô cẩn thận, không lem màu","Dùng nhiều màu nhất"], answer:1 },
+  { grade:"lop3", lv:1, text:"Kệ truyện tranh của lớp 3A đặt gần cửa sổ. Bạn Nam chọn quyển truyện về cá heo, còn bạn Chi chọn quyển sách về các loài cây.", q:"Bạn Nam chọn quyển truyện về con gì?", options:["Cá heo","Con voi","Chim cánh cụt"], answer:0 },
+  { grade:"lop3", lv:1, text:"Sáng nay, lớp 3B trồng một cây hoa giấy trước cổng trường. Cô giáo đào hố, các bạn đặt cây vào, lấp đất và tưới nước.", q:"Lớp 3B trồng cây gì?", options:["Cây phượng","Cây hoa giấy","Cây bàng"], answer:1 },
+  { grade:"lop3", lv:1, text:"Chú mèo nhà Hoa thường ngủ trong chiếc giỏ tre cạnh bếp. Nghe tiếng bát kêu leng keng, chú mèo chạy ra và kêu meo meo đòi ăn.", q:"Chú mèo thường ngủ ở đâu?", options:["Trên mái nhà","Dưới gầm bàn","Trong giỏ tre cạnh bếp"], answer:2 },
+  { grade:"lop3", lv:2, text:"Tổ hai làm báo tường chào mừng ngày Nhà giáo. Bạn Hà viết bài, bạn Sơn vẽ tranh hoa, còn bạn Tú trang trí viền báo bằng giấy màu xanh. Cả tổ hoàn thành tờ báo trước giờ ra chơi.", q:"Ai là người vẽ tranh hoa trên báo tường?", options:["Bạn Hà","Bạn Sơn","Bạn Tú"], answer:1 },
+  { grade:"lop3", lv:2, text:"Buổi dã ngoại, trời nắng gắt hơn dự kiến. Cô giáo cho cả lớp nghỉ dưới bóng cây đa, uống nước và đội mũ trước khi tiếp tục đi thăm vườn thú.", q:"Vì sao cô giáo cho lớp nghỉ dưới bóng cây đa?", options:["Vì trời nắng gắt","Vì sắp đến giờ ăn trưa","Vì vườn thú đóng cửa"], answer:0 },
+  { grade:"lop3", lv:2, text:"Bạn Mai ngâm hạt đậu trong nước một đêm rồi gieo vào chậu đất ẩm. Mai tưới nước mỗi sáng. Ba ngày sau, một mầm xanh nhỏ nhú lên khỏi mặt đất.", q:"Sau mấy ngày, mầm đậu nhú lên?", options:["Một ngày","Hai ngày","Ba ngày"], answer:2 },
+  { grade:"lop3", lv:3, text:"Tuấn quên mang vở bài tập nên lo lắng suốt buổi học. Lan cho Tuấn xem chung vở để chép đề, nhưng nhắc bạn tối nay phải làm bù đầy đủ. Nhờ vậy, Tuấn không bị hổng bài mà vẫn tự chịu trách nhiệm về việc mình quên.", q:"Cách giúp của Lan tốt ở điểm nào?", options:["Làm bài hộ Tuấn","Giúp Tuấn theo kịp bài nhưng vẫn nhắc bạn tự làm bù","Cho Tuấn mượn vở mang về"], answer:1 },
+  { grade:"lop3", lv:3, text:"Ngày trực nhật, tổ ba chia việc rõ ràng: hai bạn quét lớp, một bạn lau bảng, một bạn tưới cây. Ai xong việc của mình lại sang giúp bạn còn lại. Nhờ vậy, lớp học sạch sẽ trước khi trống vào lớp mười phút.", q:"Vì sao tổ ba trực nhật xong sớm?", options:["Vì lớp ít rác","Vì các bạn chia việc và giúp nhau","Vì cô giáo làm giúp"], answer:1 },
+  { grade:"lop4", lv:1, text:"Câu lạc bộ cờ vua của trường họp vào chiều thứ tư hằng tuần tại phòng thư viện. Các bạn lớp 4 và lớp 5 thay nhau thi đấu và ghi lại kết quả lên bảng theo dõi.", q:"Câu lạc bộ cờ vua họp ở đâu?", options:["Phòng thư viện","Sân trường","Phòng tin học"], answer:0 },
+  { grade:"lop4", lv:1, text:"Bà gửi cho mẹ một lá thư từ quê. Trong thư, bà kể vườn cam năm nay sai quả và hẹn cả nhà về quê vào dịp nghỉ lễ.", q:"Bà hẹn cả nhà về quê vào dịp nào?", options:["Cuối tuần này","Dịp nghỉ lễ","Mùa hè năm sau"], answer:1 },
+  { grade:"lop4", lv:1, text:"Sân bóng của trường vừa được kẻ lại vạch trắng và thay lưới cho hai khung thành. Từ hôm nay, các lớp sẽ đá giao hữu vào giờ thể dục.", q:"Sân bóng vừa được sửa những gì?", options:["Kẻ lại vạch và thay lưới khung thành","Trồng thêm cỏ và xây khán đài","Lắp đèn và mái che"], answer:0 },
+  { grade:"lop4", lv:2, text:"Nhóm của Khánh làm mô hình cây cầu bằng que kem và giấy bìa. Lần đầu, cầu bị võng xuống khi đặt quyển sách lên. Nhóm thêm hai thanh chéo ở hai bên, cây cầu trở nên chắc chắn hơn hẳn.", q:"Nhóm của Khánh làm gì để cầu chắc hơn?", options:["Đổi giấy bìa dày hơn","Thêm hai thanh chéo ở hai bên","Bỏ quyển sách ra"], answer:1 },
+  { grade:"lop4", lv:2, text:"Mưa lớn nhiều ngày khiến nước sông dâng cao. Người dân ven sông kê đồ đạc lên chỗ cao, buộc chặt thuyền và nhắc trẻ em không ra bờ sông chơi.", q:"Người dân làm gì để phòng nước dâng?", options:["Kê đồ lên cao và buộc chặt thuyền","Đắp thêm bờ bao quanh nhà","Chuyển nhà lên thành phố"], answer:0 },
+  { grade:"lop4", lv:2, text:"Đội văn nghệ tập bài múa cho buổi lễ tổng kết. Sân khấu hẹp hơn phòng tập nên cô giáo thu hẹp đội hình, cho các bạn đứng gần nhau hơn để không ai bị khuất sau cánh gà.", q:"Vì sao cô giáo thu hẹp đội hình múa?", options:["Vì thiếu người múa","Vì sân khấu hẹp hơn phòng tập","Vì bài múa quá dài"], answer:1 },
+  { grade:"lop4", lv:3, text:"Chị Mai dành dụm tiền ăn sáng trong hai tháng để mua mười quyển sách thiếu nhi tặng thư viện lớp. Chị nói sách để một mình đọc thì chỉ một người vui, để ở thư viện thì cả lớp cùng được đọc.", q:"Việc làm của chị Mai cho thấy điều gì?", options:["Chị không thích ăn sáng","Chị biết chia sẻ để nhiều người cùng được hưởng","Chị muốn được cô giáo khen"], answer:1 },
+  { grade:"lop4", lv:3, text:"Cây phượng già ở góc sân từng bị sâu đục thân, lá vàng và rụng nhiều. Bác bảo vệ tỉa bỏ cành sâu, bón phân và tưới nước đều đặn suốt mùa khô. Mùa hè năm nay, cây phượng lại nở hoa đỏ rực như trước.", q:"Cây phượng hồi phục nhờ điều gì?", options:["Được chăm sóc kiên trì suốt mùa khô","Mưa nhiều bất thường","Được trồng lại cây mới"], answer:0 },
+  { grade:"lop5", lv:1, text:"Lớp 5B lập một góc học tập ở cuối lớp gồm bản đồ Việt Nam, từ điển tiếng Việt và hộp đựng bút màu dùng chung. Góc học tập mở cửa vào giờ ra chơi cho bạn nào muốn tra cứu.", q:"Góc học tập của lớp 5B có những gì?", options:["Máy tính và máy in","Bản đồ, từ điển và hộp bút màu","Đàn ghi-ta và trống"], answer:1 },
+  { grade:"lop5", lv:1, text:"Đoàn học sinh tham quan làng nghề gốm. Các em được xem nghệ nhân nặn đất sét trên bàn xoay, tráng men và đưa sản phẩm vào lò nung.", q:"Sản phẩm gốm được đưa vào đâu ở bước cuối?", options:["Bàn xoay","Lò nung","Bể nước"], answer:1 },
+  { grade:"lop5", lv:1, text:"Bảng tin của trường thông báo cuộc thi kể chuyện sẽ diễn ra vào sáng thứ sáu tại hội trường. Mỗi lớp cử hai bạn tham gia, thời gian kể không quá năm phút.", q:"Mỗi lớp cử mấy bạn thi kể chuyện?", options:["Một bạn","Hai bạn","Ba bạn"], answer:1 },
+  { grade:"lop5", lv:2, text:"Nhóm nghiên cứu của lớp 5A hứng nước mưa, cho chảy qua lớp cát và sỏi trong chai nhựa cắt đôi. Nước thu được trong hơn nhưng nhóm vẫn kết luận không nên uống trực tiếp vì chưa được khử khuẩn.", q:"Vì sao nhóm không uống nước mưa đã lọc qua cát, sỏi?", options:["Nước vẫn đục","Nước chưa được khử khuẩn","Nước có vị mặn"], answer:1 },
+  { grade:"lop5", lv:2, text:"Tại trạm khí tượng, các bạn lớp 5C được hướng dẫn đọc nhiệt kế, xem thùng đo lượng mưa và ghi số liệu vào bảng theo dõi. Chú cán bộ giải thích số liệu nhiều năm giúp dự báo thời tiết chính xác hơn.", q:"Số liệu khí tượng nhiều năm giúp ích gì?", options:["Dự báo thời tiết chính xác hơn","Làm mưa rơi nhiều hơn","Đo chiều cao của mây"], answer:0 },
+  { grade:"lop5", lv:2, text:"Để làm đoạn phim giới thiệu trường, lớp 5D chia nhau viết kịch bản, quay cảnh sân trường và phòng học, rồi dựng phim trên máy tính của thư viện. Đoạn phim được chiếu trong buổi họp phụ huynh cuối năm.", q:"Đoạn phim giới thiệu trường được chiếu khi nào?", options:["Giờ chào cờ","Buổi họp phụ huynh cuối năm","Lễ khai giảng"], answer:1 },
+  { grade:"lop5", lv:3, text:"Huy học toán rất giỏi nhưng ngại trình bày trước lớp. Huy tập nói trước gương, ghi âm lại để nghe và nhờ bạn góp ý. Trong buổi thuyết trình dự án, Huy nói rõ ràng, mạch lạc và trả lời được mọi câu hỏi của thầy cô.", q:"Bài học rút ra từ câu chuyện của Huy là gì?", options:["Giỏi toán thì không cần thuyết trình","Luyện tập và nhận góp ý giúp vượt qua sự ngại ngùng","Chỉ nên nói khi chắc chắn hoàn hảo"], answer:1 },
+  { grade:"lop5", lv:3, text:"Xóm nhỏ trồng hai hàng cây dọc con đường vào làng. Mỗi gia đình nhận chăm sóc hai cây, tưới nước theo lịch phân công hằng tuần. Sau một năm, con đường rợp bóng mát và không cây nào bị chết khô.", q:"Ý chính của đoạn văn là gì?", options:["Trồng cây cần nhiều tiền","Chia sẻ trách nhiệm giúp việc chung thành công","Con đường làng cần mở rộng"], answer:1 }
+);
+
+/* Phân cấp đoạn đọc/nghe: lọc theo CẢ lớp của bé và cấp độ đang chọn.
+   Đoạn cũ không ghi grade là đoạn lớp 2; không ghi lv là cấp 1.
+   Trò đọc/nghe chỉ có ở tuyến lớp 2–5 nên lớp thấp hơn (không tới được
+   trong giao diện) mới tạm ánh xạ về lớp 2 cùng cấp độ. */
+function bankGrade(x){ return x.grade || "lop2"; }
+function bankLevel(x){ return x.lv || 1; }
+function bankPool(bank){
+  var gr = gradeOf(S.child);
+  if(GRADE_ORDER.indexOf(gr) < GRADE_ORDER.indexOf("lop2")) gr = "lop2";
+  return bank.filter(function(x){ return bankGrade(x) === gr && bankLevel(x) === S.level; });
+}
+/* Rút một mục từ bộ bài: trước hết loại mọi mục không thuộc pool hiện tại
+   (khi đổi lớp/cấp), hết bài mới xáo lại và tránh lặp ngay mục vừa rút. */
+function drawFromBank(bank, deck, pool, lastIdx){
+  var allowed = {};
+  pool.forEach(function(x){ allowed[bank.indexOf(x)] = true; });
+  for(var i = deck.length - 1; i >= 0; i--){
+    if(!allowed[deck[i]]) deck.splice(i, 1);
+  }
+  if(!deck.length){
+    var fresh = shuffle(pool.map(function(x){ return bank.indexOf(x); }));
+    if(fresh.length > 1 && fresh[fresh.length - 1] === lastIdx){
+      var tmp = fresh[fresh.length - 1];
+      fresh[fresh.length - 1] = fresh[0];
+      fresh[0] = tmp;
+    }
+    deck.push.apply(deck, fresh);
+  }
+  return deck.pop();
+}
+var readingDeck = [], readingLast = -1;
 function genReading(){
-  var pool = READING_BANK.filter(function(x){
-    var lv = x.lv || (x.text.length > 150 ? 2 : 1);
-    return S.level === 1 ? lv === 1 : (S.level === 2 ? lv <= 2 : lv >= 2);
-  });
-  if(!readingDeck.length) readingDeck = shuffle(pool.map(function(x){ return READING_BANK.indexOf(x); }));
-  var item = READING_BANK[readingDeck.pop()];
-  if(!item || pool.indexOf(item) < 0) item = pick(pool);
+  var pool = bankPool(READING_BANK);
+  var idx = drawFromBank(READING_BANK, readingDeck, pool, readingLast);
+  readingLast = idx;
+  var item = READING_BANK[idx];
   var order = shuffle(item.options.map(function(o, i){ return { text:o, ok:i === item.answer }; }));
   var text = "Đọc đoạn văn thật kỹ rồi trả lời câu hỏi nhé, " + childInfo(S.child).name + "!";
   setInstruction(text);
@@ -3087,8 +3224,8 @@ function genFindCmd(){
    Trò mới cho Duy Đăng: vị trí ô, ký tự khác, nghe nhớ, toán đố, tiếng Việt
    ============================================================ */
 function genPosition(){
-  var cols = [3,4,4][S.level-1], rows = [3,3,4][S.level-1];
-  var litCount = S.level + 2; /* 3 / 4 / 5 ô */
+  var cols = [3,4,4][S.level-1] + (gradeIdxOf(S.child) >= 4 ? 1 : 0), rows = [3,3,4][S.level-1] + (gradeIdxOf(S.child) >= 5 ? 1 : 0);
+  var litCount = S.level + 2 + gradeBonus();
   var showMs = [3500, 3000, 2500][S.level-1];
   var totalCells = cols * rows;
   var lit = sample(Array.from({length:totalCells}, function(_, i){ return i; }), litCount);
@@ -3159,8 +3296,8 @@ var ODD_PAIRS = [
   ["3","8"],["u","v"],["I","l"],["5","S"],["2","Z"],["a","e"]
 ];
 function genOddOne(){
-  var count = [12,20,30][S.level-1];
-  var cols = [4,5,6][S.level-1];
+  var count = [12,20,30][S.level-1] + gradeBonus() * 10;
+  var cols = Math.min(7, [4,5,6][S.level-1] + (gradeBonus() > 0 ? 1 : 0));
   var pair = pick(ODD_PAIRS);
   var flip = Math.random() < 0.5;
   var main = flip ? pair[0] : pair[1];
@@ -3212,12 +3349,55 @@ var LISTEN_BANK = [
   { lv:3, story:"Trong hộp bút của Duy Đăng có bốn cây bút chì, hai cục tẩy và một cây thước kẻ dài hai mươi xăng-ti-mét. Em cho bạn Linh mượn một cục tẩy.",
     q:"Thước kẻ của Duy Đăng dài bao nhiêu?", options:["Mười xăng-ti-mét","Hai mươi xăng-ti-mét","Ba mươi xăng-ti-mét"], answer:1 }
 ];
-var listenDeck = [];
+
+LISTEN_BANK.push(
+  { grade:"lop3", lv:1, story:"Bạn Sơn mang theo hộp màu mười hai cây đến lớp. Sơn cho bạn Hà mượn cây màu xanh lá và cho bạn Tùng mượn cây màu nâu để tô thân cây.", q:"Sơn cho bạn Tùng mượn màu gì?", options:["Màu xanh lá","Màu nâu","Màu đỏ"], answer:1 },
+  { grade:"lop3", lv:2, story:"Chuyến xe buýt dừng ở trạm gần chợ. Bà cụ xách giỏ cam bước xuống, một bạn học sinh vội đỡ giỏ giúp bà rồi mới lên xe.", q:"Bạn học sinh làm gì trước khi lên xe?", options:["Mua cam","Đỡ giỏ giúp bà cụ","Chạy theo xe"], answer:1 },
+  { grade:"lop3", lv:3, story:"Vườn trường có ba luống: luống cải gần vòi nước, luống cà chua ở giữa và luống hoa mười giờ sát hàng rào. Sáng nay lớp 3A thu hoạch cà chua chín.", q:"Luống hoa mười giờ nằm ở đâu?", options:["Gần vòi nước","Ở giữa","Sát hàng rào"], answer:2 },
+  { grade:"lop4", lv:1, story:"Buổi họp đội, bạn Liên báo cáo việc chăm sóc bồn hoa, bạn Khánh nhắc lịch trực nhật tuần tới, còn bạn Phương đề nghị làm thêm biển tên cho từng loại cây.", q:"Bạn Phương đề nghị điều gì?", options:["Làm biển tên cho cây","Đổi lịch trực nhật","Trồng thêm hoa"], answer:0 },
+  { grade:"lop4", lv:2, story:"Con đường làng mới được trải nhựa, hai bên trồng hàng bằng lăng. Mùa hè hoa nở tím cả một đoạn đường, xe đạp của học sinh đi qua nghe tiếng ve râm ran trên tán lá.", q:"Hoa bằng lăng nở vào mùa nào trong đoạn văn?", options:["Mùa xuân","Mùa hè","Mùa đông"], answer:1 },
+  { grade:"lop4", lv:3, story:"Thí nghiệm của nhóm Minh cho thấy: cốc nước đặt ngoài nắng bốc hơi nhanh hơn cốc để trong bóng râm, còn cốc đậy nắp gần như không hao nước sau một ngày.", q:"Cốc nào hao nước ít nhất?", options:["Cốc ngoài nắng","Cốc trong bóng râm","Cốc đậy nắp"], answer:2 },
+  { grade:"lop5", lv:1, story:"Đoàn học sinh tham quan bảo tàng vào sáng thứ năm. Các em xem phòng trưng bày trống đồng trước, sau đó mới sang phòng giới thiệu nghề dệt thổ cẩm của đồng bào miền núi.", q:"Đoàn xem phòng nào trước?", options:["Phòng dệt thổ cẩm","Phòng trống đồng","Phòng tranh"], answer:1 },
+  { grade:"lop5", lv:2, story:"Bản tin thời tiết cho biết: miền Bắc trời rét đậm, miền Trung có mưa rào rải rác, miền Nam nắng nóng ban ngày nhưng chiều tối có thể có dông.", q:"Nơi nào chiều tối có thể có dông?", options:["Miền Bắc","Miền Trung","Miền Nam"], answer:2 },
+  { grade:"lop5", lv:3, story:"Để chuẩn bị hội chợ xuân, lớp 5C chia ba nhóm: nhóm làm thiệp, nhóm gói bánh và nhóm trang trí gian hàng. Tiền thu được, lớp thống nhất dùng một nửa mua sách cho thư viện, một nửa giúp bạn có hoàn cảnh khó khăn trong trường.", q:"Tiền hội chợ được dùng vào việc gì?", options:["Mua quà cho lớp","Mua sách thư viện và giúp bạn khó khăn","Tổ chức liên hoan"], answer:1 }
+);
+/* Bổ sung để mỗi lớp (3–5) × mỗi cấp độ đều có 4 đoạn nghe,
+   đủ một lượt chơi mà không lặp đoạn hay mượn cấp khác. */
+LISTEN_BANK.push(
+  { grade:"lop3", lv:1, story:"Bạn Thảo mang theo chiếc ô màu tím đến trường. Trời không mưa nên Thảo cất ô vào góc lớp.", q:"Chiếc ô của Thảo màu gì?", options:["Màu tím","Màu vàng","Màu xanh"], answer:0 },
+  { grade:"lop3", lv:1, story:"Chú chó Vàng nằm trước cổng nhà. Nghe tiếng xe của bố, Vàng vẫy đuôi chạy ra đón.", q:"Chú chó chạy ra đón ai?", options:["Mẹ","Bố","Bạn hàng xóm"], answer:1 },
+  { grade:"lop3", lv:1, story:"Lớp 3C có một chậu cây bạc hà bên cửa sổ. Mỗi sáng, bạn trực nhật tưới cho cây một cốc nước nhỏ.", q:"Chậu cây bên cửa sổ là cây gì?", options:["Cây bạc hà","Cây hoa hồng","Cây xương rồng"], answer:0 },
+  { grade:"lop3", lv:2, story:"Sáng thứ bảy, Nam cùng bố đi chợ. Bố mua cá và rau muống, còn Nam được chọn một nải chuối chín vàng để mang về cho bà.", q:"Nam chọn mua gì cho bà?", options:["Một con cá","Một bó rau muống","Một nải chuối"], answer:2 },
+  { grade:"lop3", lv:2, story:"Trong giờ mĩ thuật, cô giáo phát cho mỗi bạn một tờ giấy trắng. Bạn Hân vẽ ngôi nhà, bạn Phúc vẽ chiếc thuyền, còn bạn My vẽ vườn hoa trước sân trường.", q:"Bạn Phúc vẽ hình gì?", options:["Ngôi nhà","Chiếc thuyền","Vườn hoa"], answer:1 },
+  { grade:"lop3", lv:2, story:"Chuyến đi thăm trang trại, các bạn được cho dê ăn cỏ, xem gà đẻ trứng và uống sữa tươi. Bạn nào cũng thích nhất là được ôm chú thỏ trắng nhỏ.", q:"Các bạn thích nhất việc gì ở trang trại?", options:["Cho dê ăn cỏ","Xem gà đẻ trứng","Ôm chú thỏ trắng"], answer:2 },
+  { grade:"lop3", lv:3, story:"Hộp bút của Quân có ba cây bút chì, một cây thước kẻ và hai cục tẩy. Quân cho bạn Đức mượn một cây bút chì và một cục tẩy. Trong hộp còn lại hai cây bút chì.", q:"Sau khi cho mượn, trong hộp còn mấy cục tẩy?", options:["Một cục","Hai cục","Không còn cục nào"], answer:0 },
+  { grade:"lop3", lv:3, story:"Xe buýt dừng ở ba trạm trước khi đến trường. Trạm đầu gần chợ, trạm thứ hai cạnh công viên, trạm thứ ba trước cổng bệnh viện. Lan xuống xe ở trạm cạnh công viên.", q:"Lan xuống xe ở trạm nào?", options:["Trạm gần chợ","Trạm cạnh công viên","Trạm trước cổng bệnh viện"], answer:1 },
+  { grade:"lop3", lv:3, story:"Vườn nhà ông có bốn cây cam, hai cây bưởi và một cây mít rất to. Mùa hè, ông hái mít chín chia cho hàng xóm, còn cam và bưởi để đến Tết mới hái.", q:"Ông hái quả nào chia cho hàng xóm vào mùa hè?", options:["Cam","Bưởi","Mít"], answer:2 },
+  { grade:"lop4", lv:1, story:"Thư viện trường mở cửa lúc bảy giờ sáng. Bạn nào mượn sách phải ghi tên vào sổ và trả sách sau một tuần.", q:"Sách mượn ở thư viện phải trả sau bao lâu?", options:["Ba ngày","Một tuần","Một tháng"], answer:1 },
+  { grade:"lop4", lv:1, story:"Đội bóng lớp 4A mặc áo màu xanh, đội lớp 4B mặc áo màu trắng. Trận giao hữu kết thúc với tỉ số hòa hai đều.", q:"Đội lớp 4B mặc áo màu gì?", options:["Màu xanh","Màu đỏ","Màu trắng"], answer:2 },
+  { grade:"lop4", lv:1, story:"Chiều nay, câu lạc bộ mĩ thuật vẽ tranh phong cảnh quê hương. Bạn Nga vẽ dòng sông, bạn Hải vẽ cánh đồng lúa chín.", q:"Bạn Hải vẽ cảnh gì?", options:["Dòng sông","Cánh đồng lúa chín","Ngọn núi"], answer:1 },
+  { grade:"lop4", lv:2, story:"Để chuẩn bị cho hội thi văn nghệ, lớp 4C tập hát vào chiều thứ ba và chiều thứ năm. Cô giáo chủ nhiệm nhắc các bạn mang theo khăn quàng đỏ khi biểu diễn.", q:"Lớp 4C tập hát vào những buổi nào?", options:["Chiều thứ hai và thứ tư","Chiều thứ ba và thứ năm","Chiều thứ sáu và thứ bảy"], answer:1 },
+  { grade:"lop4", lv:2, story:"Con đường đến trường của Bình đi qua một cây cầu nhỏ, rồi rẽ trái ở ngã ba có cây đa. Bình đi bộ khoảng mười lăm phút thì tới cổng trường.", q:"Bình rẽ trái ở đâu?", options:["Ở cây cầu nhỏ","Ở ngã ba có cây đa","Ở cổng trường"], answer:1 },
+  { grade:"lop4", lv:2, story:"Nhóm của Trang trồng đậu trong ba cốc: cốc thứ nhất để ngoài nắng, cốc thứ hai để trong bóng râm, cốc thứ ba không tưới nước. Sau năm ngày, cây ở cốc thứ nhất cao nhất.", q:"Cây đậu cao nhất ở cốc nào?", options:["Cốc để ngoài nắng","Cốc để trong bóng râm","Cốc không tưới nước"], answer:0 },
+  { grade:"lop4", lv:3, story:"Hiệu sách giảm giá cho học sinh vào cuối tuần. Quyển truyện tranh giá bốn mươi nghìn đồng được giảm mười nghìn, quyển sách khoa học giá sáu mươi nghìn được giảm mười lăm nghìn. Dũng mua quyển truyện tranh.", q:"Dũng phải trả bao nhiêu tiền cho quyển truyện tranh?", options:["Ba mươi nghìn đồng","Bốn mươi nghìn đồng","Năm mươi nghìn đồng"], answer:0 },
+  { grade:"lop4", lv:3, story:"Ba bạn An, Bình, Cường thi chạy. An về đích trước Bình nhưng sau Cường. Cường là người chạy nhanh nhất trong ba bạn.", q:"Ai về đích cuối cùng trong ba bạn?", options:["An","Bình","Cường"], answer:1 },
+  { grade:"lop4", lv:3, story:"Bản đồ lớp học treo ở cuối lớp, bên trái là tủ sách, bên phải là góc trưng bày sản phẩm thủ công. Bàn giáo viên đặt gần cửa ra vào, đối diện với bảng.", q:"Góc trưng bày sản phẩm thủ công nằm ở phía nào của bản đồ?", options:["Bên trái","Bên phải","Phía trên"], answer:1 },
+  { grade:"lop5", lv:1, story:"Lễ tổng kết năm học diễn ra vào sáng thứ hai tại sân trường. Học sinh giỏi của các lớp sẽ lên nhận giấy khen và phần thưởng.", q:"Lễ tổng kết diễn ra vào buổi nào?", options:["Sáng thứ hai","Chiều thứ sáu","Sáng thứ bảy"], answer:0 },
+  { grade:"lop5", lv:1, story:"Phòng tin học có hai mươi máy tính. Mỗi máy được cài phần mềm luyện gõ phím và phần mềm vẽ tranh cho học sinh.", q:"Phòng tin học có bao nhiêu máy tính?", options:["Mười lăm máy","Hai mươi máy","Hai mươi lăm máy"], answer:1 },
+  { grade:"lop5", lv:1, story:"Đội tuyển cờ vua của trường gồm bốn bạn lớp 5 và hai bạn lớp 4. Đội sẽ thi đấu cấp huyện vào tháng sau.", q:"Đội tuyển cờ vua có mấy bạn lớp 5?", options:["Hai bạn","Ba bạn","Bốn bạn"], answer:2 },
+  { grade:"lop5", lv:2, story:"Chuyến tham quan nhà máy nước, các bạn được xem bể lắng, bể lọc cát và phòng kiểm tra chất lượng nước. Chú kĩ sư nhắc mọi người tiết kiệm nước sạch trong sinh hoạt hằng ngày.", q:"Chú kĩ sư nhắc các bạn điều gì?", options:["Tiết kiệm nước sạch","Uống nhiều nước hơn","Không tắm quá lâu"], answer:0 },
+  { grade:"lop5", lv:2, story:"Để làm bài thuyết trình về biển đảo, nhóm của Linh sưu tầm tranh ảnh, phỏng vấn chú bộ đội hải quân về quê nghỉ phép và vẽ bản đồ các đảo lớn của Việt Nam.", q:"Nhóm của Linh phỏng vấn ai?", options:["Chú ngư dân","Chú bộ đội hải quân","Cô giáo địa lí"], answer:1 },
+  { grade:"lop5", lv:2, story:"Hội chợ xuân của trường có mười hai gian hàng. Gian hàng lớp 5A bán thiệp tự làm, lớp 5B bán bánh, lớp 5C tổ chức trò chơi ném vòng.", q:"Gian hàng lớp 5C tổ chức trò chơi gì?", options:["Câu cá","Ném vòng","Bịt mắt bắt dê"], answer:1 },
+  { grade:"lop5", lv:3, story:"Một bể nước chứa đầy hai trăm lít. Buổi sáng người ta dùng bốn mươi lít, buổi chiều dùng thêm ba mươi lăm lít. Trong bể còn lại một trăm hai mươi lăm lít nước.", q:"Buổi chiều người ta dùng bao nhiêu lít nước?", options:["Bốn mươi lít","Ba mươi lăm lít","Một trăm hai mươi lăm lít"], answer:1 },
+  { grade:"lop5", lv:3, story:"Bốn đội thi kéo co: đội Hoa Sen thắng đội Sóng Biển, đội Mây Trắng thắng đội Hoa Sen trong trận chung kết. Đội Mây Trắng giành giải nhất.", q:"Đội nào thua trong trận chung kết?", options:["Đội Sóng Biển","Đội Hoa Sen","Đội Mây Trắng"], answer:1 },
+  { grade:"lop5", lv:3, story:"Lịch trực nhật thư viện: thứ hai lớp 5A, thứ ba lớp 5B, thứ tư lớp 5C, thứ năm lớp 5D và thứ sáu là câu lạc bộ đọc sách. Tuần này lớp 5C trực vào thứ tư.", q:"Lớp nào trực nhật thư viện vào thứ năm?", options:["Lớp 5B","Lớp 5C","Lớp 5D"], answer:2 }
+);
+var listenDeck = [], listenLast = -1;
 function genListenRecall(){
-  var pool = LISTEN_BANK.filter(function(x){ return x.lv === S.level; });
-  if(!listenDeck.length) listenDeck = shuffle(pool.map(function(x){ return LISTEN_BANK.indexOf(x); }));
-  var item = LISTEN_BANK[listenDeck.pop()];
-  if(!item || item.lv !== S.level){ item = pick(pool); }
+  var pool = bankPool(LISTEN_BANK);
+  var idx = drawFromBank(LISTEN_BANK, listenDeck, pool, listenLast);
+  listenLast = idx;
+  var item = LISTEN_BANK[idx];
   var order = shuffle(item.options.map(function(o, i){ return { text:o, ok:i === item.answer }; }));
   var text = "Nghe thật kỹ đoạn ngắn này, không nhìn chữ đâu nhé, " + childInfo(S.child).name + "!";
   setInstruction(text);
@@ -3280,11 +3460,11 @@ function genWordMath(){
       if(Math.random() < 0.5){ answer = a3 + b3; problem = "Một cửa hàng buổi sáng bán được " + a3 + " " + thing.n + ", buổi chiều bán được " + b3 + " " + thing.n + ". Hỏi cả ngày cửa hàng bán được bao nhiêu " + thing.n + "?"; }
       else { answer = a3 - Math.min(b3, a3 - 5); problem = "Lớp 2A có " + a3 + " học sinh, trong đó có " + Math.min(b3, a3 - 5) + " bạn nữ. Hỏi lớp 2A có bao nhiêu bạn nam?"; }
     } else if(kind === 1){
-      var g = 2 + rand(4), each = 3 + rand(7);
+      var g = pick([2,5]), each = 2 + rand(8);
       answer = g * each;
       problem = "Có " + g + " hộp, mỗi hộp đựng " + each + " " + thing.n + ". Hỏi tất cả có bao nhiêu " + thing.n + "?";
     } else {
-      var per = 2 + rand(4), groups = 3 + rand(6);
+      var per = pick([2,5]), groups = 2 + rand(8);
       answer = groups;
       problem = "Có " + (per * groups) + " " + thing.n + " chia đều vào các hộp, mỗi hộp " + per + " " + thing.c + ". Hỏi chia được bao nhiêu hộp?";
     }
@@ -3544,11 +3724,98 @@ var EN_CAT_LABEL = {
   feeling:"😊 Chủ đề: Cảm xúc", clothes:"🧢 Chủ đề: Đồ dùng",
   action:"🏃 Chủ đề: Hành động", size:"🐘 Chủ đề: To – nhỏ",
   vehicle:"🚢 Chủ đề: Phương tiện", home:"🛏️ Chủ đề: Đồ trong nhà",
-  sentence:"💬 Chủ đề: Câu ngắn"
+  sentence:"💬 Chủ đề: Câu ngắn", body:"🧍 Chủ đề: Cơ thể", hobby:"🎨 Chủ đề: Sở thích",
+  toy:"🧸 Chủ đề: Đồ chơi", subject:"📚 Chủ đề: Môn học", weather:"🌦️ Chủ đề: Thời tiết",
+  time:"🕐 Chủ đề: Thời gian", city:"🏙️ Chủ đề: Thành phố", look:"👀 Chủ đề: Ngoại hình",
+  job:"💼 Chủ đề: Nghề nghiệp", season:"🍂 Chủ đề: Mùa trong năm", place:"🗺️ Chủ đề: Địa điểm",
+  health:"💪 Chủ đề: Sức khỏe"
 };
-function enBankFor(childId){ return trackOf(childId) === "dat" ? EN_DAT_BANK : EN_DANG_BANK; }
+
+/* Tiếng Anh theo lớp 3–5 (chủ đề Global Success), dạy trước, đọc theo */
+var EN_GRADE_BANK = {
+  lop3: [
+    { en:"head", vi:"cái đầu", emoji:"🗣️", cat:"body" }, { en:"hand", vi:"bàn tay", emoji:"✋", cat:"body" },
+    { en:"eye", vi:"con mắt", emoji:"👁️", cat:"body" }, { en:"foot", vi:"bàn chân", emoji:"🦶", cat:"body" },
+    { en:"swim", vi:"bơi", emoji:"🏊", cat:"hobby" }, { en:"sing", vi:"hát", emoji:"🎤", cat:"hobby" },
+    { en:"draw", vi:"vẽ tranh", emoji:"🎨", cat:"hobby" }, { en:"dance", vi:"nhảy múa", emoji:"💃", cat:"hobby" },
+    { en:"ruler", vi:"cái thước", emoji:"📏", cat:"school" }, { en:"eraser", vi:"cục tẩy", emoji:"🧽", cat:"school" },
+    { en:"desk", vi:"bàn học", emoji:"🪑", cat:"school" }, { en:"classroom", vi:"lớp học", emoji:"🏫", cat:"school" },
+    { en:"grandmother", vi:"bà", emoji:"👵", cat:"family" }, { en:"grandfather", vi:"ông", emoji:"👴", cat:"family" },
+    { en:"friend", vi:"bạn", emoji:"🧑‍🤝‍🧑", cat:"family" }, { en:"cousin", vi:"anh chị em họ", emoji:"🧒", cat:"family" },
+    { en:"bedroom", vi:"phòng ngủ", emoji:"🛏️", cat:"home" }, { en:"kitchen", vi:"nhà bếp", emoji:"🍳", cat:"home" },
+    { en:"house", vi:"ngôi nhà", emoji:"🏠", cat:"home" }, { en:"garden", vi:"khu vườn", emoji:"🌻", cat:"home" },
+    { en:"rabbit", vi:"con thỏ", emoji:"🐰", cat:"animal" }, { en:"monkey", vi:"con khỉ", emoji:"🐵", cat:"animal" },
+    { en:"elephant", vi:"con voi", emoji:"🐘", cat:"animal" }, { en:"tiger", vi:"con hổ", emoji:"🐯", cat:"animal" },
+    { en:"kite", vi:"cái diều", emoji:"🪁", cat:"toy" }, { en:"ball", vi:"quả bóng", emoji:"⚽", cat:"toy" },
+    { en:"doll", vi:"búp bê", emoji:"🪆", cat:"toy" }, { en:"toy car", vi:"xe đồ chơi", emoji:"🚗", cat:"toy" }
+  ],
+  lop4: [
+    { en:"maths", vi:"môn toán", emoji:"🧮", cat:"subject" }, { en:"music", vi:"môn âm nhạc", emoji:"🎵", cat:"subject" },
+    { en:"art", vi:"môn mĩ thuật", emoji:"🎨", cat:"subject" }, { en:"science", vi:"môn khoa học", emoji:"🔬", cat:"subject" },
+    { en:"sunny", vi:"nắng", emoji:"☀️", cat:"weather" }, { en:"rainy", vi:"mưa", emoji:"🌧️", cat:"weather" },
+    { en:"windy", vi:"có gió", emoji:"💨", cat:"weather" }, { en:"cloudy", vi:"nhiều mây", emoji:"☁️", cat:"weather" },
+    { en:"morning", vi:"buổi sáng", emoji:"🌅", cat:"time" }, { en:"afternoon", vi:"buổi chiều", emoji:"🌇", cat:"time" },
+    { en:"evening", vi:"buổi tối", emoji:"🌆", cat:"time" }, { en:"weekend", vi:"cuối tuần", emoji:"🏖️", cat:"time" },
+    { en:"football", vi:"bóng đá", emoji:"⚽", cat:"hobby" }, { en:"cycling", vi:"đạp xe", emoji:"🚴", cat:"hobby" },
+    { en:"running", vi:"chạy bộ", emoji:"🏃", cat:"hobby" }, { en:"badminton", vi:"cầu lông", emoji:"🏸", cat:"hobby" },
+    { en:"market", vi:"cái chợ", emoji:"🏪", cat:"city" }, { en:"park", vi:"công viên", emoji:"🌳", cat:"city" },
+    { en:"bridge", vi:"cây cầu", emoji:"🌉", cat:"city" }, { en:"street", vi:"con phố", emoji:"🛣️", cat:"city" },
+    { en:"birthday", vi:"sinh nhật", emoji:"🎂", cat:"family" }, { en:"picnic", vi:"dã ngoại", emoji:"🧺", cat:"family" },
+    { en:"holiday", vi:"kì nghỉ", emoji:"🏝️", cat:"family" }, { en:"present", vi:"món quà", emoji:"🎁", cat:"family" },
+    { en:"tall", vi:"cao", emoji:"🦒", cat:"look" }, { en:"short", vi:"thấp, ngắn", emoji:"🐢", cat:"look" },
+    { en:"young", vi:"trẻ", emoji:"🧒", cat:"look" }, { en:"strong", vi:"khỏe mạnh", emoji:"💪", cat:"look" }
+  ],
+  lop5: [
+    { en:"doctor", vi:"bác sĩ", emoji:"🩺", cat:"job" }, { en:"farmer", vi:"nông dân", emoji:"🧑‍🌾", cat:"job" },
+    { en:"driver", vi:"lái xe", emoji:"🚕", cat:"job" }, { en:"singer", vi:"ca sĩ", emoji:"🎤", cat:"job" },
+    { en:"spring", vi:"mùa xuân", emoji:"🌸", cat:"season" }, { en:"summer", vi:"mùa hè", emoji:"🌞", cat:"season" },
+    { en:"autumn", vi:"mùa thu", emoji:"🍂", cat:"season" }, { en:"winter", vi:"mùa đông", emoji:"❄️", cat:"season" },
+    { en:"bus", vi:"xe buýt", emoji:"🚌", cat:"vehicle" }, { en:"train", vi:"tàu hỏa", emoji:"🚂", cat:"vehicle" },
+    { en:"plane", vi:"máy bay", emoji:"✈️", cat:"vehicle" }, { en:"boat", vi:"thuyền", emoji:"⛵", cat:"vehicle" },
+    { en:"beach", vi:"bãi biển", emoji:"🏖️", cat:"place" }, { en:"mountain", vi:"ngọn núi", emoji:"⛰️", cat:"place" },
+    { en:"river", vi:"dòng sông", emoji:"🏞️", cat:"place" }, { en:"island", vi:"hòn đảo", emoji:"🏝️", cat:"place" },
+    { en:"headache", vi:"đau đầu", emoji:"🤕", cat:"health" }, { en:"toothache", vi:"đau răng", emoji:"🦷", cat:"health" },
+    { en:"healthy", vi:"khỏe mạnh", emoji:"🥗", cat:"health" }, { en:"exercise", vi:"tập thể dục", emoji:"🤸", cat:"health" },
+    { en:"camping", vi:"cắm trại", emoji:"🏕️", cat:"hobby" }, { en:"fishing", vi:"câu cá", emoji:"🎣", cat:"hobby" },
+    { en:"reading", vi:"đọc sách", emoji:"📚", cat:"hobby" }, { en:"travelling", vi:"đi du lịch", emoji:"🧳", cat:"hobby" },
+    { en:"festival", vi:"lễ hội", emoji:"🏮", cat:"family" }, { en:"Tet", vi:"Tết", emoji:"🧧", cat:"family" },
+    { en:"fireworks", vi:"pháo hoa", emoji:"🎆", cat:"family" }, { en:"lucky money", vi:"tiền lì xì", emoji:"🧧", cat:"family" }
+  ]
+};
+var EN_GRADE_SENTENCES = {
+  lop3: [
+    { en:"This is my friend.", vi:"Đây là bạn của em.", emoji:"🧑‍🤝‍🧑" },
+    { en:"I can swim very well.", vi:"Em bơi rất giỏi.", emoji:"🏊" },
+    { en:"My school bag is blue.", vi:"Cặp sách của em màu xanh dương.", emoji:"🎒" },
+    { en:"There is a cat in the garden.", vi:"Có một con mèo trong vườn.", emoji:"🐱" },
+    { en:"I play with my toys after school.", vi:"Em chơi đồ chơi sau giờ học.", emoji:"🧸" },
+    { en:"My grandmother cooks rice every day.", vi:"Bà em nấu cơm mỗi ngày.", emoji:"👵" }
+  ],
+  lop4: [
+    { en:"I get up at six in the morning.", vi:"Em dậy lúc sáu giờ sáng.", emoji:"🌅" },
+    { en:"My favourite subject is maths.", vi:"Môn học em thích nhất là toán.", emoji:"🧮" },
+    { en:"It is sunny and windy today.", vi:"Hôm nay trời nắng và có gió.", emoji:"☀️" },
+    { en:"We play football in the park on Sundays.", vi:"Chúng em chơi bóng đá ở công viên vào chủ nhật.", emoji:"⚽" },
+    { en:"My birthday party is next weekend.", vi:"Tiệc sinh nhật của em vào cuối tuần tới.", emoji:"🎂" },
+    { en:"She is taller than her brother.", vi:"Bạn ấy cao hơn em trai của mình.", emoji:"🦒" }
+  ],
+  lop5: [
+    { en:"I would like to be a doctor in the future.", vi:"Sau này em muốn trở thành bác sĩ.", emoji:"🩺" },
+    { en:"We travelled to the beach by bus last summer.", vi:"Mùa hè năm ngoái chúng em đi biển bằng xe buýt.", emoji:"🚌" },
+    { en:"You should do exercise every day to stay healthy.", vi:"Bạn nên tập thể dục mỗi ngày để khỏe mạnh.", emoji:"🤸" },
+    { en:"Tet is the most important festival in Viet Nam.", vi:"Tết là lễ hội quan trọng nhất ở Việt Nam.", emoji:"🧧" },
+    { en:"My family will visit our grandparents this weekend.", vi:"Cuối tuần này gia đình em sẽ thăm ông bà.", emoji:"👨‍👩‍👧" },
+    { en:"In spring, the weather is warm and flowers bloom everywhere.", vi:"Vào mùa xuân, trời ấm và hoa nở khắp nơi.", emoji:"🌸" }
+  ]
+};
+var EN_GRADE_THEMES = {
+  lop3:["body","hobby","school","family","home","animal","toy"],
+  lop4:["subject","weather","time","hobby","city","family","look"],
+  lop5:["job","season","vehicle","place","health","hobby","family"]
+};
+function enBankFor(childId){ var g = gradeOf(childId); if(EN_GRADE_BANK[g]) return EN_GRADE_BANK[g]; return trackOf(childId) === "dat" ? EN_DAT_BANK : EN_DANG_BANK; }
 function enItemByWord(word){
-  var all = EN_DANG_BANK.concat(EN_EXTRA_BANK);
+  var all = EN_DANG_BANK.concat(EN_EXTRA_BANK, EN_GRADE_BANK.lop3, EN_GRADE_BANK.lop4, EN_GRADE_BANK.lop5);
   for(var i = 0; i < all.length; i++) if(all[i].en === word) return all[i];
   return { en:word, vi:"", emoji:"🔤", cat:"sentence" };
 }
@@ -3571,7 +3838,7 @@ function setupEnLesson(){
     S.enOddPair = { main: flip ? pair[0] : pair[1], odd: flip ? pair[1] : pair[0] };
     var pairItems = [enItemByWord(S.enOddPair.main), enItemByWord(S.enOddPair.odd)];
     var want = lv >= 3 ? 5 : 4;
-    var fillers = sample(EN_DANG_BANK.filter(function(x){
+    var fillers = sample(enBankFor(S.child).filter(function(x){
       return x.en !== S.enOddPair.main && x.en !== S.enOddPair.odd;
     }), want - 2);
     S.enLessonKind = "word";
@@ -3580,12 +3847,13 @@ function setupEnLesson(){
     return;
   }
 
+  var enGrade = gradeOf(S.child);
   var useSentences =
     (gameId === "enlisten2" && (lv === 3 || (lv === 2 && Math.random() < 0.5))) ||
     (gameId === "ensequence" && lv === 3);
   if(useSentences){
     S.enLessonKind = "sentence";
-    S.enSentences = sample(EN_SENTENCES, 4);
+    S.enSentences = sample(EN_GRADE_SENTENCES[enGrade] || EN_SENTENCES, 4);
     S.enThemeLabel = EN_CAT_LABEL.sentence;
     if(gameId === "ensequence") S.enSentenceTarget = pick(S.enSentences);
     return;
@@ -3593,7 +3861,9 @@ function setupEnLesson(){
 
   S.enLessonKind = "word";
   var themes;
-  if(trackOf(S.child) === "dat"){
+  if(EN_GRADE_THEMES[enGrade]){
+    themes = EN_GRADE_THEMES[enGrade];
+  } else if(trackOf(S.child) === "dat"){
     themes = lv === 1 ? ["animal","color","number","greeting"]
            : lv === 2 ? ["animal","color","number","greeting","food","school"]
            : ["animal","color","number","food","school","nature"];
@@ -4404,6 +4674,463 @@ function genEnOdd(){
 }
 
 
+/* ============================================================
+   Giai đoạn 2: trò nội dung theo lớp mầm non → lớp 5
+   ============================================================ */
+function choiceQuestion(q, options, speech, wrongMsg, visual){
+  var name = childInfo(S.child).name;
+  setInstruction(q);
+  S.speech = speech || q;
+  speak(q);
+  var opts = shuffle(options);
+  $("#game-body").innerHTML = (visual || "") +
+    '<div class="text-opts">' + opts.map(function(o){
+      return '<button class="text-opt center" data-ok="' + (o.ok ? "1" : "0") + '" style="text-align:center;font-size:1.3rem">' + esc(o.t) + '</button>';
+    }).join("") + '</div>';
+  $all(".text-opt").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(S.locked || btn.disabled) return;
+      if(btn.getAttribute("data-ok") === "1"){ btn.classList.add("correct"); correctAndNext(1500); }
+      else { btn.classList.add("wrong"); btn.disabled = true;
+        markWrong(btn, { message:(wrongMsg || "Chưa đúng rồi, nhìn kỹ lại nhé") + ", " + name + "!" }); }
+    });
+  });
+}
+function numOpts(answer, spread){
+  return mathOptions(answer, spread).map(function(v){ return { t:String(v), ok:v === answer }; });
+}
+function emojiRow(e, n){
+  var out = "";
+  for(var i = 0; i < n; i++) out += e;
+  return out;
+}
+function genCount10(){
+  var name = childInfo(S.child).name, e = pick(["🍎","🍓","🐥","⭐","🎈","🍊"]);
+  if(S.level === 1){
+    var n = 2 + rand(4);
+    choiceQuestion("Đếm xem có mấy hình nhé, " + name + "!",
+      numOpts(n), "Đếm xem có mấy hình nhé, " + name + "!", "Đếm chậm từng hình một nhé",
+      '<div class="target-card"><div class="target-emoji" style="font-size:56px;letter-spacing:6px">' + emojiRow(e, n) + '</div></div>');
+  } else if(S.level === 2){
+    var a = 1 + rand(5), b = 1 + rand(9 - a);
+    choiceQuestion("Gộp hai nhóm lại thì có tất cả mấy hình, " + name + "?",
+      numOpts(a + b), "Nhóm một có " + a + " hình, nhóm hai có " + b + " hình. Gộp lại có tất cả mấy hình?",
+      "Đếm tất cả các hình của hai nhóm nhé",
+      '<div class="target-card"><div class="target-emoji" style="font-size:48px;letter-spacing:5px">' +
+      emojiRow(e, a) + ' <span style="color:var(--coral)">+</span> ' + emojiRow(e, b) + '</div></div>');
+  } else {
+    var total = 5 + rand(6), part = 1 + rand(total - 1);
+    choiceQuestion("Có " + total + " hình, một nhóm có " + part + " hình. Nhóm còn lại có mấy hình, " + name + "?",
+      numOpts(total - part), "Có " + total + " hình tất cả. Một nhóm có " + part + " hình. Nhóm còn lại có mấy hình?",
+      "Đếm phần hình chưa được khoanh nhé",
+      '<div class="target-card"><div class="target-emoji" style="font-size:48px;letter-spacing:5px">' +
+      emojiRow(e, part) + ' <span style="opacity:.35">' + emojiRow("❓", total - part) + '</span></div>' +
+      '<div class="label">Tất cả có ' + total + ' hình</div></div>');
+  }
+}
+var LETTER_BANK = [
+  { letter:"B", word:"bóng", emoji:"⚽" }, { letter:"C", word:"cá", emoji:"🐠" },
+  { letter:"D", word:"dê", emoji:"🐐" }, { letter:"Đ", word:"đèn", emoji:"💡" },
+  { letter:"G", word:"gà", emoji:"🐔" }, { letter:"H", word:"hoa", emoji:"🌸" },
+  { letter:"M", word:"mèo", emoji:"🐱" }, { letter:"N", word:"nắng", emoji:"☀️" },
+  { letter:"T", word:"táo", emoji:"🍎" }, { letter:"V", word:"vịt", emoji:"🦆" },
+  { letter:"X", word:"xe", emoji:"🚗" }, { letter:"L", word:"lá", emoji:"🍃" }
+];
+function genLetters(){
+  var name = childInfo(S.child).name;
+  var item = pick(LETTER_BANK);
+  var similar = { B:["D","Đ","P"], D:["B","Đ","O"], "Đ":["D","B","O"], M:["N","H","W"], N:["M","H","U"], G:["C","Q","O"], C:["G","O","Q"] };
+  var count = [3,4,4][S.level-1];
+  var wrongPool = (S.level >= 3 && similar[item.letter]) ? similar[item.letter]
+    : LETTER_BANK.filter(function(x){ return x.letter !== item.letter; }).map(function(x){ return x.letter; });
+  var opts = [{ t:item.letter, ok:true }].concat(sample(wrongPool, count - 1).map(function(l){ return { t:l, ok:false }; }));
+  choiceQuestion("Từ “" + item.word + "” bắt đầu bằng chữ cái nào, " + name + "?",
+    opts, "Từ " + item.word + " bắt đầu bằng chữ cái nào?", "Nghe âm đầu của từ rồi chọn chữ nhé",
+    '<div class="target-card"><div class="target-emoji">' + item.emoji + '</div><div class="label">' + esc(item.word) + '</div></div>');
+}
+function genCount100(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    if(Math.random() < 0.5){
+      var tens = 1 + rand(9), ones = rand(10), n = tens * 10 + ones;
+      choiceQuestion("Số " + n + " gồm mấy chục và mấy đơn vị, " + name + "?",
+        [{ t:tens + " chục và " + ones + " đơn vị", ok:true },
+         { t:ones + " chục và " + tens + " đơn vị", ok:false },
+         { t:(tens + 1) + " chục và " + ones + " đơn vị", ok:false }],
+        "Số " + n + " gồm mấy chục và mấy đơn vị?", "Chữ số đầu là hàng chục nhé");
+    } else {
+      var a = 11 + rand(80), b = 11 + rand(80);
+      if(a === b) b += 3;
+      choiceQuestion("Số nào lớn hơn, " + name + "?",
+        [{ t:String(a), ok:a > b }, { t:String(b), ok:b > a }, { t:String(Math.min(a,b) - 1), ok:false }],
+        "Trong hai số " + a + " và " + b + ", số nào lớn hơn?", "So sánh hàng chục trước nhé");
+    }
+  } else if(S.level === 2){
+    var a2, b2, ans, sign;
+    if(Math.random() < 0.5){ a2 = (2 + rand(7)) * 10 + rand(6); b2 = (1 + rand(3)) * 10 + rand(10 - (a2 % 10)); ans = a2 + b2; sign = "+"; }
+    else { a2 = (4 + rand(6)) * 10 + 4 + rand(6); b2 = (1 + rand(3)) * 10 + rand(a2 % 10); ans = a2 - b2; sign = "−"; }
+    choiceQuestion(a2 + " " + sign + " " + b2 + " = ?  Tính cẩn thận nhé, " + name + "!",
+      numOpts(ans, true), a2 + (sign === "+" ? " cộng " : " trừ ") + b2 + " bằng mấy?",
+      "Cộng trừ hàng đơn vị trước, rồi đến hàng chục nhé");
+  } else {
+    var x = 25 + rand(50), y = 10 + rand(90 - x);
+    if(Math.random() < 0.5)
+      choiceQuestion("Lớp 1A có " + x + " bạn, lớp 1B có " + y + " bạn. Cả hai lớp có bao nhiêu bạn, " + name + "?",
+        numOpts(x + y, true), null, "Cộng số bạn của hai lớp nhé");
+    else
+      choiceQuestion("Một hộp có " + (x + y) + " viên phấn, cô giáo lấy ra " + y + " viên. Trong hộp còn bao nhiêu viên, " + name + "?",
+        numOpts(x, true), null, "Lấy ra thì làm phép trừ nhé");
+  }
+}
+var VAN_BANK = [
+  { van:"ao", words:["sao","mèo","sách"] }, { van:"eo", words:["mèo","sao","bánh"] },
+  { van:"ach", words:["sách","mèo","hoa"] }, { van:"oa", words:["hoa","sao","bàn"] },
+  { van:"an", words:["bàn","hoa","mèo"] }, { van:"anh", words:["bánh","sao","hoa"] },
+  { van:"ai", words:["tai","mèo","sách"] }, { van:"ay", words:["tay","tai","hoa"] }
+];
+function genAmVan(){
+  var name = childInfo(S.child).name, item = pick(VAN_BANK);
+  if(S.level === 1){
+    choiceQuestion("Tiếng nào chứa vần “" + item.van + "”, " + name + "?",
+      item.words.map(function(w, i){ return { t:w, ok:i === 0 }; }),
+      "Tiếng nào chứa vần " + item.van + "?", "Đọc chậm từng tiếng, nghe phần vần ở cuối nhé");
+  } else if(S.level === 2){
+    var others = sample(VAN_BANK.filter(function(v){ return v.van !== item.van; }), 2);
+    choiceQuestion("Tiếng “" + item.words[0] + "” có vần gì, " + name + "?",
+      [{ t:item.van, ok:true }].concat(others.map(function(v){ return { t:v.van, ok:false }; })),
+      "Tiếng " + item.words[0] + " có vần gì?", "Bỏ âm đầu đi, phần còn lại là vần nhé");
+  } else {
+    var combos = [
+      { head:"b", van:"àn", word:"bàn", wrong:["bán","bạn"] },
+      { head:"m", van:"èo", word:"mèo", wrong:["méo","mẹo"] },
+      { head:"s", van:"ao", word:"sao", wrong:["sáo","sào"] },
+      { head:"h", van:"oa", word:"hoa", wrong:["hòa","hóa"] },
+      { head:"t", van:"ay", word:"tay", wrong:["táy","tày"] },
+      { head:"c", van:"á", word:"cá", wrong:["cà","cả"] }
+    ];
+    var c = pick(combos);
+    choiceQuestion("Ghép âm “" + c.head + "” với vần “" + c.van + "” được tiếng nào, " + name + "?",
+      [{ t:c.word, ok:true }].concat(c.wrong.map(function(w){ return { t:w, ok:false }; })),
+      "Ghép âm " + c.head + " với vần " + c.van + " được tiếng nào?",
+      "Chú ý dấu thanh trên vần nhé");
+  }
+}
+function genMath3(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    var f = 3 + rand(7), g = 3 + rand(7);
+    if(Math.random() < 0.5)
+      choiceQuestion("Có " + f + " hộp, mỗi hộp " + g + " quyển vở. Tất cả có bao nhiêu quyển vở, " + name + "?",
+        numOpts(f * g, true), null, "Nhân số hộp với số vở mỗi hộp nhé");
+    else
+      choiceQuestion("Có " + (f * g) + " cái kẹo chia đều cho " + f + " bạn. Mỗi bạn được mấy cái kẹo, " + name + "?",
+        numOpts(g), null, "Chia đều thì làm phép chia nhé");
+  } else if(S.level === 2){
+    var w = 4 + rand(9), h = 3 + rand(7);
+    if(Math.random() < 0.5)
+      choiceQuestion("Hình chữ nhật dài " + w + " cm, rộng " + h + " cm. Chu vi của hình là bao nhiêu xăng-ti-mét, " + name + "?",
+        numOpts((w + h) * 2, true), null, "Chu vi là đi một vòng quanh hình: (dài + rộng) × 2 nhé");
+    else
+      choiceQuestion("Hình chữ nhật dài " + w + " cm, rộng " + h + " cm. Diện tích của hình là bao nhiêu xăng-ti-mét vuông, " + name + "?",
+        numOpts(w * h, true), null, "Diện tích là phần mặt hình: dài × rộng nhé");
+  } else {
+    if(Math.random() < 0.5){
+      var boxes = 3 + rand(6), per = 4 + rand(6), extra = 2 + rand(9);
+      choiceQuestion("Có " + boxes + " thùng, mỗi thùng " + per + " quả cam, thêm " + extra + " quả để ngoài. Tất cả có bao nhiêu quả cam, " + name + "?",
+        numOpts(boxes * per + extra, true), null, "Tính số cam trong thùng trước, rồi cộng phần để ngoài nhé");
+    } else {
+      var den = pick([2,3,4,5,6]), unit = 3 + rand(8), total = den * unit;
+      choiceQuestion("Một sợi dây dài " + total + " mét. Một phần " + den + " của sợi dây dài bao nhiêu mét, " + name + "?",
+        numOpts(unit), null, "Chia sợi dây thành " + den + " phần bằng nhau nhé");
+    }
+  }
+}
+var VIET3_BANK = [
+  { sentence:"Con mèo đang ngủ trên ghế.", word:"mèo", kind:"sự vật" },
+  { sentence:"Bạn Lan hát rất hay.", word:"hát", kind:"hoạt động" },
+  { sentence:"Bông hoa này rất thơm.", word:"thơm", kind:"tính chất" },
+  { sentence:"Em bé cười toe toét.", word:"cười", kind:"hoạt động" },
+  { sentence:"Chiếc cặp sách màu xanh.", word:"cặp sách", kind:"sự vật" },
+  { sentence:"Trời hôm nay mát mẻ.", word:"mát mẻ", kind:"tính chất" }
+];
+function genViet3(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    var item = pick(VIET3_BANK);
+    choiceQuestion("Trong câu “" + item.sentence + "”, từ “" + item.word + "” là từ chỉ gì, " + name + "?",
+      ["sự vật","hoạt động","tính chất"].map(function(k){ return { t:"Từ chỉ " + k, ok:k === item.kind }; }),
+      "Trong câu " + item.sentence + " từ " + item.word + " là từ chỉ gì?",
+      "Sự vật là người, con vật, đồ vật; hoạt động là việc làm; tính chất là đặc điểm nhé");
+  } else if(S.level === 2){
+    var pairs = [
+      { q:"Từ nào trái nghĩa với từ “cao”?", ok:"thấp", wrong:["dài","to"] },
+      { q:"Từ nào đồng nghĩa với từ “chăm chỉ”?", ok:"siêng năng", wrong:["lười biếng","nhanh nhẹn"] },
+      { q:"Từ nào trái nghĩa với từ “sáng”?", ok:"tối", wrong:["trắng","rõ"] },
+      { q:"Từ nào đồng nghĩa với từ “vui”?", ok:"hân hoan", wrong:["buồn","mệt"] }
+    ];
+    var pr = pick(pairs);
+    choiceQuestion(pr.q + " Nghĩ kỹ nhé, " + name + "!",
+      [{ t:pr.ok, ok:true }].concat(pr.wrong.map(function(w){ return { t:w, ok:false }; })),
+      pr.q, "Đồng nghĩa là gần giống nghĩa, trái nghĩa là ngược nghĩa nhé");
+  } else {
+    var sents = [
+      { s:"Bạn có đi học không?", kind:"câu hỏi" },
+      { s:"Hãy giữ trật tự trong lớp!", kind:"câu khiến" },
+      { s:"Ôi, bông hoa đẹp quá!", kind:"câu cảm" },
+      { s:"Hôm nay trời nắng đẹp.", kind:"câu kể" }
+    ];
+    var st = pick(sents);
+    choiceQuestion("Câu “" + st.s + "” là kiểu câu nào, " + name + "?",
+      ["câu kể","câu hỏi","câu khiến","câu cảm"].map(function(k){ return { t:k, ok:k === st.kind }; }),
+      "Câu " + st.s + " là kiểu câu nào?", "Nhìn dấu cuối câu và mục đích của câu nhé");
+  }
+}
+function fracBar(num, den){
+  var cells = "";
+  for(var i = 0; i < den; i++)
+    cells += '<span style="display:inline-block;width:34px;height:44px;margin:2px;border-radius:8px;border:2.5px solid var(--line);background:' +
+      (i < num ? "var(--sun)" : "var(--card2)") + '"></span>';
+  return '<div class="target-card"><div>' + cells + '</div><div class="label">Hình chia thành ' + den + ' phần bằng nhau, tô màu ' + num + ' phần</div></div>';
+}
+function genMath4(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    var den = pick([4,5,6,8]), num = 1 + rand(den - 1);
+    choiceQuestion("Phần tô màu chiếm bao nhiêu phần của hình, " + name + "?",
+      [{ t:num + "/" + den, ok:true }, { t:den + "/" + num, ok:false },
+       { t:(num + 1) + "/" + den, ok:false }],
+      "Hình chia thành " + den + " phần bằng nhau, tô màu " + num + " phần. Phần tô màu là phân số nào?",
+      "Số phần tô màu viết trên, tổng số phần viết dưới nhé", fracBar(num, den));
+  } else if(S.level === 2){
+    if(Math.random() < 0.5){
+      var d = pick([5,7,9,11]), n1 = 1 + rand(d - 2), n2 = n1 + 1 + rand(d - n1 - 1);
+      choiceQuestion("Phân số nào lớn hơn: " + n1 + "/" + d + " hay " + n2 + "/" + d + ", " + name + "?",
+        [{ t:n2 + "/" + d, ok:true }, { t:n1 + "/" + d, ok:false }, { t:"Hai phân số bằng nhau", ok:false }],
+        "Phân số nào lớn hơn?", "Cùng mẫu số, tử số lớn hơn thì phân số lớn hơn nhé");
+    } else {
+      var base = pick([[2,3],[3,4],[2,5],[3,5],[4,5]]), k = 2 + rand(3);
+      choiceQuestion("Rút gọn phân số " + (base[0]*k) + "/" + (base[1]*k) + " được phân số nào, " + name + "?",
+        [{ t:base[0] + "/" + base[1], ok:true },
+         { t:base[0] + "/" + (base[1]*k), ok:false },
+         { t:(base[0]*k) + "/" + base[1], ok:false }],
+        "Rút gọn phân số " + (base[0]*k) + " phần " + (base[1]*k) + " được phân số nào?",
+        "Chia cả tử số và mẫu số cho cùng một số nhé");
+    }
+  } else {
+    if(Math.random() < 0.5){
+      var a = 10 + rand(20), b = 10 + rand(20), c = 10 + rand(20);
+      if((a + b + c) % 3 !== 0) c += 3 - ((a + b + c) % 3);
+      choiceQuestion("Ba bạn hái được " + a + ", " + b + " và " + c + " quả cam. Trung bình mỗi bạn hái được bao nhiêu quả, " + name + "?",
+        numOpts((a + b + c) / 3, true), null, "Cộng tất cả rồi chia cho 3 nhé");
+    } else {
+      var sum = 60 + rand(40) * 2, diff = 10 + rand(20) * 2;
+      if((sum + diff) % 2 !== 0) diff += 1;
+      choiceQuestion("Hai lớp trồng được tất cả " + sum + " cây, lớp 4A trồng nhiều hơn lớp 4B " + diff + " cây. Lớp 4A trồng được bao nhiêu cây, " + name + "?",
+        numOpts((sum + diff) / 2, true), null, "Số lớn bằng (tổng + hiệu) chia 2 nhé");
+    }
+  }
+}
+var VIET4_BANK = [
+  { sentence:"Con chim hót líu lo trên cành.", word:"chim", kind:"danh từ" },
+  { sentence:"Bạn Minh chạy rất nhanh.", word:"chạy", kind:"động từ" },
+  { sentence:"Bầu trời xanh thẳm.", word:"xanh thẳm", kind:"tính từ" },
+  { sentence:"Quyển sách này rất hay.", word:"sách", kind:"danh từ" },
+  { sentence:"Em bé ngủ say.", word:"ngủ", kind:"động từ" },
+  { sentence:"Con đường làng yên tĩnh.", word:"yên tĩnh", kind:"tính từ" }
+];
+function genViet4(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    var item = pick(VIET4_BANK);
+    choiceQuestion("Trong câu “" + item.sentence + "”, từ “" + item.word + "” thuộc từ loại nào, " + name + "?",
+      ["danh từ","động từ","tính từ"].map(function(k){ return { t:k, ok:k === item.kind }; }),
+      "Trong câu " + item.sentence + " từ " + item.word + " thuộc từ loại nào?",
+      "Danh từ chỉ sự vật, động từ chỉ hoạt động, tính từ chỉ đặc điểm nhé");
+  } else if(S.level === 2){
+    var sents = [
+      { s:"Đàn chim bay về tổ.", subj:"Đàn chim", pred:"bay về tổ" },
+      { s:"Bạn Lan đọc sách trong thư viện.", subj:"Bạn Lan", pred:"đọc sách trong thư viện" },
+      { s:"Cây bàng tỏa bóng mát.", subj:"Cây bàng", pred:"tỏa bóng mát" }
+    ];
+    var st = pick(sents), askSubj = Math.random() < 0.5;
+    choiceQuestion("Trong câu “" + st.s + "”, " + (askSubj ? "chủ ngữ" : "vị ngữ") + " là phần nào, " + name + "?",
+      [{ t:askSubj ? st.subj : st.pred, ok:true },
+       { t:askSubj ? st.pred : st.subj, ok:false },
+       { t:"Cả câu", ok:false }],
+      "Trong câu " + st.s + " " + (askSubj ? "chủ ngữ" : "vị ngữ") + " là phần nào?",
+      "Chủ ngữ trả lời Ai, Cái gì; vị ngữ trả lời Làm gì, Thế nào nhé");
+  } else {
+    var sents2 = [
+      { s:"Sáng nay, em dậy sớm tập thể dục.", adv:"Sáng nay", kind:"thời gian" },
+      { s:"Trên sân trường, các bạn chơi đá cầu.", adv:"Trên sân trường", kind:"nơi chốn" },
+      { s:"Vì trời mưa, buổi dã ngoại bị hoãn.", adv:"Vì trời mưa", kind:"nguyên nhân" },
+      { s:"Để khỏe mạnh, em tập thể dục mỗi ngày.", adv:"Để khỏe mạnh", kind:"mục đích" }
+    ];
+    var st2 = pick(sents2);
+    choiceQuestion("Trạng ngữ “" + st2.adv + "” trong câu bổ sung ý gì, " + name + "?",
+      ["thời gian","nơi chốn","nguyên nhân","mục đích"].map(function(k){ return { t:"Trạng ngữ chỉ " + k, ok:k === st2.kind }; }),
+      "Trạng ngữ " + st2.adv + " bổ sung ý gì?",
+      "Hỏi Khi nào, Ở đâu, Vì sao hay Để làm gì nhé");
+  }
+}
+function genFindNum(){
+  var name = childInfo(S.child).name;
+  var grade = gradeOf(S.child);
+  var sizes = grade === "lop5" ? [30,42,56] : [20,30,42];
+  var total = sizes[S.level-1];
+  var cols = total <= 20 ? 5 : (total <= 42 ? 6 : 7);
+  var nums = shuffle(Array.from({ length:total }, function(_, i){ return i + 1; }));
+  var next = 1;
+  var text = "Tìm và chạm các số theo thứ tự từ 1 đến " + total + " nhé, " + name + ". Quét mắt thật đều!";
+  setInstruction(text); speak(text);
+  $("#game-body").innerHTML =
+    '<p class="center" id="findnum-next" style="font-weight:900;font-size:1.2rem;margin:0 0 12px">Đang tìm số: 1</p>' +
+    '<div class="odd-grid" style="--cols:' + cols + '">' + nums.map(function(n){
+      return '<button class="odd-cell" data-n="' + n + '" style="font-size:clamp(18px,5.5vmin,30px)" aria-label="Số ' + n + '">' + n + '</button>';
+    }).join("") + '</div>';
+  $all(".odd-cell").forEach(function(cell){
+    cell.addEventListener("click", function(){
+      if(S.locked || cell.disabled) return;
+      var n = parseInt(cell.getAttribute("data-n"), 10);
+      if(n === next){
+        cell.classList.add("correct"); cell.disabled = true; sfxPop(); next++;
+        if(next > total){ correctAndNext(1400); }
+        else {
+          $("#findnum-next").textContent = "Đang tìm số: " + next;
+          setFeedback("🎯 Đúng rồi! Tiếp tục tìm số " + next + " nhé.", "good");
+        }
+      } else {
+        markWrong(cell, { message:"Chưa đúng thứ tự rồi. Con đang tìm số " + next + " nhé, " + name + "!" });
+      }
+    });
+  });
+}
+function genMath5(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    if(Math.random() < 0.5){
+      var a = (1 + rand(8)) + pick([0.5,0.25,0.75,0.8,0.52]), b = (1 + rand(8)) + pick([0.5,0.25,0.75,0.8,0.52]);
+      if(a === b) b += 0.1;
+      var fmt = function(v){ return String(Math.round(v * 100) / 100).replace(".", ","); };
+      choiceQuestion("Số thập phân nào lớn hơn: " + fmt(a) + " hay " + fmt(b) + ", " + name + "?",
+        [{ t:fmt(a), ok:a > b }, { t:fmt(b), ok:b > a }, { t:"Hai số bằng nhau", ok:false }],
+        "Số thập phân nào lớn hơn?", "So sánh phần nguyên trước, rồi đến hàng phần mười nhé");
+    } else {
+      var x = (2 + rand(20)) / 2, y = (2 + rand(16)) / 4, ans = Math.round((x + y) * 100) / 100;
+      var fmt2 = function(v){ return String(v).replace(".", ","); };
+      choiceQuestion(fmt2(x) + " + " + fmt2(y) + " = ?  Đặt tính trong đầu cẩn thận nhé, " + name + "!",
+        [{ t:fmt2(ans), ok:true }, { t:fmt2(Math.round((ans + 0.5) * 100) / 100), ok:false },
+         { t:fmt2(Math.round((ans - 0.25) * 100) / 100), ok:false }],
+        fmt2(x) + " cộng " + fmt2(y) + " bằng mấy?", "Cộng thẳng cột dấu phẩy nhé");
+    }
+  } else if(S.level === 2){
+    var pct = pick([10,20,25,50,75]), whole = pick([80,120,160,200,240]);
+    if(Math.random() < 0.5)
+      choiceQuestion("Một lớp có " + whole + " học sinh, " + pct + "% là học sinh giỏi. Lớp có bao nhiêu học sinh giỏi, " + name + "?",
+        numOpts(whole * pct / 100, true), null, "Lấy tổng số nhân với " + pct + " rồi chia 100 nhé");
+    else {
+      var price = pick([100,200,300,400]) * 1000, off = pick([10,20,25,50]);
+      choiceQuestion("Một chiếc cặp giá " + (price/1000) + " nghìn đồng, được giảm " + off + "%. Số tiền được giảm là bao nhiêu nghìn đồng, " + name + "?",
+        numOpts(price / 1000 * off / 100, true), null, "Phần trăm giảm tính trên giá gốc nhé");
+    }
+  } else {
+    var v = pick([12,15,20,24,30,36,40]), t = 2 + rand(4);
+    if(Math.random() < 0.5)
+      choiceQuestion("Một xe đạp đi với vận tốc " + v + " km/giờ trong " + t + " giờ. Quãng đường xe đi được là bao nhiêu ki-lô-mét, " + name + "?",
+        numOpts(v * t, true), null, "Quãng đường bằng vận tốc nhân thời gian nhé");
+    else
+      choiceQuestion("Một ô tô đi " + (v * t) + " km trong " + t + " giờ. Vận tốc của ô tô là bao nhiêu km/giờ, " + name + "?",
+        numOpts(v, true), null, "Vận tốc bằng quãng đường chia thời gian nhé");
+  }
+}
+function genViet5(){
+  var name = childInfo(S.child).name;
+  if(S.level === 1){
+    var items = [
+      { s:"Bạn Lan rất chăm chỉ. Bạn ấy luôn làm bài đầy đủ.", q:"Từ “Bạn ấy” thay thế cho ai?", ok:"Bạn Lan", wrong:["Cô giáo","Cả lớp"] },
+      { s:"Con mèo nằm sưởi nắng. Nó lim dim ngủ.", q:"Từ “Nó” thay thế cho con vật nào?", ok:"Con mèo", wrong:["Con chó","Con chim"] },
+      { s:"Hai anh em đi học. Họ vừa đi vừa trò chuyện.", q:"Từ “Họ” chỉ những ai?", ok:"Hai anh em", wrong:["Bố mẹ","Các bạn"] }
+    ];
+    var it = pick(items);
+    choiceQuestion(it.s + " " + it.q + " " + name + " nghĩ kỹ nhé!",
+      [{ t:it.ok, ok:true }].concat(it.wrong.map(function(w){ return { t:w, ok:false }; })),
+      it.s + " " + it.q, "Đại từ thay thế cho danh từ đã nhắc trước đó nhé");
+  } else if(S.level === 2){
+    var items2 = [
+      { s:"Trời mưa to ___ đường vẫn đông người qua lại.", ok:"nhưng", wrong:["và","vì"] },
+      { s:"___ chăm chỉ luyện tập ___ bạn sẽ tiến bộ.", ok:"Nếu … thì", wrong:["Tuy … nhưng","Vì … nên"] },
+      { s:"Em học bài xong ___ mới đi chơi.", ok:"rồi", wrong:["nhưng","nếu"] },
+      { s:"___ trời nắng gắt ___ các bác nông dân vẫn ra đồng.", ok:"Tuy … nhưng", wrong:["Nếu … thì","Vì … nên"] }
+    ];
+    var it2 = pick(items2);
+    choiceQuestion("Điền kết từ thích hợp: “" + it2.s + "” nhé, " + name + "!",
+      [{ t:it2.ok, ok:true }].concat(it2.wrong.map(function(w){ return { t:w, ok:false }; })),
+      "Điền kết từ thích hợp vào câu: " + it2.s, "Đọc cả câu, xem hai vế có quan hệ gì nhé");
+  } else {
+    var items3 = [
+      { s:"Vì trời mưa to, ___", ok:"nên buổi dã ngoại bị hoãn.", wrong:["nhưng buổi dã ngoại bị hoãn.","thì buổi dã ngoại bị hoãn."] },
+      { s:"Tuy bài toán khó, ___", ok:"nhưng bạn Minh vẫn làm được.", wrong:["nên bạn Minh vẫn làm được.","thì bạn Minh vẫn làm được."] },
+      { s:"Nếu con chăm chỉ luyện tập, ___", ok:"thì con sẽ tiến bộ.", wrong:["nhưng con sẽ tiến bộ.","nên con sẽ tiến bộ."] }
+    ];
+    var it3 = pick(items3);
+    choiceQuestion("Nối vế câu cho đúng: “" + it3.s + "” nhé, " + name + "!",
+      [{ t:it3.ok, ok:true }].concat(it3.wrong.map(function(w){ return { t:w, ok:false }; })),
+      "Nối vế câu: " + it3.s, "Cặp kết từ phải khớp với quan hệ giữa hai vế nhé");
+  }
+}
+function genDual5(){
+  var name = childInfo(S.child).name;
+  var chosen = sample(TOKENS, [6,8,10][S.level-1]);
+  var target = pick(chosen);
+  var num = S.level === 1 ? 2 + rand(8) : (S.level === 2 ? 11 + rand(40) : 25 + rand(70));
+  var text = "Nghe kỹ hai việc nhé, " + name + ": chạm " + target.name + ", và nhớ con số " + num + ".";
+  setInstruction("🎧 " + text);
+  S.speech = text;
+  speak(text);
+  var stage = 1;
+  function renderTokens(){
+    $("#game-body").innerHTML =
+      '<div class="token-grid">' + chosen.map(function(t){
+        return '<button class="token-btn" data-name="' + t.name + '" aria-label="' + t.name + '">' +
+          '<span class="shape" style="color:' + t.color + '">' + t.shape + '</span>' +
+          '<span class="tname">' + t.name.replace("hình ","") + '</span></button>';
+      }).join("") + '</div>' +
+      '<p class="center" style="color:var(--muted);font-weight:700">Việc 1: chạm đúng hình đã nghe. Chưa rõ thì chạm nút loa nghe lại.</p>';
+    $all(".token-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(S.locked || stage !== 1) return;
+        if(btn.getAttribute("data-name") === target.name){
+          btn.classList.add("done"); sfxPop(); stage = 2;
+          setFeedback("🎯 Đúng hình rồi! Việc 2: con số con vừa nghe là số nào?", "good");
+          speak("Đúng hình rồi! Con số con vừa nghe là số nào?");
+          later(renderNumbers, 700);
+        } else {
+          markWrong(btn, { message:"Chưa đúng hình đã nghe rồi. Nghe lại lệnh nhé, " + name + "!" });
+        }
+      });
+    });
+  }
+  function renderNumbers(){
+    if(!S) return;
+    var opts = numOpts(num, true);
+    $("#game-body").innerHTML =
+      '<p class="reading-q center">🔢 Con số con vừa nghe là số nào?</p>' +
+      '<div class="num-opts">' + shuffle(opts).map(function(o){
+        return '<button class="num-opt" data-ok="' + (o.ok ? "1" : "0") + '">' + o.t + '</button>';
+      }).join("") + '</div>';
+    $all(".num-opt").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(S.locked || btn.disabled) return;
+        if(btn.getAttribute("data-ok") === "1"){ btn.classList.add("correct"); correctAndNext(1500); }
+        else { btn.classList.add("wrong"); btn.disabled = true;
+          markWrong(btn, { message:"Chưa đúng con số đã nghe rồi, " + name + "!" }); }
+      });
+    });
+  }
+  renderTokens();
+}
+
+
 var GENERATORS = {
   same: genSame, memory: genMemory, bell: genBell, path: genPath, breath: genBreath,
   soundguess: genSoundGuess, pairs: genPairs, sizesort: genSizeSort, findcmd: genFindCmd,
@@ -4411,6 +5138,9 @@ var GENERATORS = {
   reflex: genReflex, pattern: genPattern, reading: genReading,
   position: genPosition, oddone: genOddOne, listenrecall: genListenRecall,
   wordmath: genWordMath, viet: genViet,
+  count10: genCount10, letters: genLetters, count100: genCount100, amvan: genAmVan,
+  math3: genMath3, viet3: genViet3, math4: genMath4, viet4: genViet4,
+  findnum: genFindNum, math5: genMath5, viet5: genViet5, dual5: genDual5,
   enlisten: genEnListenDat, enmemory: genEnMemoryDat,
   enlisten2: genEnListenDang, ensequence: genEnSequence, enodd: genEnOdd
 };
