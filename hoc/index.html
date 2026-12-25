@@ -300,6 +300,17 @@ button:active{transform:scale(.97)}
 .auth-tab.selected{border-color:var(--dang);background:var(--dang-soft)}
 .soon-banner{background:var(--dat-soft);border:3px dashed var(--star);border-radius:20px;padding:14px 16px;font-size:16px;font-weight:700;line-height:1.55;margin-top:14px}
 
+.concept-card{background:var(--card);border-radius:var(--radius);padding:clamp(16px,4.5vw,26px) clamp(14px,4vw,22px);box-shadow:var(--shadow);margin-top:14px;border:3px solid var(--star)}
+.concept-body{font-size:clamp(18px,5.2vw,22px);line-height:1.6;font-weight:600;margin:12px 0}
+.concept-example{background:var(--dat-soft);border:2px dashed var(--star);border-radius:18px;padding:16px;font-size:clamp(18px,5.2vw,22px);line-height:1.55;margin:14px 0;overflow-wrap:anywhere}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.frac>span:first-child{border-bottom:3px solid currentColor;padding:0 7px}
+.frac>span:last-child{padding:0 7px}
+.chart{text-align:left;max-width:520px;margin:10px auto}
+.chart-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:17px}
+.chart-lab{width:86px;flex:none;font-weight:800}
+.chart-bar{display:block;height:26px;min-width:8px;background:var(--dang);border-radius:8px}
+
 /* ===== Tự thích ứng theo khổ máy ===== */
 /* Màn rất hẹp */
 @media (max-width:350px){
@@ -559,11 +570,40 @@ function rpcCall(name,args){
   }).then(function(text){ return text?JSON.parse(text):null; });
 }
 function fetchRemote(code){
+  var child=(typeof authChild==="function")?authChild():null;
+  if(child&&code==="child-"+child.id){
+    if(!child.token) return Promise.reject(new Error("ERR_TOKEN"));
+    return rpcCall("child_sync_get",{p_token:child.token,p_app:SYNC_APP_ID}).then(function(d){
+      if(d&&d.error) throw new Error(d.error);
+      return d?normalizeData(d):null;
+    }).catch(function(e){
+      /* Chưa chạy SQL bảo mật giai đoạn 2 thì hàm mới chưa tồn tại (404):
+         tạm dùng đường đồng bộ cũ để sao của bé không bị gián đoạn.
+         Chạy SQL xong, app tự chuyển sang đường kiểm tra phiên đăng nhập
+         và dữ liệu cũ được chuyển sang bảng khóa chặt. */
+      if(String(e&&e.message).indexOf("rpc 404")>=0)
+        return rpcCall("family_sync_get",{p_code:code,p_app:SYNC_APP_ID})
+          .then(function(d){ return d?normalizeData(d):null; });
+      throw e;
+    });
+  }
   return rpcCall("family_sync_get",{p_code:code,p_app:SYNC_APP_ID}).then(function(d){
     return d?normalizeData(d):null;
   });
 }
 function pushRemote(code,payload){
+  var child=(typeof authChild==="function")?authChild():null;
+  if(child&&code==="child-"+child.id){
+    if(!child.token) return Promise.reject(new Error("ERR_TOKEN"));
+    return rpcCall("child_sync_put",{p_token:child.token,p_app:SYNC_APP_ID,p_data:payload})
+      .then(function(res){ if(res&&res.error) throw new Error(res.error); })
+      .catch(function(e){
+        if(String(e&&e.message).indexOf("rpc 404")>=0)
+          return rpcCall("family_sync_put",{p_code:code,p_app:SYNC_APP_ID,p_data:payload})
+            .then(function(){});
+        throw e;
+      });
+  }
   return rpcCall("family_sync_put",{p_code:code,p_app:SYNC_APP_ID,p_data:payload})
     .then(function(){});
 }
@@ -571,7 +611,7 @@ function syncStatusText(forFamilyPanel){
   if(!forFamilyPanel && typeof authChild==="function" && authChild()){
     if(syncState==="syncing") return "🔄 Đang đồng bộ theo tài khoản của "+authChild().display_name+"…";
     if(syncState==="waiting") return "🕐 Đang chờ mạng — bé cứ chơi bình thường, có mạng app sẽ tự đồng bộ theo tài khoản.";
-    if(syncState==="error") return "⚠️ Chưa đồng bộ được lúc này. Bé cứ chơi bình thường, dữ liệu trên máy vẫn an toàn và sẽ tự đồng bộ lại.";
+    if(syncState==="error") return "⚠️ Chưa đồng bộ được lúc này. Bé cứ chơi bình thường, dữ liệu trên máy vẫn an toàn. Bố mẹ kiểm tra mạng rồi thử đồng bộ lại nhé.";
     if(syncMeta.lastSyncAt){
       var cd=new Date(syncMeta.lastSyncAt);
       return "✅ Đã đồng bộ theo tài khoản lúc "+("0"+cd.getHours()).slice(-2)+":"+("0"+cd.getMinutes()).slice(-2)+" ngày "+cd.getDate()+"/"+(cd.getMonth()+1)+"/"+cd.getFullYear()+".";
@@ -988,11 +1028,11 @@ var GUEST_BACKUP_KEY="app-hoc-guest-data-v1";
 var CHILD_DATA_PREFIX="app-hoc-child-data-v1-";
 var GRADES=[
   {id:"mamnon", label:"Mầm non", ico:"🌱", status:"Bài đầy đủ"},
-  {id:"lop1",   label:"Lớp 1",   ico:"🎒", status:"Bài nền tảng"},
+  {id:"lop1",   label:"Lớp 1",   ico:"🎒", status:"Bài đầy đủ"},
   {id:"lop2",   label:"Lớp 2",   ico:"📚", status:"Bài đầy đủ"},
-  {id:"lop3",   label:"Lớp 3",   ico:"🚀", status:"Sắp có"},
-  {id:"lop4",   label:"Lớp 4",   ico:"🌟", status:"Sắp có"},
-  {id:"lop5",   label:"Lớp 5",   ico:"👑", status:"Sắp có"}
+  {id:"lop3",   label:"Lớp 3",   ico:"🚀", status:"Bài đầy đủ"},
+  {id:"lop4",   label:"Lớp 4",   ico:"🌟", status:"Bài đầy đủ"},
+  {id:"lop5",   label:"Lớp 5",   ico:"👑", status:"Bài đầy đủ"}
 ];
 function gradeInfo(grade){
   for(var i=0;i<GRADES.length;i++) if(GRADES[i].id===grade) return GRADES[i];
@@ -1002,9 +1042,9 @@ function gradeLabel(grade){ return gradeInfo(grade).label; }
 function cleanDisplayName(name){
   return String(name||"").replace(/[<>&"']/g,"").replace(/\s+/g," ").trim().slice(0,40)||"Bé";
 }
-/* Nội dung hiện có: mầm non + lớp 1 (nền tảng nâng cao) dùng bộ bài
-   mầm non; lớp 2 dùng bộ bài lớp 2; lớp 3–5 tạm ôn bài lớp 2,
-   bài riêng từng lớp sẽ bổ sung ở giai đoạn 2. */
+/* Giai đoạn 2: mỗi lớp mầm non -> lớp 5 có bộ bài riêng bám chương trình.
+   Hồ sơ lưu sao vẫn là dat (mầm non/lớp 1) và dang (lớp 2–5) để giữ
+   nguyên sao, cấp độ và đồng bộ của giai đoạn 1. */
 function contentKidForGrade(grade){
   return (grade==="mamnon"||grade==="lop1") ? "dat" : "dang";
 }
@@ -1055,7 +1095,7 @@ function applyProfile(){
   if(!c.slot) c.slot=slotForGrade(c.grade);
   KIDS[c.slot].name=c.display_name;
   KIDS[c.slot].cls=gradeLabel(c.grade);
-  if(ORIGINAL_MODES) MODES[c.slot]=ORIGINAL_MODES[contentKidForGrade(c.grade)];
+  if(ORIGINAL_MODES) MODES[c.slot]=(typeof gradeModes==="function")?gradeModes(c.grade):ORIGINAL_MODES[contentKidForGrade(c.grade)];
 }
 function otherSlot(slot){ return slot==="dat" ? "dang" : "dat"; }
 function sanitizeChildData(d,slot){
@@ -1175,28 +1215,33 @@ function accountErrorText(code,fallback){
   if(code==="ERR_SHORT") return "Tên đăng nhập cần ít nhất 4 ký tự và mật khẩu ít nhất 6 ký tự nhé.";
   if(code==="ERR_LOGIN") return "Chưa đúng tên đăng nhập hoặc mật khẩu/mã PIN. Bố mẹ kiểm tra lại giúp bé nhé.";
   if(code==="ERR_TOKEN") return "Phiên đăng nhập của bố mẹ đã hết hạn. Bố mẹ đăng nhập lại giúp nhé.";
+  if(code==="ERR_LOCKED") return "Đã thử sai quá nhiều lần nên tài khoản tạm khóa 15 phút để bảo vệ bé. Bố mẹ chờ một lúc rồi thử lại nhé.";
   return fallback||"Chưa kết nối được. Bố mẹ kiểm tra mạng rồi thử lại nhé.";
 }
 function gradeOptionsHtml(selected){
   return GRADES.map(function(g){
     return '<option value="'+g.id+'"'+(g.id===selected?" selected":"")+'>'+
-      g.ico+" "+g.label+(g.status==="Sắp có"?" (bài riêng sắp có)":"")+'</option>';
+      g.ico+" "+g.label+'</option>';
   }).join("");
 }
 function roadmapHtml(currentGrade){
   return '<div class="roadmap">'+GRADES.map(function(g){
-    var cls="road-step"+(g.id===currentGrade?" current":"")+(g.status==="Sắp có"?" soon":"");
+    var cls="road-step"+(g.id===currentGrade?" current":"");
     return '<div class="'+cls+'"><span class="r-ico">'+g.ico+'</span>'+g.label+
       '<br><span class="note">'+(g.id===currentGrade?"Bé đang học":g.status)+'</span></div>';
   }).join("")+'</div>';
 }
 function gradeNoteHtml(child){
   if(!child) return "";
-  if(child.grade==="lop1")
-    return '<div class="soon-banner">🎒 '+esc(child.display_name)+' đang học <b>Lớp 1</b>: app dùng bài nền tảng nâng cao (toán bằng hình tới 20, ghép âm, tiếng Anh vui) để bé chắc nền trước khi lên bài lớp 2.</div>';
-  if(child.grade==="lop3"||child.grade==="lop4"||child.grade==="lop5")
-    return '<div class="soon-banner">🚀 Bài riêng <b>'+gradeLabel(child.grade)+'</b> <b>sắp có ở giai đoạn 2</b> (toán, tiếng Việt, tiếng Anh bám chương trình '+gradeLabel(child.grade).toLowerCase()+'). Trong lúc chờ, '+esc(child.display_name)+' ôn bài lớp 2 dưới đây để giữ nhịp học nhé!</div>';
-  return "";
+  var focus={
+    mamnon:"đếm và gộp – tách trong phạm vi 10, làm quen chữ cái, hình và màu",
+    lop1:"số tới 100, cộng trừ trong 100, âm – vần và câu đơn giản",
+    lop2:"cộng trừ có nhớ, bảng nhân chia 2 và 5, từ chỉ sự vật – hoạt động",
+    lop3:"bảng nhân chia 3–9, số tới 100 000, chu vi – diện tích, một phần mấy",
+    lop4:"số lớn, trung bình cộng, phân số, biểu đồ cột, danh từ – động từ – tính từ",
+    lop5:"số thập phân, phần trăm, vận tốc, hình tròn – thể tích, câu ghép"
+  };
+  return '<div class="soon-banner">🎒 '+esc(child.display_name)+' đang học <b>'+gradeLabel(child.grade)+'</b>: bài bám chương trình của lớp này ('+(focus[child.grade]||"")+'), không dạy vượt. Mỗi trò học ngắn trước rồi mới luyện.</div>';
 }
 function accountBarHtml(){
   var c=authChild(), p=authParent();
@@ -1361,7 +1406,9 @@ function renderChildLogin(prefillUser){
         authAttemptFailed("child");
         loginBtn.disabled=false; loginBtn.textContent="🚀 Vào học thôi!";
         childLoginPin=""; drawPin();
-        msg.innerHTML='<div class="form-error">Chưa đúng tên đăng nhập hoặc mã PIN. Bé kiểm tra lại, hoặc nhờ bố mẹ giúp nhé.</div>';
+        msg.innerHTML='<div class="form-error">'+(res&&res.error==="ERR_LOCKED"
+          ?"Đã thử sai quá nhiều lần nên tài khoản tạm khóa 15 phút để bảo vệ bé. Bé chờ một lúc hoặc nhờ bố mẹ giúp nhé."
+          :"Chưa đúng tên đăng nhập hoặc mã PIN. Bé kiểm tra lại, hoặc nhờ bố mẹ giúp nhé.")+'</div>';
         playWrong(); return;
       }
       authAttemptOk("child");
@@ -1379,6 +1426,7 @@ function renderChildLogin(prefillUser){
     });
   };
 }
+var SECURITY_SQL="-- Giai đoạn 2: khóa đồng bộ theo phiên đăng nhập + chống thử PIN/mật khẩu\ncreate table if not exists public.child_sync_data (\n  child_id uuid not null references public.child_accounts(id),\n  app text not null,\n  data jsonb not null,\n  updated_at timestamptz default now(),\n  primary key (child_id, app)\n);\ncreate table if not exists public.auth_attempts (\n  kind text not null,\n  username text not null,\n  attempts int not null default 0,\n  locked_until timestamptz,\n  updated_at timestamptz default now(),\n  primary key (kind, username)\n);\nalter table public.child_sync_data enable row level security;\nalter table public.auth_attempts enable row level security;\nrevoke all on public.child_sync_data, public.auth_attempts from anon, authenticated;\n\n-- Chuyển dữ liệu đồng bộ cũ của bé (nếu có) sang bảng mới rồi xóa bản cũ\ndo $$\nbegin\n  if exists (select 1 from information_schema.columns\n             where table_schema='public' and table_name='family_sync' and column_name='code')\n     and exists (select 1 from information_schema.columns\n             where table_schema='public' and table_name='family_sync' and column_name='app')\n     and exists (select 1 from information_schema.columns\n             where table_schema='public' and table_name='family_sync' and column_name='data') then\n    insert into public.child_sync_data(child_id, app, data)\n    select substring(code from 7)::uuid, app, data\n    from public.family_sync\n    where code ~ '^child-[0-9a-fA-F-]{36}$'\n      and exists (select 1 from public.child_accounts c\n                  where c.id = substring(code from 7)::uuid)\n    on conflict (child_id, app) do nothing;\n    delete from public.family_sync where code ~ '^child-[0-9a-fA-F-]{36}$';\n  end if;\nend $$;\n\ncreate or replace function public.child_sync_get(p_token text, p_app text)\nreturns jsonb language plpgsql security definer set search_path = public as $$\ndeclare v_child uuid; v_data jsonb;\nbegin\n  select child_id into v_child from account_sessions\n  where token = p_token and kind = 'child'\n    and created_at > now() - interval '180 days';\n  if v_child is null then return jsonb_build_object('error','ERR_TOKEN'); end if;\n  select data into v_data from child_sync_data\n  where child_id = v_child and app = p_app;\n  return v_data;\nend $$;\n\ncreate or replace function public.child_sync_put(p_token text, p_app text, p_data jsonb)\nreturns jsonb language plpgsql security definer set search_path = public as $$\ndeclare v_child uuid;\nbegin\n  select child_id into v_child from account_sessions\n  where token = p_token and kind = 'child'\n    and created_at > now() - interval '180 days';\n  if v_child is null then return jsonb_build_object('error','ERR_TOKEN'); end if;\n  insert into child_sync_data(child_id, app, data, updated_at)\n  values (v_child, p_app, p_data, now())\n  on conflict (child_id, app)\n  do update set data = excluded.data, updated_at = now();\n  return jsonb_build_object('ok', true);\nend $$;\n\ncreate or replace function public.login_parent(p_user text, p_pass text)\nreturns text language plpgsql security definer set search_path = public as $$\ndeclare v_token text; v_lock timestamptz;\nbegin\n  select locked_until into v_lock from auth_attempts\n  where kind='parent' and username=lower(p_user);\n  if v_lock is not null and v_lock > now() then return 'ERR_LOCKED'; end if;\n  if not exists (select 1 from parent_accounts\n                 where username = lower(p_user) and pass_hash = crypt(p_pass, pass_hash)) then\n    insert into auth_attempts(kind, username, attempts, locked_until, updated_at)\n    values ('parent', lower(p_user), 1, null, now())\n    on conflict (kind, username) do update\n      set attempts = auth_attempts.attempts + 1,\n          locked_until = case when auth_attempts.attempts + 1 >= 5\n                              then now() + interval '15 minutes' else null end,\n          updated_at = now();\n    return 'ERR_LOGIN';\n  end if;\n  delete from auth_attempts where kind='parent' and username=lower(p_user);\n  v_token := encode(gen_random_bytes(24), 'hex');\n  insert into account_sessions(token, kind, username) values (v_token, 'parent', lower(p_user));\n  return v_token;\nend $$;\n\ncreate or replace function public.login_child(p_child_user text, p_pin text)\nreturns jsonb language plpgsql security definer set search_path = public as $$\ndeclare v_child child_accounts; v_token text; v_lock timestamptz;\nbegin\n  select locked_until into v_lock from auth_attempts\n  where kind='child' and username=lower(p_child_user);\n  if v_lock is not null and v_lock > now() then\n    return jsonb_build_object('error','ERR_LOCKED');\n  end if;\n  select * into v_child from child_accounts\n  where child_username = lower(p_child_user) and pin_hash = crypt(p_pin, pin_hash);\n  if v_child.id is null then\n    insert into auth_attempts(kind, username, attempts, locked_until, updated_at)\n    values ('child', lower(p_child_user), 1, null, now())\n    on conflict (kind, username) do update\n      set attempts = auth_attempts.attempts + 1,\n          locked_until = case when auth_attempts.attempts + 1 >= 5\n                              then now() + interval '15 minutes' else null end,\n          updated_at = now();\n    return jsonb_build_object('error', 'ERR_LOGIN');\n  end if;\n  delete from auth_attempts where kind='child' and username=lower(p_child_user);\n  v_token := encode(gen_random_bytes(24), 'hex');\n  insert into account_sessions(token, kind, username, child_id)\n  values (v_token, 'child', v_child.child_username, v_child.id);\n  return jsonb_build_object('token', v_token, 'id', v_child.id,\n    'display_name', v_child.display_name, 'grade', v_child.grade,\n    'child_username', v_child.child_username);\nend $$;\n\n-- Phiên bố mẹ hết hạn sau 180 ngày\ncreate or replace function public.create_child(p_token text, p_child_user text, p_pin text, p_name text, p_grade text)\nreturns text language plpgsql security definer set search_path = public as $$\ndeclare v_parent text; v_id uuid;\nbegin\n  select username into v_parent from account_sessions\n  where token = p_token and kind = 'parent'\n    and created_at > now() - interval '180 days';\n  if v_parent is null then return 'ERR_TOKEN'; end if;\n  if exists (select 1 from child_accounts where child_username = lower(p_child_user)) then return 'ERR_EXISTS'; end if;\n  insert into child_accounts(parent_username, child_username, pin_hash, display_name, grade)\n  values (v_parent, lower(p_child_user), crypt(p_pin, gen_salt('bf')), p_name, p_grade)\n  returning id into v_id;\n  return v_id::text;\nend $$;\n\ncreate or replace function public.list_children(p_token text)\nreturns jsonb language plpgsql security definer set search_path = public as $$\ndeclare v_parent text;\nbegin\n  select username into v_parent from account_sessions\n  where token = p_token and kind = 'parent'\n    and created_at > now() - interval '180 days';\n  if v_parent is null then return '[]'::jsonb; end if;\n  return coalesce((select jsonb_agg(jsonb_build_object(\n    'id', id, 'child_username', child_username, 'display_name', display_name, 'grade', grade)\n    order by created_at)\n    from child_accounts where parent_username = v_parent), '[]'::jsonb);\nend $$;\n\ncreate or replace function public.update_child(p_token text, p_child_id uuid, p_name text, p_grade text, p_pin text)\nreturns text language plpgsql security definer set search_path = public as $$\ndeclare v_parent text;\nbegin\n  select username into v_parent from account_sessions\n  where token = p_token and kind = 'parent'\n    and created_at > now() - interval '180 days';\n  if v_parent is null then return 'ERR_TOKEN'; end if;\n  update child_accounts set display_name = p_name, grade = p_grade,\n    pin_hash = case when p_pin is null or p_pin = '' then pin_hash else crypt(p_pin, gen_salt('bf')) end\n  where id = p_child_id and parent_username = v_parent;\n  return 'OK';\nend $$;\n\ngrant execute on function public.child_sync_get(text,text),\n  public.child_sync_put(text,text,jsonb) to anon;\n";
 var parentChildrenCache=[];
 function renderParentManage(msgHtml){
   var p=authParent();
@@ -1405,7 +1453,23 @@ function renderParentManage(msgHtml){
     '<button class="save-btn" id="createChildBtn">✨ Tạo tài khoản cho bé</button>'+
     '<p class="note" style="margin-top:10px">Tạo xong, bé dùng tên đăng nhập + mã PIN này để vào học trên mọi máy. Khi bé lên lớp, bố mẹ chỉ cần sửa lớp tại đây, sao cũ vẫn giữ nguyên.</p></div>'+
     '<div class="panel"><h2>🗺️ Lộ trình học mầm non → lớp 5</h2>'+roadmapHtml("")+
-    '<p class="note" style="margin-top:10px">Mầm non và lớp 2 đã có bài đầy đủ, lớp 1 học bài nền tảng nâng cao. Bài riêng lớp 3, 4, 5 sẽ bổ sung ở giai đoạn 2, bám chương trình từng lớp.</p></div>');
+    '<p class="note" style="margin-top:10px">Cả 6 chặng mầm non → lớp 5 đều đã có bài đầy đủ cho Toán, Tiếng Việt và Tiếng Anh, bám Chương trình giáo dục phổ thông 2018. Bé lên lớp, bố mẹ sửa lớp tại đây, sao cũ vẫn giữ nguyên.</p></div>'+
+    '<div class="panel"><h2>🛡️ Bảo mật đồng bộ giai đoạn 2 (chạy 1 lần)</h2>'+
+    '<p class="note" style="font-size:15px">Bố mẹ sao chép đoạn SQL dưới đây, dán vào <b>Supabase → SQL Editor → New query → Run</b> một lần. Đoạn này bật đồng bộ theo phiên đăng nhập của bé, chống thử mã PIN/mật khẩu liên tục và chuyển dữ liệu đồng bộ cũ sang bảng khóa chặt hơn. Trước khi chạy, app vẫn đồng bộ như cũ để không gián đoạn; chạy xong app tự chuyển sang đường bảo mật mới, sao của bé giữ nguyên.</p>'+
+    '<div class="field"><textarea id="securitySql" readonly rows="8" style="width:100%;font-size:13px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:monospace"></textarea></div>'+
+    '<button class="save-btn" id="copySecuritySqlBtn">📋 Sao chép SQL bảo mật</button></div>');
+  document.getElementById("securitySql").value=SECURITY_SQL;
+  document.getElementById("copySecuritySqlBtn").onclick=function(){
+    var ta=document.getElementById("securitySql");
+    function done(){ toast("Đã sao chép SQL bảo mật 📋 Dán vào Supabase SQL Editor rồi bấm Run nhé."); }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(SECURITY_SQL).then(done,function(){ ta.select(); document.execCommand("copy"); done(); });
+        return;
+      }
+    }catch(e){}
+    ta.select(); try{ document.execCommand("copy"); }catch(e){} done();
+  };
   document.getElementById("goChildLoginBtn").onclick=function(){ renderChildLogin(""); };
   document.getElementById("parentLogoutBtn2").onclick=function(){
     auth.parent=null; saveAuth(); toast("Đã đăng xuất tài khoản chính của bố mẹ."); renderHome();
@@ -1527,9 +1591,11 @@ function giftState(kidId){
 }
 function gradeDesc(grade){
   if(grade==="mamnon") return "Toán bằng hình, chữ cái, ghép âm,<br>hình &amp; màu, tiếng Anh vui";
-  if(grade==="lop1") return "Bài nền tảng lớp 1: toán bằng hình,<br>ghép âm, chữ cái &amp; tiếng Anh vui";
+  if(grade==="lop1") return "Số tới 100, toán đố, âm – vần,<br>đọc hiểu &amp; tiếng Anh vui";
   if(grade==="lop2") return "Toán đố, tính nhanh, tiếng Việt,<br>đọc hiểu &amp; tiếng Anh";
-  return "Ôn bài lớp 2 giữ nhịp học,<br>bài "+gradeLabel(grade).toLowerCase()+" sắp có ở giai đoạn 2";
+  if(grade==="lop3") return "Bảng nhân chia 3–9, chu vi – diện tích,<br>luyện từ và câu, tiếng Anh lớp 3";
+  if(grade==="lop4") return "Phân số, trung bình cộng, biểu đồ,<br>danh từ – động từ – tính từ, tiếng Anh lớp 4";
+  return "Số thập phân, phần trăm, vận tốc,<br>câu ghép, tiếng Anh lớp 5";
 }
 function renderHome(){
   stopSpeak();
@@ -1575,7 +1641,7 @@ function renderHome(){
     '<div class="panel"><h2>🎁 Mốc đổi quà</h2>'+giftsHtml+giftNote+'</div>'+
     '<div class="panel"><h2>🗺️ Lộ trình học mầm non → lớp 5</h2>'+
       roadmapHtml(child?child.grade:"")+
-      '<p class="note" style="margin-top:10px">App đi theo bé nhiều năm: mầm non và lớp 2 đã có bài đầy đủ, lớp 1 học bài nền tảng nâng cao, bài riêng lớp 3–5 sắp có ở giai đoạn 2. Bé lên lớp, bố mẹ sửa lớp trong tài khoản chính, sao cũ vẫn giữ nguyên.</p></div>'+
+      '<p class="note" style="margin-top:10px">App đi theo bé nhiều năm: cả 6 chặng mầm non → lớp 5 đều có bài Toán, Tiếng Việt, Tiếng Anh bám chương trình từng lớp, học ngắn trước rồi mới luyện. Bé lên lớp, bố mẹ sửa lớp trong tài khoản chính, sao cũ vẫn giữ nguyên.</p></div>'+
     '<button class="download-btn" id="dlBtn" style="width:100%;margin-top:16px">⬇️ Tải file về điện thoại (học không cần mạng)</button>'+
     '<button class="parent-link" id="parentBtn">🔒 Góc bố mẹ (đồng bộ, đặt quà, cấp độ, xóa sao)</button>';
   document.getElementById("soundBtn").onclick=function(){
@@ -1689,7 +1755,8 @@ function renderModes(kidId){
   var html='<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Quay lại</button>'+
     '<h2>'+k.face+' '+esc(k.name)+' học gì nào?</h2></div>'+
     (child&&kidId===child.slot?gradeNoteHtml(child):"")+
-    '<p class="note" style="font-size:16px">Mỗi lượt có <b>10 câu</b> và <b>5 ❤️</b> (riêng Tiếng Anh: học từ mới trước, luyện nhẹ, sai không trừ tim/sao). Mỗi trò có <b>3 cấp độ</b>: làm tốt sẽ mở cấp cao hơn. Cấp càng cao, đúng càng nhiều sao!</p>';
+    (typeof roadmapDetailHtml==="function"?roadmapDetailHtml(kidId):"")+
+    '<p class="note" style="font-size:16px;margin-top:12px">Mỗi trò có <b>bài học ngắn dạy trước</b>, rồi luyện <b>10 câu</b> với <b>5 ❤️</b> (riêng Tiếng Anh: học thẻ từ mới, bé đọc theo, luyện nhẹ, sai không trừ tim/sao). Mỗi trò có <b>3 cấp độ</b>: làm tốt sẽ mở cấp cao hơn. Cấp càng cao, đúng càng nhiều sao!</p>';
   MODES[kidId].forEach(function(g){
     html+='<div class="group-title">'+g.group+'</div><div class="mode-grid">';
     g.items.forEach(function(m){
@@ -2190,17 +2257,17 @@ function dangWordQ(lv){
     hint="Còn lại là trừ đi phần đã dùng: "+a4+" − "+b4+".";
     explain=a4+" − "+b4+" = "+answer+" (quả trứng)";
   }else if(kind==="share"){
-    var per=big?rnd(4,9):rnd(2,9), people=big?rnd(3,5):rnd(2,5); var total=per*people; answer=per;
+    var per=rnd(2,9), people=pick([2,5]); var total=per*people; answer=per;
     story=ico+" Có "+total+" "+item+" chia đều cho "+people+" bạn. Hỏi mỗi bạn được bao nhiêu "+item+"?";
     hint="Chia đều là phép chia: "+total+" : "+people+". Nghĩ bảng nhân "+people+" nhé!";
     explain=total+" : "+people+" = "+answer+" ("+item+")";
   }else if(kind==="groups"){
-    var boxes=big?rnd(4,9):rnd(2,6), each=big?rnd(4,9):rnd(3,9); answer=boxes*each;
+    var boxes=pick([2,5]), each=rnd(3,9); answer=boxes*each;
     story=ico+" Mỗi hộp có "+each+" "+item+". Hỏi "+boxes+" hộp như thế có tất cả bao nhiêu "+item+"?";
     hint="Mỗi hộp bằng nhau nên dùng phép nhân: "+each+" × "+boxes+".";
     explain=each+" × "+boxes+" = "+answer+" ("+item+")";
   }else if(kind==="money"){
-    var price=pick([2,3,4,5,6,8,10]), qty=rnd(2,6); answer=price*qty;
+    var price=pick([2,3,4,5,6,8,10]), qty=pick([2,5]); answer=price*qty;
     story="💰 Một cây bút giá "+price+" nghìn đồng. Mua "+qty+" cây bút như thế hết bao nhiêu nghìn đồng?";
     hint="Lấy giá một cây nhân số cây: "+price+" × "+qty+".";
     explain=price+" × "+qty+" = "+answer+" (nghìn đồng)";
@@ -2245,7 +2312,7 @@ function dangWordQ(lv){
     hint="Còn lại là trừ đi: "+l1+" − "+used+".";
     explain=l1+" − "+used+" = "+answer+" (lít)";
   }else if(kind==="twoStepBuy"){
-    var have=pick([50,60,70,80,90,100]), price2=pick([3,4,5,6]), qty2=rnd(3,6);
+    var have=pick([50,60,70,80,90,100]), price2=pick([3,4,5,6]), qty2=pick([2,5]);
     var cost=price2*qty2; answer=have-cost;
     story="💰 "+n1+" có "+have+" nghìn đồng. "+n1+" mua "+qty2+" quyển vở, mỗi quyển giá "+price2+" nghìn đồng. Hỏi "+n1+" còn lại bao nhiêu nghìn đồng?";
     hint="Làm 2 bước: trước hết tính tiền vở "+price2+" × "+qty2+", rồi lấy "+have+" trừ đi số tiền đó.";
@@ -2256,7 +2323,7 @@ function dangWordQ(lv){
     hint="Làm từng bước: "+startN+" − "+give+" trước, rồi cộng thêm "+get+".";
     explain=startN+" − "+give+" + "+get+" = "+answer+" ("+item+")";
   }else if(kind==="boxesPlus"){
-    var boxes2=rnd(3,6), each2=rnd(4,9), extra=rnd(3,15); answer=boxes2*each2+extra;
+    var boxes2=pick([2,5]), each2=rnd(4,9), extra=rnd(3,15); answer=boxes2*each2+extra;
     story=ico+" Có "+boxes2+" hộp, mỗi hộp đựng "+each2+" "+item+", và còn "+extra+" "+item+" để ở ngoài. Hỏi có tất cả bao nhiêu "+item+"?";
     hint="Tính trong hộp trước: "+each2+" × "+boxes2+", rồi cộng thêm "+extra+" ở ngoài.";
     explain=each2+" × "+boxes2+" + "+extra+" = "+answer+" ("+item+")";
@@ -2715,6 +2782,15 @@ function enNumberItems(from,to){
 }
 function enSentenceItem(en,vi,e){ return {en:en,vi:vi,e:e,topic:"sentences",sentence:true}; }
 function pickEnLesson(kidId,lv){
+  if(typeof EN_LESSONS!=="undefined"&&typeof currentGrade==="function"){
+    var grade=currentGrade(kidId);
+    if(lv<3&&typeof pickEnVocabLesson==="function"&&Math.random()<0.65){
+      var vocabLesson=pickEnVocabLesson(grade,lv);
+      if(vocabLesson) return vocabLesson;
+    }
+    var gradeSets=EN_LESSONS[grade];
+    if(gradeSets&&gradeSets[lv]&&gradeSets[lv].length) return pick(gradeSets[lv]);
+  }
   kidId=contentKidForSlot(kidId);
   var pool=(kidId==="dat")?EN_DAT:EN_DANG;
   var sets;
@@ -2785,7 +2861,19 @@ function pickEnLesson(kidId,lv){
 }
 function enOptionCount(kidId,lv){ return lv===1?3:4; }
 function enDistractors(lesson,item,count){
-  return shuffle(lesson.items.filter(function(x){ return x!==item; })).slice(0,count-1);
+  var out=[], seenEn={}, seenVi={}, seenEmoji={};
+  seenEn[item.en]=true; seenVi[item.vi]=true; seenEmoji[item.e]=true;
+  shuffle(lesson.items).forEach(function(x){
+    if(out.length>=count-1) return;
+    if(seenEn[x.en]||seenVi[x.vi]||seenEmoji[x.e]) return;
+    seenEn[x.en]=true; seenVi[x.vi]=true; seenEmoji[x.e]=true;
+    out.push(x);
+  });
+  if(out.length<count-1)
+    shuffle(lesson.items).forEach(function(x){
+      if(out.length<count-1&&x!==item&&out.indexOf(x)<0&&x.en!==item.en) out.push(x);
+    });
+  return out;
 }
 function enWordOptions(lesson,item,count){
   return shuffle([item].concat(enDistractors(lesson,item,count))).map(function(x){
@@ -2838,10 +2926,15 @@ function buildEnPractice(kidId,lv,lesson){
     var type=types[i%types.length];
     var item=pool2[i%pool2.length];
     if(type==="match"){
+      var matchPairs=[], seenEmoji={};
+      shuffle(items).forEach(function(x){
+        if(matchPairs.length<4&&!seenEmoji[x.e]){ seenEmoji[x.e]=true; matchPairs.push(x); }
+      });
+      if(matchPairs.length<4) matchPairs=shuffle(items).slice(0,4);
       qs.push({ kind:"match", prompt:"Ghép cặp: chạm từ tiếng Anh rồi chạm hình đúng nhé!",
         speak:"Ghép cặp nhé! Chạm vào từ tiếng Anh, rồi chạm vào hình đúng của từ đó.",
-        pairs:shuffle(items).slice(0,4), visual:"", eq:"", options:[], cols:2,
-        explain:"Các cặp đúng: "+items.slice(0,4).map(function(x){return x.en+" = "+x.vi;}).join(" · ") });
+        pairs:matchPairs, visual:"", eq:"", options:[], cols:2,
+        explain:"Các cặp đúng: "+matchPairs.map(function(x){return x.en+" = "+x.vi;}).join(" · ") });
     }else if(type==="listenPic"){
       qs.push({ kind:"listenPic", enItem:item,
         prompt:"Nghe rồi chạm vào hình đúng nhé! 🔊",
@@ -3461,10 +3554,1340 @@ function renderEnMatch(q){
   speakLater(q.speak,350,true);
 }
 
+
+/* ===== GIAI ĐOẠN 2: nội dung mầm non -> lớp 5 bám Chương trình GDPT 2018 =====
+   Nguyên tắc: đúng kiến thức của lớp bé đang học, không dạy vượt;
+   mỗi trò có bài học ngắn (ví dụ mẫu) trước khi luyện 10 câu;
+   tiếng Anh vẫn dạy thẻ trước, bé đọc theo rồi mới luyện nhẹ.
+   Lớp 1, 3, 4, 5 có bộ bài riêng; mầm non và lớp 2 giữ nguyên bộ bài cũ. */
+function currentGrade(kidId){
+  var c=authChild();
+  if(c && kidId===c.slot) return c.grade;
+  return kidId==="dat" ? "mamnon" : "lop2";
+}
+var GRADE_MODES={
+  lop1:[
+    {group:"🔢 Toán lớp 1", items:[
+      {id:"g1calc", ico:"🧮", title:"Tính và so sánh", desc:"Số tới 100, cộng trừ, chục – đơn vị, xem giờ đúng",
+       lv:["Cộng trừ trong 10, so sánh số","Cộng trừ trong 20, số chục – đơn vị","Cộng trừ trong 100, dãy số, giờ đúng"]},
+      {id:"g1word", ico:"📖", title:"Toán đố lớp 1", desc:"Bài toán có lời văn ngắn, thêm – bớt – còn lại",
+       lv:["Thêm và bớt trong 10","Nhiều hơn, ít hơn trong 20","Bài toán trong 100, tìm phần còn thiếu"]}
+    ]},
+    {group:"🔤 Tiếng Việt lớp 1", items:[
+      {id:"g1viet", ico:"✏️", title:"Âm, vần và câu", desc:"Âm đầu, vần, dấu thanh, viết hoa đầu câu",
+       lv:["Tìm âm đầu, tiếng đúng qua hình","Ghép vần, chọn tiếng đúng","Dấu chấm, dấu hỏi, viết hoa đầu câu"]},
+      {id:"g1read", ico:"📚", title:"Đọc hiểu lớp 1", desc:"Đoạn ngắn 2–3 câu, trả lời câu hỏi dễ",
+       lv:["Đoạn 2 câu, hỏi ý chính","Đoạn 3 câu, hỏi chi tiết","Hỏi vì sao, suy nghĩ một chút"]}
+    ]},
+    {group:"🌍 Tiếng Anh làm quen", items:[
+      {id:"english", ico:"🇬🇧", title:"Tiếng Anh vui", desc:"Nghe mẫu, bấm mic đọc theo, gần đúng mới qua thẻ",
+       lv:["Con vật, màu sắc, số 1–5, chào hỏi","Đồ vật, thức ăn, gia đình, số tới 10","Câu ngắn: Hello!, This is a cat…"]}
+    ]},
+    {group:"🎲 Thử thách", items:[
+      {id:"mix", ico:"🎲", title:"Trộn hết lớp 1", desc:"10 câu toán và tiếng Việt lớp 1",
+       lv:["Trộn ở mức dễ","Trộn ở mức vừa","Trộn ở mức khó nhất"]}
+    ]}
+  ],
+  lop3:[
+    {group:"🔢 Toán lớp 3", items:[
+      {id:"g3calc", ico:"🧮", title:"Tính toán lớp 3", desc:"Bảng nhân chia 3–9, số tới 100 000, biểu thức, phân số đơn giản",
+       lv:["Bảng nhân chia 3–9, cộng trừ số 3 chữ số","Nhân chia số 2 chữ số, biểu thức, một phần mấy","Nhân chia số 3 chữ số, đổi đơn vị, tìm x"]},
+      {id:"g3word", ico:"📖", title:"Toán đố lớp 3", desc:"Bài toán 1–2 bước: tiền, thời gian, gấp – giảm, chia đều",
+       lv:["Gấp, giảm, chia đều một bước","Bài toán hai bước, tiền và thời gian","Bài toán hai bước khó hơn, tìm số ban đầu"]},
+      {id:"g3geom", ico:"📐", title:"Hình học & đo lường", desc:"Góc vuông, chu vi – diện tích hình chữ nhật, hình vuông",
+       lv:["Nhận biết góc vuông, hình chữ nhật, hình vuông","Chu vi và diện tích, đơn vị cm, mm","Tìm cạnh còn thiếu, phần tô màu của hình"]}
+    ]},
+    {group:"🔤 Tiếng Việt lớp 3", items:[
+      {id:"g3viet", ico:"✏️", title:"Luyện từ và câu", desc:"Từ chỉ sự vật, hoạt động, đặc điểm; so sánh; dấu phẩy",
+       lv:["Từ chỉ sự vật, hoạt động, đặc điểm","Hình ảnh so sánh, câu kể – câu hỏi","Dấu phẩy, chính tả, mở rộng vốn từ"]},
+      {id:"g3read", ico:"📚", title:"Đọc hiểu lớp 3", desc:"Đoạn văn ngắn, tìm chi tiết và ý chính",
+       lv:["Hỏi chi tiết trong bài","Hỏi ý chính, nguyên nhân","Suy luận từ bài đọc"]}
+    ]},
+    {group:"🌍 Tiếng Anh lớp 3", items:[
+      {id:"english", ico:"🇬🇧", title:"Tiếng Anh lớp 3", desc:"Chào hỏi, tên – tuổi, đồ dùng học tập, gia đình, con vật, can/can't",
+       lv:["Chào hỏi, tên, tuổi, đồ dùng học tập","Gia đình, nhà, con vật, màu sắc","Câu ngắn: This is…, I can…, How old are you?"]}
+    ]},
+    {group:"🎲 Thử thách", items:[
+      {id:"mix", ico:"🎲", title:"Trộn hết lớp 3", desc:"10 câu toán và tiếng Việt lớp 3",
+       lv:["Trộn ở mức dễ","Trộn ở mức vừa","Trộn ở mức khó nhất"]}
+    ]}
+  ],
+  lop4:[
+    {group:"🔢 Toán lớp 4", items:[
+      {id:"g4calc", ico:"🧮", title:"Tính toán lớp 4", desc:"Số lớn, nhân chia, trung bình cộng, phân số",
+       lv:["Hàng và lớp, cộng trừ số lớn, so sánh phân số","Nhân chia, trung bình cộng, cộng trừ phân số","Rút gọn, quy đồng đơn giản, đổi đơn vị lớn"]},
+      {id:"g4word", ico:"📖", title:"Toán đố lớp 4", desc:"Trung bình cộng, tổng – hiệu, phân số của một số, tiền",
+       lv:["Trung bình cộng và bài toán một bước","Tổng – hiệu, phân số của một số","Bài toán hai bước, suy luận ngược"]},
+      {id:"g4geom", ico:"📐", title:"Hình học & biểu đồ", desc:"Góc nhọn – vuông – tù, hình bình hành, hình thoi, biểu đồ cột",
+       lv:["Nhận biết các loại góc, chu vi hình","Diện tích hình bình hành, đọc biểu đồ cột","Tìm cạnh, so sánh số liệu trên biểu đồ"]}
+    ]},
+    {group:"🔤 Tiếng Việt lớp 4", items:[
+      {id:"g4viet", ico:"✏️", title:"Luyện từ và câu", desc:"Danh từ, động từ, tính từ; chủ ngữ – vị ngữ – trạng ngữ; dấu ngoặc kép",
+       lv:["Danh từ, động từ, tính từ","Chủ ngữ, vị ngữ, trạng ngữ; câu kể, hỏi, cảm, khiến","Dấu ngoặc kép, từ gần nghĩa, mở rộng vốn từ"]},
+      {id:"g4read", ico:"📚", title:"Đọc hiểu lớp 4", desc:"Đoạn văn dài hơn, ý chính và suy luận",
+       lv:["Tìm chi tiết và ý chính","Nguyên nhân – kết quả","Suy luận, cảm nhận nhân vật"]}
+    ]},
+    {group:"🌍 Tiếng Anh lớp 4", items:[
+      {id:"english", ico:"🇬🇧", title:"Tiếng Anh lớp 4", desc:"Môn học, sinh hoạt hằng ngày, thời tiết, quần áo, nơi chốn",
+       lv:["Môn học, giờ giấc, hoạt động hằng ngày","Thời tiết, quần áo, con vật, thức ăn","Câu hiện tại đơn: I get up…, She likes…"]}
+    ]},
+    {group:"🎲 Thử thách", items:[
+      {id:"mix", ico:"🎲", title:"Trộn hết lớp 4", desc:"10 câu toán và tiếng Việt lớp 4",
+       lv:["Trộn ở mức dễ","Trộn ở mức vừa","Trộn ở mức khó nhất"]}
+    ]}
+  ],
+  lop5:[
+    {group:"🔢 Toán lớp 5", items:[
+      {id:"g5calc", ico:"🧮", title:"Tính toán lớp 5", desc:"Số thập phân, tỉ số phần trăm, tỉ số, vận tốc",
+       lv:["Cộng trừ số thập phân, phần trăm đơn giản","Nhân chia số thập phân, tìm phần trăm của số","Tỉ số, vận tốc, đổi đơn vị thể tích"]},
+      {id:"g5word", ico:"📖", title:"Toán đố lớp 5", desc:"Phần trăm, tỉ số, chuyển động, tiền lãi – giảm giá",
+       lv:["Phần trăm và bài toán một bước","Giảm giá, chia theo tỉ số, vận tốc","Chuyển động ngược chiều, bài toán nhiều bước"]},
+      {id:"g5geom", ico:"📐", title:"Hình học lớp 5", desc:"Tam giác, hình thang, hình tròn, hình hộp, hình lập phương",
+       lv:["Diện tích tam giác, chu vi hình tròn","Diện tích hình thang, hình tròn","Thể tích, diện tích xung quanh hình hộp"]}
+    ]},
+    {group:"🔤 Tiếng Việt lớp 5", items:[
+      {id:"g5viet", ico:"✏️", title:"Luyện từ và câu", desc:"Từ đồng nghĩa, trái nghĩa, đồng âm, đại từ, quan hệ từ, câu ghép",
+       lv:["Từ đồng nghĩa, trái nghĩa","Từ đồng âm, nhiều nghĩa, đại từ","Quan hệ từ, câu ghép, dấu phẩy"]},
+      {id:"g5read", ico:"📚", title:"Đọc hiểu lớp 5", desc:"Đoạn văn, ý chính, suy luận và cảm nhận",
+       lv:["Chi tiết và ý chính","Nguyên nhân, mục đích của nhân vật","Suy luận, bài học rút ra"]}
+    ]},
+    {group:"🌍 Tiếng Anh lớp 5", items:[
+      {id:"english", ico:"🇬🇧", title:"Tiếng Anh lớp 5", desc:"Sức khỏe, mùa, nghề nghiệp, quá khứ, tương lai, so sánh",
+       lv:["Sức khỏe, mùa, hoạt động, địa chỉ","Quá khứ đơn, tương lai với will, so sánh hơn","Câu dài hơn: I will…, Yesterday I…, bigger than…"]}
+    ]},
+    {group:"🎲 Thử thách", items:[
+      {id:"mix", ico:"🎲", title:"Trộn hết lớp 5", desc:"10 câu toán và tiếng Việt lớp 5",
+       lv:["Trộn ở mức dễ","Trộn ở mức vừa","Trộn ở mức khó nhất"]}
+    ]}
+  ]
+};
+function gradeModes(grade){
+  if(grade==="mamnon") return MODES.dat;
+  if(grade==="lop2") return MODES.dang;
+  return GRADE_MODES[grade]||MODES.dang;
+}
+var GRADE_ROADMAP={
+  mamnon:"Đếm và gộp – tách trong phạm vi 10, làm quen chữ cái và âm, hình – màu – quan sát. Chưa học phép tính viết dài.",
+  lop1:"Học kì 1: số tới 20, cộng trừ trong 20, âm – vần. Học kì 2: số tới 100, cộng trừ trong 100, xem giờ đúng, câu đơn giản.",
+  lop2:"Cộng trừ có nhớ trong 100, bảng nhân chia 2 và 5, tiền, giờ, độ dài; từ chỉ sự vật – hoạt động, đọc hiểu ngắn.",
+  lop3:"Học kì 1: bảng nhân chia 3–9, số tới 10 000, góc vuông, chu vi. Học kì 2: số tới 100 000, diện tích, một phần mấy, tiền – thời gian.",
+  lop4:"Học kì 1: số lớn, góc, trung bình cộng, nhân chia. Học kì 2: phân số, hình bình hành – hình thoi, biểu đồ cột, danh từ – động từ – tính từ.",
+  lop5:"Học kì 1: số thập phân, diện tích tam giác – hình thang. Học kì 2: phần trăm, vận tốc, hình tròn, thể tích, câu ghép và quan hệ từ."
+};
+function roadmapDetailHtml(kidId){
+  var g=currentGrade(kidId);
+  return '<div class="soon-banner" style="margin-top:10px">🗺️ <b>Lộ trình '+gradeLabel(g)+':</b> '+esc(GRADE_ROADMAP[g]||"")+
+    '<br><span class="note">Mỗi trò có bài học ngắn dạy trước, rồi luyện 10 câu. Bài chỉ dùng kiến thức của lớp này, không dạy vượt.</span></div>';
+}
+
+/* ----- Bài học ngắn dạy trước khi luyện ----- */
+var CONCEPTS={
+  g1calc:["🧮","Số gồm chục và đơn vị. Cộng thì gộp lại, trừ thì bớt đi. So sánh hai số: số nào có nhiều chục hơn thì lớn hơn.","34 gồm 3 chục và 4 đơn vị.  7 + 5 = 12.  15 − 6 = 9."],
+  g1word:["📖","Đọc chậm bài toán: bài cho biết gì, hỏi gì? Thêm vào thì cộng, bớt đi hoặc còn lại thì trừ.","Có 8 quả cam, mẹ mua thêm 4 quả: 8 + 4 = 12 quả."],
+  g1viet:["✏️","Mỗi tiếng có âm đầu và vần. Đầu câu viết hoa, cuối câu kể có dấu chấm, câu hỏi có dấu hỏi.","b + a = ba.  “Em đi học.”  “Em đi đâu?”"],
+  g1read:["📚","Đọc đoạn văn thật chậm, gạch trong đầu những ý quan trọng: ai, làm gì, ở đâu.","Đọc xong tự hỏi: đoạn này nói về ai? Việc gì xảy ra?"],
+  g3calc:["🧮","Nhân là cộng nhiều lần bằng nhau, chia là tách thành các phần bằng nhau. Tính biểu thức: nhân chia trước, cộng trừ sau; có ngoặc tính trong ngoặc trước.","6 × 4 = 24.  24 : 4 = 6.  5 + 3 × 4 = 5 + 12 = 17."],
+  g3word:["📖","Tìm dữ kiện và câu hỏi. Gấp lên thì nhân, giảm đi hoặc chia đều thì chia. Bài hai bước: tính bước một trước, ghi kết quả rồi tính tiếp.","Mỗi hộp 6 cái, 4 hộp: 6 × 4 = 24 cái."],
+  g3geom:["📐","Chu vi là độ dài đường bao quanh hình. Diện tích là phần mặt hình, đo bằng cm². Hình chữ nhật: chu vi = (dài + rộng) × 2; diện tích = dài × rộng.","Dài 8 cm, rộng 5 cm: chu vi 26 cm, diện tích 40 cm²."],
+  g3viet:["✏️","Từ chỉ sự vật là người, con vật, đồ vật. Từ chỉ hoạt động là việc làm. Từ chỉ đặc điểm là màu sắc, tính chất. So sánh dùng từ như, là, tựa.","sự vật: quyển sách · hoạt động: đọc · đặc điểm: mới. “Mắt sáng như sao.”"],
+  g3read:["📚","Đọc cả đoạn trước, tìm câu chứa chi tiết được hỏi. Ý chính thường nằm ở câu đầu hoặc câu cuối đoạn.","Hỏi “vì sao” thì tìm nguyên nhân trong bài, không đoán ngoài bài."],
+  g4calc:["🧮","Trung bình cộng = tổng chia cho số lượng. Cộng trừ phân số cùng mẫu: giữ nguyên mẫu, cộng trừ tử số. Khác mẫu thì quy đồng trước.","(8 + 10 + 12) : 3 = 10.  2/7 + 3/7 = 5/7."],
+  g4word:["📖","Bài tổng – hiệu: số lớn = (tổng + hiệu) : 2. Phân số của một số: lấy số đó chia cho mẫu rồi nhân tử.","Tổng 30, hiệu 6: số lớn = (30 + 6) : 2 = 18.  2/3 của 24 là 16."],
+  g4geom:["📐","Góc nhọn bé hơn góc vuông, góc tù lớn hơn góc vuông. Diện tích hình bình hành = đáy × chiều cao. Biểu đồ cột: cột cao hơn nghĩa là số lượng lớn hơn.","Đáy 9 cm, cao 4 cm: diện tích 36 cm²."],
+  g4viet:["✏️","Danh từ chỉ sự vật, động từ chỉ hoạt động, tính từ chỉ đặc điểm. Chủ ngữ trả lời “ai/cái gì”, vị ngữ trả lời “làm gì/thế nào”, trạng ngữ chỉ thời gian, nơi chốn, nguyên nhân.","“Chú mèo / đang ngủ.” Chủ ngữ: chú mèo; vị ngữ: đang ngủ."],
+  g4read:["📚","Tìm ý chính của từng đoạn, chú ý từ nối vì, nên, nhưng, vì vậy để hiểu nguyên nhân và kết quả.","Câu hỏi suy luận vẫn phải dựa vào chi tiết trong bài."],
+  g5calc:["🧮","Cộng trừ số thập phân: đặt dấu phẩy thẳng cột. Muốn tìm a% của một số: lấy số đó nhân a rồi chia 100. Vận tốc = quãng đường : thời gian.","2,5 + 1,75 = 4,25.  20% của 150 là 30."],
+  g5word:["📖","Giảm giá: tính số tiền được giảm trước. Chia theo tỉ số: tìm tổng số phần bằng nhau. Chuyển động: quãng đường = vận tốc × thời gian.","Giá 200 nghìn, giảm 10%: giảm 20 nghìn, còn 180 nghìn."],
+  g5geom:["📐","Diện tích tam giác = đáy × cao : 2. Hình thang = (đáy lớn + đáy bé) × cao : 2. Hình tròn: chu vi = 3,14 × đường kính; diện tích = 3,14 × bán kính × bán kính.","Đáy 10 cm, cao 6 cm: diện tích tam giác 30 cm²."],
+  g5viet:["✏️","Từ đồng âm giống âm nhưng khác nghĩa. Đại từ dùng thay cho danh từ: tôi, bạn, nó, chúng ta. Quan hệ từ nối các ý: vì… nên…, tuy… nhưng…, nếu… thì…","“Bàn” (đồ vật) và “bàn” (thảo luận) là từ đồng âm."],
+  g5read:["📚","Đọc để tìm ý chính, thái độ và mục đích của nhân vật. Câu trả lời suy luận cần dẫn chứng từ bài.","Tự hỏi: tác giả muốn người đọc hiểu điều gì?"],
+  word:["📖","Đọc kỹ: bài cho biết gì, hỏi gì? Nhiều hơn thì cộng, ít hơn thì trừ, chia đều thì chia.","Có 20 cái chia đều cho 5 bạn: 20 : 5 = 4 cái."],
+  fast:["⚡","Tính hàng đơn vị trước, nhớ số nhớ khi cộng, mượn khi trừ. Nhân chia 2 và 5 nhớ bảng nhân.","47 + 28 = 75.  5 × 6 = 30."],
+  viet:["✏️","Đọc cả câu trước khi chọn từ. Chú ý chính tả tr/ch, s/x và dấu hỏi – dấu ngã.","“trường học”, “đi chợ”, “quyển sách”."],
+  reading:["📚","Đọc đoạn văn chậm rãi, tìm câu chứa đáp án rồi mới chọn.","Hỏi ai, ở đâu, vì sao — đáp án nằm trong bài."],
+  mix:["🎲","Trộn nhiều dạng bài: đọc kỹ từng câu, xác định dạng bài trước khi tính hoặc chọn từ.","Chậm mà chắc: kiểm tra lại đáp án trước khi chạm."]
+};
+function renderConcept(kidId,mode,level){
+  var c=CONCEPTS[mode];
+  if(!c) return false;
+  stopSpeak();
+  var k=KIDS[kidId], m=modeInfo(kidId,mode);
+  app.innerHTML=
+    '<div class="screen-head"><button class="back-btn" id="conceptBackBtn">⬅ Chọn cấp độ</button>'+
+    '<h2>'+c[0]+' Bài học ngắn</h2></div>'+
+    '<div class="concept-card">'+
+      '<div class="en-phase">📖 Học trước · '+esc(m.title)+' · Cấp '+level+'</div>'+
+      '<p class="concept-body">'+esc(c[1])+'</p>'+
+      '<div class="concept-example"><b>Ví dụ mẫu</b><br>'+esc(c[2])+'</div>'+
+      '<p class="note" style="font-size:16px">Sau bài học ngắn này, '+esc(k.name)+' luyện <b>10 câu</b>. Đúng được <b>+'+LEVEL_INFO[level-1].reward+' ⭐</b> mỗi câu, sai mất 1 ❤️ và trừ 2 ⭐. Bí thì bấm <b>💡 Gợi ý</b> trong câu hỏi nhé.</p>'+
+      '<div class="en-actions">'+
+      '<button class="en-btn listen" id="conceptSpeakBtn">🔊 Nghe bài học</button>'+
+      '<button class="en-btn next" id="conceptStartBtn">✅ Con hiểu rồi, bắt đầu luyện!</button>'+
+      '</div></div>';
+  document.getElementById("conceptBackBtn").onclick=function(){ stopSpeak(); session=null; renderLevels(kidId,mode); };
+  document.getElementById("conceptSpeakBtn").onclick=function(){ speak(c[1]+" Ví dụ: "+c[2]); };
+  document.getElementById("conceptStartBtn").onclick=function(){ stopSpeak(); playPop(); nextQuestion(); };
+  window.scrollTo(0,0);
+  if(youngKid(kidId)) speakLater(c[1],350,true);
+  return true;
+}
+
+/* ----- Tiện ích sinh câu hỏi các lớp ----- */
+function fmtNum(n){
+  var neg=n<0; n=Math.abs(Math.round(n));
+  var s=String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  return (neg?"−":"")+s;
+}
+function fmtDec(x){
+  var v=Math.round(x*100)/100;
+  return String(v).replace(".",",").replace("-", "−");
+}
+function uniqVals(vals){
+  var out=[],seen={};
+  vals.forEach(function(v){ var key=String(v); if(!seen[key]){seen[key]=true;out.push(v);} });
+  return out;
+}
+function valOptions(answer,wrongs,fmt){
+  var vals=uniqVals([answer].concat(wrongs)).slice(0,4);
+  var step=(typeof answer==="number"&&answer%1!==0)?0.5:1, guard=0;
+  while(vals.length<4&&guard<40){ guard++; vals=uniqVals(vals.concat([answer+step*guard])); }
+  return shuffle(vals).map(function(v){
+    return {html:esc(fmt?fmt(v):String(v)),correct:v===answer,text:!!fmt};
+  });
+}
+function nearWrongs(answer,deltas){
+  return (deltas||[-10,-2,-1,1,2,10]).map(function(d){return answer+d;})
+    .filter(function(v){return v>=0&&v!==answer;});
+}
+function makeQ(prompt,story,eq,options,hint,explain,speak,visual){
+  return {prompt:prompt,story:story||"",eq:eq||"",visual:visual||"",
+    hint:hint,explain:explain,speak:speak||story||prompt,
+    options:options,cols:2,textOpts:options.some(function(o){return o.text;})};
+}
+function numQ(prompt,story,eq,answer,hint,explain,speak,fmt,deltas){
+  return makeQ(prompt,story,eq,valOptions(answer,nearWrongs(answer,deltas),fmt),hint,explain,speak);
+}
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+function fracText(n,d){ return n+"/"+d; }
+function fracHtml(n,d){
+  return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+}
+function fracOptions(an,ad,pairs){
+  var vals=[[an,ad]];
+  pairs.forEach(function(p){
+    if(p[0]/p[1]!==an/ad && !vals.some(function(v){return v[0]===p[0]&&v[1]===p[1];})) vals.push(p);
+  });
+  return shuffle(vals.slice(0,4)).map(function(p){
+    return {html:fracHtml(p[0],p[1]),correct:p[0]===an&&p[1]===ad,text:true};
+  });
+}
+function chartHtml(labels,values){
+  var max=Math.max.apply(null,values);
+  return '<div class="chart">'+labels.map(function(l,i){
+    return '<div class="chart-row"><span class="chart-lab">'+esc(l)+'</span>'+
+      '<span class="chart-bar" style="width:'+Math.round(values[i]/max*62)+'%"></span>'+
+      '<b>'+values[i]+'</b></div>';
+  }).join("")+'</div>';
+}
+
+/* ----- Toán lớp 1 ----- */
+function g1CalcQ(lv){
+  var kind=pick(lv===1?["add","sub","compare","tens"]:lv===2?["add","sub","missing","tens","compare"]:["add100","sub100","sequence","clock","length"]);
+  var a,b,ans;
+  if(kind==="add"||kind==="sub"){
+    var max=lv===1?10:20;
+    a=rnd(3,max-2); b=rnd(2,Math.min(9,max-a)); ans=a+b;
+    if(kind==="sub"){ var t=ans; ans=a; a=t; }
+    return numQ("Tính nào!","",""+a+(kind==="add"?" + ":" − ")+b+" = ?",ans,
+      kind==="add"?"Gộp hai nhóm lại rồi đếm tiếp nhé.":"Bớt đi "+b+" rồi đếm phần còn lại nhé.",
+      a+(kind==="add"?" + ":" − ")+b+" = "+ans,
+      "Tính: "+a+(kind==="add"?" cộng ":" trừ ")+b+" bằng mấy?");
+  }
+  if(kind==="compare"){
+    a=rnd(lv===1?3:11,lv===1?20:99); b=rnd(lv===1?3:11,lv===1?20:99);
+    if(a===b) b++;
+    ans=Math.max(a,b);
+    return numQ("Số nào lớn hơn?","","",ans,
+      "So sánh hàng chục trước: số nào nhiều chục hơn thì lớn hơn.",
+      ans+" lớn hơn "+Math.min(a,b),"Số nào lớn hơn: "+a+" hay "+b+"?",null,
+      [Math.min(a,b)-ans,1,-1,10]);
+  }
+  if(kind==="tens"){
+    var tens=rnd(2,9), ones=rnd(1,9); ans=tens*10+ones;
+    if(Math.random()<0.5)
+      return numQ("Số gồm "+tens+" chục và "+ones+" đơn vị là số nào?","","",ans,
+        tens+" chục là "+(tens*10)+", thêm "+ones+" đơn vị.",
+        tens+" chục và "+ones+" đơn vị là "+ans,
+        "Số gồm "+tens+" chục và "+ones+" đơn vị là số nào?");
+    return numQ("Số "+ans+" gồm mấy chục?","","",tens,
+      "Chữ số đầu tiên cho biết số chục.",
+      ans+" gồm "+tens+" chục và "+ones+" đơn vị",
+      "Số "+ans+" gồm mấy chục?",null,[-1,1,2,-2]);
+  }
+  if(kind==="missing"){
+    a=rnd(4,14); ans=rnd(2,18-a);
+    return numQ("Tìm số còn thiếu!","",a+" + ? = "+(a+ans),ans,
+      "Đếm tiếp từ "+a+" tới "+(a+ans)+" xem thêm mấy.",
+      a+" + "+ans+" = "+(a+ans),"Tìm số còn thiếu: "+a+" cộng mấy bằng "+(a+ans)+"?");
+  }
+  if(kind==="add100"||kind==="sub100"){
+    a=rnd(24,78); b=rnd(12,Math.min(45,98-a)); ans=a+b;
+    if(kind==="sub100"){ var t2=ans; ans=a; a=t2; }
+    return numQ("Tính nào!","",""+a+(kind==="add100"?" + ":" − ")+b+" = ?",ans,
+      "Tính hàng đơn vị trước, rồi hàng chục.",
+      a+(kind==="add100"?" + ":" − ")+b+" = "+ans,
+      "Tính: "+a+(kind==="add100"?" cộng ":" trừ ")+b+" bằng mấy?");
+  }
+  if(kind==="sequence"){
+    var step=pick([2,5,10]), start=rnd(2,40); ans=start+step*3;
+    return numQ("Số tiếp theo trong dãy là số nào?","",
+      start+", "+(start+step)+", "+(start+step*2)+", ?",ans,
+      "Mỗi số sau hơn số trước "+step+".",
+      "Dãy đếm thêm "+step+", số tiếp theo là "+ans,
+      "Dãy số: "+start+", "+(start+step)+", "+(start+step*2)+". Số tiếp theo là số nào?");
+  }
+  if(kind==="clock"){
+    ans=rnd(1,12);
+    return makeQ("Kim ngắn chỉ số "+ans+", kim dài chỉ số 12. Lúc đó là mấy giờ?","","",
+      valOptions(ans,[ans%12+1,ans===1?12:ans-1,ans===12?6:12],function(v){return v+" giờ";}),
+      "Kim dài chỉ 12 là giờ đúng, kim ngắn chỉ số nào là giờ đó.",
+      "Lúc đó là "+ans+" giờ đúng",
+      "Kim ngắn chỉ số "+ans+", kim dài chỉ số mười hai. Lúc đó là mấy giờ?",
+      '<div class="big-letter">🕐</div>');
+  }
+  a=rnd(6,18); b=rnd(3,15); if(a===b)b++;
+  ans=Math.max(a,b);
+  return numQ("Sợi dây nào dài hơn? Chọn độ dài lớn hơn.",
+    "Sợi dây đỏ dài "+a+" cm, sợi dây xanh dài "+b+" cm.","",ans,
+    "Số xăng-ti-mét lớn hơn thì sợi dây dài hơn.",
+    ans+" cm dài hơn "+Math.min(a,b)+" cm",
+    "Sợi dây đỏ dài "+a+" xăng ti mét, sợi dây xanh dài "+b+" xăng ti mét. Sợi nào dài hơn?",
+    function(v){return v+" cm";},[Math.min(a,b)-ans,1,-1,5]);
+}
+function g1WordQ(lv){
+  var n1=pick(NAMES), it=pick(ITEMS), a,b,ans,story,hint,explain;
+  var kind=pick(lv===1?["add","sub"]:lv===2?["add","sub","more","less"]:["add100","remain","missing"]);
+  if(kind==="add"||kind==="add100"){
+    a=lv===3?rnd(25,65):rnd(4,lv===1?8:15); b=lv===3?rnd(12,30):rnd(2,lv===1?9-a:8); ans=a+b;
+    story="🍎 "+n1+" có "+a+" "+it[0]+". Mẹ mua thêm "+b+" "+it[0]+" nữa. Hỏi "+n1+" có tất cả bao nhiêu "+it[0]+"?";
+    hint="Thêm vào thì cộng: "+a+" + "+b+"."; explain=a+" + "+b+" = "+ans+" ("+it[0]+")";
+  }else if(kind==="sub"||kind==="remain"){
+    a=lv===3?rnd(45,95):rnd(8,lv===1?10:20); b=rnd(2,Math.min(30,a-3)); ans=a-b;
+    story="🍎 "+n1+" có "+a+" "+it[0]+", đã cho bạn "+b+" "+it[0]+". Hỏi "+n1+" còn lại bao nhiêu "+it[0]+"?";
+    hint="Còn lại thì trừ: "+a+" − "+b+"."; explain=a+" − "+b+" = "+ans+" ("+it[0]+")";
+  }else if(kind==="more"||kind==="less"){
+    a=rnd(8,25); b=rnd(2,9); ans=kind==="more"?a+b:a-b;
+    story="🍎 "+n1+" có "+a+" "+it[0]+". Bạn Lan có "+(kind==="more"?"nhiều hơn":"ít hơn")+" "+n1+" "+b+" "+it[0]+". Hỏi Lan có bao nhiêu "+it[0]+"?";
+    hint=(kind==="more"?"Nhiều hơn là cộng thêm: ":"Ít hơn là trừ đi: ")+a+(kind==="more"?" + ":" − ")+b+".";
+    explain=a+(kind==="more"?" + ":" − ")+b+" = "+ans+" ("+it[0]+")";
+  }else{
+    ans=rnd(12,45); b=rnd(8,30); a=ans+b;
+    story="🍎 Sau khi cho bạn "+b+" "+it[0]+", "+n1+" còn "+ans+" "+it[0]+". Hỏi lúc đầu "+n1+" có bao nhiêu "+it[0]+"?";
+    hint="Lúc đầu nhiều hơn: lấy số còn lại cộng số đã cho.";
+    explain=ans+" + "+b+" = "+a+" ("+it[0]+")"; ans=a;
+  }
+  return numQ("",story,"",ans,hint,explain,story.replace(/[^\p{L}\p{N}\s.,?]/gu,""));
+}
+
+/* ----- Toán lớp 3 ----- */
+function g3CalcQ(lv){
+  var kind=pick(lv===1?["table","addsub","unit","fracCmp"]
+    :lv===2?["mul2","div2","expr","fracOf","time","addsubBig"]
+    :["mul3","div3","exprParen","unitBig","findX","addsubBig"]);
+  var a,b,ans;
+  if(kind==="table"){
+    a=rnd(3,9); b=rnd(3,9); ans=a*b;
+    if(Math.random()<0.5)
+      return numQ("Tính nhanh!","",a+" × "+b+" = ?",ans,"Nhớ bảng nhân "+a+".",
+        a+" × "+b+" = "+ans,"Tính: "+a+" nhân "+b+" bằng mấy?");
+    return numQ("Tính nhanh!","",ans+" : "+a+" = ?",b,"Nghĩ ngược bảng nhân "+a+": "+a+" nhân mấy bằng "+ans+"?",
+      ans+" : "+a+" = "+b,"Tính: "+ans+" chia "+a+" bằng mấy?",null,[-1,1,2,-2]);
+  }
+  if(kind==="addsub"){
+    a=rnd(245,780); b=rnd(120,Math.min(650,980-a)); ans=a+b;
+    if(Math.random()<0.5){ var t=ans; ans=a; a=t;
+      return numQ("Tính nào!","",fmtNum(a)+" − "+fmtNum(b)+" = ?",ans,
+        "Trừ lần lượt hàng đơn vị, chục, trăm.",fmtNum(a)+" − "+fmtNum(b)+" = "+fmtNum(ans),
+        "Tính: "+a+" trừ "+b+" bằng mấy?",fmtNum);
+    }
+    return numQ("Tính nào!","",fmtNum(a)+" + "+fmtNum(b)+" = ?",ans,
+      "Cộng lần lượt hàng đơn vị, chục, trăm, nhớ số nhớ.",fmtNum(a)+" + "+fmtNum(b)+" = "+fmtNum(ans),
+      "Tính: "+a+" cộng "+b+" bằng mấy?",fmtNum);
+  }
+  if(kind==="addsubBig"){
+    a=rnd(12500,68000); b=rnd(4500,Math.min(32000,98000-a)); ans=a+b;
+    if(Math.random()<0.5){ var tb=ans; ans=a; a=tb;
+      return numQ("Tính nào!","",fmtNum(a)+" − "+fmtNum(b)+" = ?",ans,
+        "Đặt tính thẳng hàng, trừ từ phải sang trái.",fmtNum(a)+" − "+fmtNum(b)+" = "+fmtNum(ans),
+        "Tính: "+a+" trừ "+b,fmtNum,[-1000,1000,-100,100]);
+    }
+    return numQ("Tính nào!","",fmtNum(a)+" + "+fmtNum(b)+" = ?",ans,
+      "Đặt tính thẳng hàng, cộng từ phải sang trái, nhớ số nhớ.",fmtNum(a)+" + "+fmtNum(b)+" = "+fmtNum(ans),
+      "Tính: "+a+" cộng "+b,fmtNum,[-1000,1000,-100,100]);
+  }
+  if(kind==="unit"){
+    a=rnd(2,9); ans=a*10;
+    return numQ("Đổi đơn vị đo độ dài:","",a+" cm = ? mm",ans,
+      "1 cm = 10 mm, nhân số xăng-ti-mét với 10.",a+" cm = "+ans+" mm",
+      a+" xăng ti mét bằng bao nhiêu mi li mét?",function(v){return fmtNum(v)+" mm";},
+      [a-ans,10,-10,ans]);
+  }
+  if(kind==="fracCmp"){
+    var d1=pick([2,3,4,5,6]), d2=pick([2,3,4,5,6,8]);
+    if(d1===d2)d2++;
+    var bigger=Math.min(d1,d2);
+    return makeQ("Phân số nào lớn hơn?","","",
+      fracOptions(1,bigger,[[1,Math.max(d1,d2)],[1,bigger+2],[1,Math.max(d1,d2)+1]]),
+      "Cùng tử số 1, mẫu số bé hơn thì phân số lớn hơn (chia thành ít phần hơn, mỗi phần to hơn).",
+      "1/"+bigger+" lớn hơn 1/"+Math.max(d1,d2),
+      "Một phần "+d1+" và một phần "+d2+", phân số nào lớn hơn?");
+  }
+  if(kind==="mul2"||kind==="mul3"){
+    a=lv===2?rnd(13,48):rnd(112,386); b=rnd(3,9); ans=a*b;
+    return numQ("Đặt tính rồi tính:","",fmtNum(a)+" × "+b+" = ?",ans,
+      "Nhân lần lượt hàng đơn vị, chục"+(lv===3?", trăm":"")+", nhớ số nhớ.",
+      fmtNum(a)+" × "+b+" = "+fmtNum(ans),"Tính: "+a+" nhân "+b+" bằng mấy?",fmtNum,
+      [-b,b,-10,10,-100,100]);
+  }
+  if(kind==="div2"||kind==="div3"){
+    b=rnd(3,9); ans=lv===2?rnd(12,48):rnd(112,320); a=b*ans;
+    return numQ("Đặt tính rồi tính:","",fmtNum(a)+" : "+b+" = ?",ans,
+      "Chia lần lượt từ hàng cao nhất, kiểm tra bằng phép nhân.",
+      fmtNum(a)+" : "+b+" = "+fmtNum(ans),"Tính: "+a+" chia "+b+" bằng mấy?",fmtNum,
+      [-1,1,-10,10,-2,2]);
+  }
+  if(kind==="expr"||kind==="exprParen"){
+    a=rnd(12,60); b=rnd(3,9); var c=rnd(3,9);
+    if(kind==="expr"){ ans=a+b*c;
+      return numQ("Tính giá trị biểu thức:","",a+" + "+b+" × "+c+" = ?",ans,
+        "Nhân trước, cộng sau: "+b+" × "+c+" = "+(b*c)+" rồi cộng "+a+".",
+        a+" + "+b+" × "+c+" = "+a+" + "+(b*c)+" = "+ans,
+        "Tính: "+a+" cộng "+b+" nhân "+c,fmtNum,[-b*c,b,-c,10]);
+    }
+    ans=(a+b)*c;
+    return numQ("Tính giá trị biểu thức:","","("+a+" + "+b+") × "+c+" = ?",ans,
+      "Có ngoặc thì tính trong ngoặc trước: "+a+" + "+b+" = "+(a+b)+".",
+      "("+a+" + "+b+") × "+c+" = "+(a+b)+" × "+c+" = "+ans,
+      "Tính: mở ngoặc "+a+" cộng "+b+" đóng ngoặc nhân "+c,fmtNum,[-a,b,-c,10]);
+  }
+  if(kind==="fracOf"){
+    var d=pick([2,3,4,5,6]); ans=rnd(4,15); a=d*ans;
+    return numQ("Tìm một phần mấy của một số:","","1/"+d+" của "+a+" là bao nhiêu?",ans,
+      "Lấy "+a+" chia cho "+d+".","1/"+d+" của "+a+" là "+a+" : "+d+" = "+ans,
+      "Một phần "+d+" của "+a+" là bao nhiêu?");
+  }
+  if(kind==="time"){
+    a=rnd(1,4); ans=a*60;
+    return numQ("Đổi đơn vị thời gian:","",a+" giờ = ? phút",ans,
+      "1 giờ = 60 phút.",a+" giờ = "+ans+" phút",a+" giờ bằng bao nhiêu phút?",
+      function(v){return fmtNum(v)+" phút";},[60-a*60+30,-30,30,60]);
+  }
+  if(kind==="unitBig"){
+    if(Math.random()<0.5){ a=rnd(2,9); ans=a*1000;
+      return numQ("Đổi đơn vị khối lượng:","",a+" kg = ? g",ans,"1 kg = 1 000 g.",
+        a+" kg = "+fmtNum(ans)+" g",a+" ki lô gam bằng bao nhiêu gam?",
+        function(v){return fmtNum(v)+" g";},[-1000,1000,-100,100]);
+    }
+    a=rnd(2,8); ans=a*1000;
+    return numQ("Đổi đơn vị dung tích:","",a+" lít = ? ml",ans,"1 lít = 1 000 ml.",
+      a+" lít = "+fmtNum(ans)+" ml",a+" lít bằng bao nhiêu mi li lít?",
+      function(v){return fmtNum(v)+" ml";},[-1000,1000,-100,100]);
+  }
+  /* findX */
+  b=rnd(3,9); ans=rnd(12,60); a=b*ans;
+  return numQ("Tìm x:","","x × "+b+" = "+fmtNum(a),ans,
+    "Muốn tìm thừa số chưa biết, lấy tích chia cho thừa số đã biết: "+fmtNum(a)+" : "+b+".",
+    "x = "+fmtNum(a)+" : "+b+" = "+ans,"Tìm x: x nhân "+b+" bằng "+a,fmtNum);
+}
+function g3WordQ(lv){
+  var n1=pick(NAMES), it=pick(ITEMS), a,b,c,ans,story,hint,explain;
+  var kind=pick(lv===1?["times","reduce","share","groups"]
+    :lv===2?["buy","timeDur","twoStep","times"]
+    :["buyChange","original","twoStep","shareBig"]);
+  if(kind==="times"||kind==="reduce"){
+    a=rnd(6,28); b=rnd(3,9); ans=kind==="times"?a*b:a;
+    if(kind==="reduce"){ a=ans*b; }
+    story="🍎 "+n1+" có "+a+" "+it[0]+". Số "+it[0]+" của Lan "+(kind==="times"?"gấp "+b+" lần":"giảm đi "+b+" lần")+" so với "+n1+". Hỏi Lan có bao nhiêu "+it[0]+"?";
+    hint=kind==="times"?"Gấp "+b+" lần là nhân với "+b+".":"Giảm đi "+b+" lần là chia cho "+b+".";
+    explain=kind==="times"?a+" × "+b+" = "+ans:a+" : "+b+" = "+ans;
+  }else if(kind==="share"||kind==="shareBig"){
+    b=rnd(3,9); ans=lv===3?rnd(24,86):rnd(4,12); a=b*ans;
+    story="🍎 Có "+fmtNum(a)+" "+it[0]+" chia đều vào "+b+" hộp. Hỏi mỗi hộp có bao nhiêu "+it[0]+"?";
+    hint="Chia đều là phép chia: "+fmtNum(a)+" : "+b+".";
+    explain=fmtNum(a)+" : "+b+" = "+ans+" ("+it[0]+")";
+  }else if(kind==="groups"){
+    a=rnd(3,9); b=rnd(4,9); ans=a*b;
+    story="🍎 Mỗi hộp có "+b+" "+it[0]+". Hỏi "+a+" hộp như thế có tất cả bao nhiêu "+it[0]+"?";
+    hint="Mỗi hộp bằng nhau nên nhân: "+b+" × "+a+".";
+    explain=b+" × "+a+" = "+ans+" ("+it[0]+")";
+  }else if(kind==="buy"||kind==="buyChange"){
+    b=pick([4,5,6,8,9,12,15]); c=rnd(3,8); var cost=b*c;
+    if(kind==="buy"){ ans=cost;
+      story="💰 Một quyển vở giá "+b+" nghìn đồng. Mua "+c+" quyển vở như thế hết bao nhiêu nghìn đồng?";
+      hint="Lấy giá một quyển nhân số quyển."; explain=b+" × "+c+" = "+ans+" (nghìn đồng)";
+    }else{ a=pick([50,100,200]); if(cost>=a)a=200; ans=a-cost;
+      story="💰 "+n1+" có "+a+" nghìn đồng, mua "+c+" quyển vở, mỗi quyển "+b+" nghìn đồng. Hỏi "+n1+" còn lại bao nhiêu nghìn đồng?";
+      hint="Tính tiền vở trước: "+b+" × "+c+" = "+cost+", rồi lấy "+a+" trừ đi.";
+      explain=b+" × "+c+" = "+cost+"; "+a+" − "+cost+" = "+ans+" (nghìn đồng)";
+    }
+  }else if(kind==="timeDur"){
+    a=rnd(6,10); b=pick([15,20,30,40,45]); ans=60-b;
+    story="🕐 "+n1+" bắt đầu học lúc "+a+" giờ, đã học được "+b+" phút. Hỏi còn bao nhiêu phút nữa thì tới "+(a+1)+" giờ?";
+    hint="Một giờ có 60 phút, lấy 60 − "+b+".";
+    explain="60 − "+b+" = "+ans+" (phút)";
+  }else if(kind==="twoStep"){
+    a=rnd(4,9); b=rnd(5,9); c=rnd(6,28); ans=a*b+c;
+    story="🍎 Có "+a+" hộp, mỗi hộp "+b+" "+it[0]+", và còn "+c+" "+it[0]+" ở ngoài. Hỏi có tất cả bao nhiêu "+it[0]+"?";
+    hint="Tính trong hộp trước: "+b+" × "+a+", rồi cộng "+c+".";
+    explain=b+" × "+a+" + "+c+" = "+ans+" ("+it[0]+")";
+  }else{ /* original */
+    ans=rnd(35,120); b=rnd(15,60); a=ans-b;
+    story="🍎 Sau khi bán đi "+b+" "+it[0]+", cửa hàng còn "+a+" "+it[0]+". Hỏi lúc đầu cửa hàng có bao nhiêu "+it[0]+"?";
+    hint="Lúc đầu bằng số còn lại cộng số đã bán.";
+    explain=a+" + "+b+" = "+ans+" ("+it[0]+")";
+  }
+  return numQ("",story,"",ans,hint,explain,story.replace(/[^\p{L}\p{N}\s.,?]/gu,""),fmtNum);
+}
+function g3GeomQ(lv){
+  var kind=pick(lv===1?["angle","shapeName","periSquare"]
+    :lv===2?["periRect","areaRect","unit"]
+    :["areaSquare","missingSide","shaded"]);
+  var a,b,ans;
+  if(kind==="angle"){
+    return makeQ("Góc nào là góc vuông?","","",
+      textOptions("Góc tạo bởi hai cạnh của quyển vở",
+        ["Góc mở rất hẹp như đầu nhọn bút chì","Góc mở rộng hơn góc vuông","Góc tạo thành một đường thẳng"]),
+      "Góc vuông giống góc của quyển vở, viên gạch, khung cửa.",
+      "Góc của quyển vở là góc vuông","Góc nào là góc vuông?");
+  }
+  if(kind==="shapeName"){
+    return makeQ("Hình nào có 4 góc vuông và 4 cạnh bằng nhau?","","",
+      textOptions("Hình vuông",["Hình chữ nhật","Hình tam giác","Hình tròn"]),
+      "Hình vuông có 4 cạnh bằng nhau và 4 góc vuông.",
+      "Đó là hình vuông","Hình nào có bốn góc vuông và bốn cạnh bằng nhau?",
+      '<div class="big-letter">🟦</div>');
+  }
+  if(kind==="periSquare"||kind==="areaSquare"){
+    a=rnd(4,15); ans=kind==="periSquare"?a*4:a*a;
+    return numQ(kind==="periSquare"?"Tính chu vi hình vuông:":"Tính diện tích hình vuông:",
+      "Hình vuông có cạnh "+a+" cm.","",ans,
+      kind==="periSquare"?"Chu vi hình vuông = cạnh × 4.":"Diện tích hình vuông = cạnh × cạnh.",
+      kind==="periSquare"?a+" × 4 = "+ans+" (cm)":a+" × "+a+" = "+ans+" (cm²)",
+      "Hình vuông cạnh "+a+" xăng ti mét. Tính "+(kind==="periSquare"?"chu vi":"diện tích")+".",
+      function(v){return fmtNum(v)+(kind==="periSquare"?" cm":" cm²");});
+  }
+  if(kind==="periRect"||kind==="areaRect"){
+    a=rnd(7,18); b=rnd(3,Math.min(12,a-2)); ans=kind==="periRect"?(a+b)*2:a*b;
+    return numQ(kind==="periRect"?"Tính chu vi hình chữ nhật:":"Tính diện tích hình chữ nhật:",
+      "Hình chữ nhật dài "+a+" cm, rộng "+b+" cm.","",ans,
+      kind==="periRect"?"Chu vi = (dài + rộng) × 2.":"Diện tích = dài × rộng.",
+      kind==="periRect"?"("+a+" + "+b+") × 2 = "+ans+" (cm)":a+" × "+b+" = "+ans+" (cm²)",
+      "Hình chữ nhật dài "+a+" xăng ti mét, rộng "+b+" xăng ti mét.",
+      function(v){return fmtNum(v)+(kind==="periRect"?" cm":" cm²");});
+  }
+  if(kind==="unit"){
+    a=rnd(3,9); ans=a*100;
+    return numQ("Đổi đơn vị:","",a+" m = ? cm",ans,"1 m = 100 cm.",
+      a+" m = "+ans+" cm",a+" mét bằng bao nhiêu xăng ti mét?",
+      function(v){return fmtNum(v)+" cm";},[-100,100,-10,10]);
+  }
+  if(kind==="missingSide"){
+    b=rnd(3,9); ans=rnd(6,16); a=ans*b;
+    return numQ("Tìm chiều dài hình chữ nhật:",
+      "Hình chữ nhật có diện tích "+a+" cm², chiều rộng "+b+" cm. Chiều dài là bao nhiêu xăng-ti-mét?","",ans,
+      "Chiều dài = diện tích : chiều rộng = "+a+" : "+b+".",
+      a+" : "+b+" = "+ans+" (cm)",
+      "Diện tích "+a+" xăng ti mét vuông, rộng "+b+" xăng ti mét. Dài bao nhiêu?",
+      function(v){return fmtNum(v)+" cm";});
+  }
+  var total=pick([4,6,8]), shaded=rnd(1,total-1);
+  var visual='<div>'+repeatEmoji("🟦",shaded)+repeatEmoji("⬜",total-shaded)+'</div>';
+  return makeQ("Phần tô màu chiếm mấy phần của hình?","Hình được chia thành "+total+" phần bằng nhau, tô màu "+shaded+" phần.","",
+    fracOptions(shaded,total,[[total-shaded,total],[shaded,total+2],[1,total]]),
+    "Mẫu số là tổng số phần bằng nhau, tử số là số phần tô màu.",
+    "Phần tô màu là "+shaded+"/"+total+" của hình",
+    "Hình chia thành "+total+" phần bằng nhau, tô "+shaded+" phần. Phần tô màu chiếm mấy phần?",
+    visual);
+}
+
+/* ----- Toán lớp 4 ----- */
+function g4CalcQ(lv){
+  var kind=pick(lv===1?["place","million","addsubBig","fracCmpSame","unitTa"]
+    :lv===2?["mul2digit","divBig","average","fracAddSame"]
+    :["fracSimplify","fracDiff","averageMissing","unitTan","seconds"]);
+  var a,b,ans;
+  if(kind==="place"){
+    var digits=[rnd(1,9),rnd(0,9),rnd(0,9),rnd(0,9),rnd(0,9)];
+    var num=digits[0]*10000+digits[1]*1000+digits[2]*100+digits[3]*10+digits[4];
+    var places=[["hàng chục nghìn",digits[0]],["hàng nghìn",digits[1]],["hàng trăm",digits[2]],["hàng chục",digits[3]]];
+    var p=pick(places); ans=p[1];
+    return numQ("Chữ số ở "+p[0]+" của số "+fmtNum(num)+" là chữ số nào?","","",ans,
+      "Đọc số theo hàng: chục nghìn, nghìn, trăm, chục, đơn vị.",
+      "Số "+fmtNum(num)+" có chữ số "+ans+" ở "+p[0],
+      "Chữ số ở "+p[0]+" của số "+num+" là chữ số nào?",null,[-1,1,2,-2]);
+  }
+  if(kind==="million"){
+    var md=[rnd(1,9),rnd(0,9),rnd(0,9),rnd(0,9),rnd(0,9),rnd(0,9),rnd(0,9)];
+    var mnum=md[0]*1000000+md[1]*100000+md[2]*10000+md[3]*1000+md[4]*100+md[5]*10+md[6];
+    var mplaces=[["hàng triệu",md[0]],["hàng trăm nghìn",md[1]],["hàng chục nghìn",md[2]],["hàng nghìn",md[3]]];
+    var mp=pick(mplaces); ans=mp[1];
+    return numQ("Chữ số ở "+mp[0]+" của số "+fmtNum(mnum)+" là chữ số nào?","","",ans,
+      "Lớp triệu gồm hàng triệu; lớp nghìn gồm trăm nghìn, chục nghìn, nghìn.",
+      "Số "+fmtNum(mnum)+" có chữ số "+ans+" ở "+mp[0],
+      "Chữ số ở "+mp[0]+" của số "+mnum+" là chữ số nào?",null,[-1,1,2,-2]);
+  }
+  if(kind==="addsubBig"){
+    a=rnd(125000,680000); b=rnd(45000,Math.min(320000,950000-a)); ans=a+b;
+    if(Math.random()<0.5){ var t=ans; ans=a; a=t;
+      return numQ("Tính nào!","",fmtNum(a)+" − "+fmtNum(b)+" = ?",ans,
+        "Đặt tính thẳng hàng, trừ từ phải sang trái.",fmtNum(a)+" − "+fmtNum(b)+" = "+fmtNum(ans),
+        "Tính: "+a+" trừ "+b,fmtNum,[-1000,1000,-10000,10000]);
+    }
+    return numQ("Tính nào!","",fmtNum(a)+" + "+fmtNum(b)+" = ?",ans,
+      "Đặt tính thẳng hàng, cộng từ phải sang trái, nhớ số nhớ.",fmtNum(a)+" + "+fmtNum(b)+" = "+fmtNum(ans),
+      "Tính: "+a+" cộng "+b,fmtNum,[-1000,1000,-10000,10000]);
+  }
+  if(kind==="fracCmpSame"){
+    var d=pick([5,7,8,9,11]); a=rnd(1,d-2); b=a+rnd(1,d-a-1);
+    return makeQ("Phân số nào lớn hơn?","","",
+      fracOptions(b,d,[[a,d],[a,d+2],[b,d+3]]),
+      "Cùng mẫu số, tử số lớn hơn thì phân số lớn hơn.",
+      b+"/"+d+" lớn hơn "+a+"/"+d,"Phân số nào lớn hơn: "+a+" phần "+d+" hay "+b+" phần "+d+"?");
+  }
+  if(kind==="unitTa"||kind==="unitTan"){
+    a=rnd(2,9); ans=kind==="unitTa"?a*100:a*1000;
+    return numQ("Đổi đơn vị khối lượng:","",a+(kind==="unitTa"?" tạ = ? kg":" tấn = ? kg"),ans,
+      kind==="unitTa"?"1 tạ = 100 kg.":"1 tấn = 1 000 kg.",
+      a+(kind==="unitTa"?" tạ = ":" tấn = ")+fmtNum(ans)+" kg",
+      a+(kind==="unitTa"?" tạ":" tấn")+" bằng bao nhiêu ki lô gam?",
+      function(v){return fmtNum(v)+" kg";},kind==="unitTa"?[-100,100,-10,10]:[-1000,1000,-100,100]);
+  }
+  if(kind==="mul2digit"){
+    a=rnd(24,68); b=rnd(12,35); ans=a*b;
+    return numQ("Tính nào!","",a+" × "+b+" = ?",ans,
+      "Nhân với hàng đơn vị, nhân với hàng chục rồi cộng hai tích riêng.",
+      a+" × "+b+" = "+fmtNum(ans),"Tính: "+a+" nhân "+b,fmtNum,[-a,a,-10,10]);
+  }
+  if(kind==="divBig"){
+    b=rnd(12,28); ans=rnd(14,45); a=b*ans;
+    return numQ("Tính nào!","",fmtNum(a)+" : "+b+" = ?",ans,
+      "Chia lần lượt, kiểm tra lại bằng phép nhân.",
+      fmtNum(a)+" : "+b+" = "+ans,"Tính: "+a+" chia "+b,fmtNum);
+  }
+  if(kind==="average"){
+    var n=pick([2,3]); var vals=[]; var sum=0;
+    for(var i=0;i<n;i++){ var v=rnd(8,40); vals.push(v); sum+=v; }
+    if(sum%n!==0){ vals[n-1]+=n-(sum%n); sum+=n-(sum%n); }
+    ans=sum/n;
+    return numQ("Tìm trung bình cộng của các số:","",vals.join(", "),ans,
+      "Cộng tất cả rồi chia cho "+n+": ("+vals.join(" + ")+") : "+n+".",
+      "("+vals.join(" + ")+") : "+n+" = "+ans,
+      "Trung bình cộng của "+vals.join(", ")+" là bao nhiêu?");
+  }
+  if(kind==="fracAddSame"){
+    var d2=pick([7,8,9,11,12]); a=rnd(1,d2-3); b=rnd(1,d2-a-1); ans=a+b;
+    var sub=Math.random()<0.5;
+    if(sub){ var t2=ans; ans=a; a=t2; }
+    return makeQ("Tính phân số:","",fracText(a,d2)+(sub?" − ":" + ")+fracText(b,d2)+" = ?",
+      fracOptions(ans,d2,[[ans+1,d2],[Math.max(1,ans-1),d2],[ans,d2+2]]),
+      "Cùng mẫu số: giữ nguyên mẫu, "+(sub?"trừ":"cộng")+" tử số.",
+      a+"/"+d2+(sub?" − ":" + ")+b+"/"+d2+" = "+ans+"/"+d2,
+      "Tính: "+a+" phần "+d2+(sub?" trừ ":" cộng ")+b+" phần "+d2);
+  }
+  if(kind==="fracSimplify"){
+    var base=pick([[1,2],[2,3],[3,4],[2,5],[3,5],[4,7]]); var k=rnd(2,6);
+    a=base[0]*k; b=base[1]*k;
+    return makeQ("Rút gọn phân số "+a+"/"+b+" được phân số tối giản nào?","","",
+      fracOptions(base[0],base[1],[[base[0]+1,base[1]],[base[0],base[1]+1],[a,base[1]]]),
+      "Chia cả tử số và mẫu số cho "+k+".",
+      a+"/"+b+" = "+base[0]+"/"+base[1],
+      "Rút gọn phân số "+a+" phần "+b);
+  }
+  if(kind==="fracDiff"){
+    var pair=pick([[1,2,1,3,5,6],[1,2,1,4,3,4],[2,3,1,6,5,6],[3,4,1,8,7,8],[1,3,1,6,1,2]]);
+    return makeQ("Tính phân số:","",fracText(pair[0],pair[1])+" + "+fracText(pair[2],pair[3])+" = ?",
+      fracOptions(pair[4],pair[5],[[pair[0]+pair[2],pair[1]+pair[3]],[pair[4]-1,pair[5]],[pair[4],pair[5]+2]]),
+      "Quy đồng mẫu số trước rồi cộng tử số.",
+      pair[0]+"/"+pair[1]+" + "+pair[2]+"/"+pair[3]+" = "+pair[4]+"/"+pair[5],
+      "Tính: "+pair[0]+" phần "+pair[1]+" cộng "+pair[2]+" phần "+pair[3]);
+  }
+  if(kind==="averageMissing"){
+    ans=rnd(10,35); a=rnd(6,40); b=ans*2-a;
+    if(b<=0){ a=ans-3; b=ans+3; }
+    return numQ("Trung bình cộng của hai số là "+ans+". Một số là "+a+". Số còn lại là bao nhiêu?","","",b,
+      "Tổng hai số là "+ans+" × 2 = "+(ans*2)+", trừ đi "+a+".",
+      "Số còn lại là "+(ans*2)+" − "+a+" = "+b,
+      "Trung bình cộng của hai số là "+ans+", một số là "+a+". Số còn lại là bao nhiêu?");
+  }
+  a=rnd(2,6); ans=a*60;
+  return numQ("Đổi đơn vị thời gian:","",a+" phút = ? giây",ans,"1 phút = 60 giây.",
+    a+" phút = "+ans+" giây",a+" phút bằng bao nhiêu giây?",
+    function(v){return fmtNum(v)+" giây";},[-60,60,-30,30]);
+}
+function g4WordQ(lv){
+  var n1=pick(NAMES), a,b,c,ans,story,hint,explain;
+  var kind=pick(lv===1?["average","fracOf","money"]:lv===2?["sumDiff","fracOf","average3"]:["sumDiff","reverse","fracRemain"]);
+  if(kind==="average"||kind==="average3"){
+    var n=kind==="average"?2:3, vals=[],sum=0;
+    for(var i=0;i<n;i++){ var v=rnd(9,38); vals.push(v); sum+=v; }
+    if(sum%n!==0){ vals[n-1]+=n-(sum%n); sum+=n-(sum%n); }
+    ans=sum/n;
+    story="📚 "+n+" bạn đọc được lần lượt "+vals.join(", ")+" trang sách. Hỏi trung bình mỗi bạn đọc được bao nhiêu trang?";
+    hint="Cộng số trang của tất cả rồi chia cho "+n+".";
+    explain="("+vals.join(" + ")+") : "+n+" = "+ans+" (trang)";
+  }else if(kind==="fracOf"||kind==="fracRemain"){
+    var d=pick([3,4,5,6]), num=rnd(1,d-1); var unit=rnd(6,20); a=d*unit;
+    var part=num*unit; ans=kind==="fracOf"?part:a-part;
+    story="🍎 Một cửa hàng có "+a+" kg táo. Buổi sáng bán được "+num+"/"+d+" số táo đó. Hỏi "+(kind==="fracOf"?"buổi sáng cửa hàng bán được bao nhiêu ki-lô-gam táo?":"cửa hàng còn lại bao nhiêu ki-lô-gam táo?");
+    hint="Tìm "+num+"/"+d+" của "+a+": lấy "+a+" : "+d+" × "+num+" = "+part+(kind==="fracRemain"?", rồi lấy "+a+" trừ đi.":".");
+    explain=a+" : "+d+" × "+num+" = "+part+(kind==="fracRemain"?"; "+a+" − "+part+" = "+ans:"")+" (kg)";
+  }else if(kind==="money"){
+    b=pick([15,18,24,25,32,45]); c=rnd(3,8); ans=b*c;
+    story="💰 Một hộp bút giá "+b+" nghìn đồng. Mua "+c+" hộp như thế hết bao nhiêu nghìn đồng?";
+    hint="Lấy giá một hộp nhân số hộp.";
+    explain=b+" × "+c+" = "+fmtNum(ans)+" (nghìn đồng)";
+  }else if(kind==="sumDiff"){
+    ans=rnd(28,90); b=rnd(8,40); a=ans+b; var sum2=a+b, diff=a-b;
+    story="🍎 Hai lớp trồng được tất cả "+sum2+" cây. Lớp 4A trồng nhiều hơn lớp 4B "+diff+" cây. Hỏi lớp 4B trồng được bao nhiêu cây?";
+    hint="Số bé = (tổng − hiệu) : 2 = ("+sum2+" − "+diff+") : 2.";
+    explain="("+sum2+" − "+diff+") : 2 = "+ans+" (cây)"; ans=ans;
+  }else{ /* reverse */
+    ans=rnd(45,140); b=rnd(18,60); c=rnd(10,45); a=ans-b+c;
+    story="📚 Sau khi mượn thêm "+b+" quyển sách và trả đi "+c+" quyển, thư viện lớp có "+a+" quyển. Hỏi lúc đầu thư viện lớp có bao nhiêu quyển sách?";
+    hint="Làm ngược lại: lấy "+a+" cộng "+c+" rồi trừ "+b+".";
+    explain=a+" + "+c+" − "+b+" = "+ans+" (quyển)";
+  }
+  return numQ("",story,"",ans,hint,explain,story.replace(/[^\p{L}\p{N}\s.,?\/]/gu,""),fmtNum);
+}
+function g4GeomQ(lv){
+  var kind=pick(lv===1?["angleType","periRhombus"]:lv===2?["areaPara","chart"]:["missingPara","chartDiff","angleType"]);
+  var a,b,ans;
+  if(kind==="angleType"){
+    var items=[
+      ["Góc bé hơn góc vuông được gọi là góc gì?","Góc nhọn",["Góc tù","Góc bẹt","Góc vuông"]],
+      ["Góc lớn hơn góc vuông nhưng bé hơn góc bẹt được gọi là góc gì?","Góc tù",["Góc nhọn","Góc vuông","Góc bẹt"]],
+      ["Góc tạo thành một đường thẳng được gọi là góc gì?","Góc bẹt",["Góc nhọn","Góc tù","Góc vuông"]]
+    ];
+    var it=pick(items);
+    return makeQ(it[0],"","",textOptions(it[1],it[2]),
+      "So sánh với góc vuông của quyển vở: bé hơn là nhọn, lớn hơn là tù.",
+      "Đó là "+it[1].toLowerCase(),it[0]);
+  }
+  if(kind==="periRhombus"){
+    a=rnd(5,18); ans=a*4;
+    return numQ("Tính chu vi hình thoi:","Hình thoi có cạnh "+a+" cm.","",ans,
+      "Hình thoi có 4 cạnh bằng nhau: chu vi = cạnh × 4.",
+      a+" × 4 = "+ans+" (cm)","Hình thoi cạnh "+a+" xăng ti mét, chu vi bao nhiêu?",
+      function(v){return fmtNum(v)+" cm";});
+  }
+  if(kind==="areaPara"||kind==="missingPara"){
+    a=rnd(7,20); b=rnd(4,12); ans=a*b;
+    if(kind==="areaPara")
+      return numQ("Tính diện tích hình bình hành:",
+        "Hình bình hành có độ dài đáy "+a+" cm, chiều cao "+b+" cm.","",ans,
+        "Diện tích hình bình hành = đáy × chiều cao.",
+        a+" × "+b+" = "+ans+" (cm²)","Đáy "+a+" xăng ti mét, chiều cao "+b+" xăng ti mét.",
+        function(v){return fmtNum(v)+" cm²";});
+    return numQ("Tìm độ dài đáy hình bình hành:",
+      "Hình bình hành có diện tích "+ans+" cm², chiều cao "+b+" cm. Độ dài đáy là bao nhiêu xăng-ti-mét?","",a,
+      "Đáy = diện tích : chiều cao = "+ans+" : "+b+".",
+      ans+" : "+b+" = "+a+" (cm)","Diện tích "+ans+", chiều cao "+b+". Đáy bao nhiêu?",
+      function(v){return fmtNum(v)+" cm";});
+  }
+  var labels=["Lớp 4A","Lớp 4B","Lớp 4C","Lớp 4D"];
+  var values=[rnd(18,42),rnd(18,42),rnd(18,42),rnd(18,42)];
+  var maxI=values.indexOf(Math.max.apply(null,values));
+  if(kind==="chart"){
+    return makeQ("Biểu đồ cột cho biết số cây mỗi lớp trồng được. Lớp nào trồng được nhiều cây nhất?",
+      "","",""+""=== ""?textOptions(labels[maxI],labels.filter(function(l){return l!==labels[maxI];})):null,
+      "Cột cao nhất là lớp trồng nhiều cây nhất.",
+      labels[maxI]+" trồng nhiều nhất: "+values[maxI]+" cây",
+      "Lớp nào trồng được nhiều cây nhất?",chartHtml(labels,values));
+  }
+  var minI=values.indexOf(Math.min.apply(null,values));
+  ans=values[maxI]-values[minI];
+  return makeQ("Biểu đồ cột cho biết số cây mỗi lớp trồng được. Lớp trồng nhiều nhất hơn lớp trồng ít nhất bao nhiêu cây?",
+    "","",valOptions(ans,nearWrongs(ans),function(v){return fmtNum(v)+" cây";}),
+    "Đọc số trên cột cao nhất và cột thấp nhất rồi trừ nhau.",
+    values[maxI]+" − "+values[minI]+" = "+ans+" (cây)",
+    "Lớp trồng nhiều nhất hơn lớp trồng ít nhất bao nhiêu cây?",chartHtml(labels,values));
+}
+
+/* ----- Toán lớp 5 ----- */
+function g5CalcQ(lv){
+  var kind=pick(lv===1?["decAddSub","percentSimple","fracToDec"]
+    :lv===2?["decMulNat","decDivNat","percentOf","speed"]
+    :["decMulDec","ratio","volumeUnit","percentFind"]);
+  var a,b,ans;
+  if(kind==="decAddSub"){
+    a=rnd(125,685)/100; b=rnd(75,420)/100; ans=Math.round((a+b)*100)/100;
+    var sub=Math.random()<0.5;
+    if(sub){ var t=ans; ans=a; a=t; }
+    return numQ("Tính số thập phân:","",fmtDec(a)+(sub?" − ":" + ")+fmtDec(b)+" = ?",ans,
+      "Đặt dấu phẩy thẳng cột, tính như số tự nhiên.",
+      fmtDec(a)+(sub?" − ":" + ")+fmtDec(b)+" = "+fmtDec(ans),
+      "Tính: "+fmtDec(a).replace(","," phẩy ")+(sub?" trừ ":" cộng ")+fmtDec(b).replace(","," phẩy "),
+      fmtDec,[-0.1,0.1,-1,1,-0.01,0.01]);
+  }
+  if(kind==="percentSimple"||kind==="percentOf"||kind==="percentFind"){
+    var p=pick([10,20,25,40,50,60,75,80]);
+    if(kind==="percentFind"){ ans=rnd(80,400); a=ans*p/100;
+      if(a%1!==0){ ans=200; a=200*p/100; }
+      return numQ("Tìm một số biết "+p+"% của nó là "+fmtNum(a)+". Số đó là bao nhiêu?","","",ans,
+        "Lấy "+fmtNum(a)+" : "+p+" × 100.",
+        fmtNum(a)+" : "+p+" × 100 = "+fmtNum(ans),
+        p+" phần trăm của một số là "+a+". Số đó là bao nhiêu?",fmtNum,
+        [-20,20,-10,10]);
+    }
+    a=pick([80,120,150,200,240,300,400,500]); ans=a*p/100;
+    return numQ("Tìm "+p+"% của "+fmtNum(a)+":","","",ans,
+      "Lấy "+fmtNum(a)+" × "+p+" : 100.",
+      p+"% của "+fmtNum(a)+" là "+fmtNum(ans),
+      "Tìm "+p+" phần trăm của "+a,fmtNum,[-10,10,-5,5]);
+  }
+  if(kind==="fracToDec"){
+    var pair=pick([[1,2,0.5],[1,4,0.25],[3,4,0.75],[1,5,0.2],[2,5,0.4],[3,5,0.6],[4,5,0.8],[1,10,0.1]]);
+    return makeQ("Phân số "+pair[0]+"/"+pair[1]+" viết dưới dạng số thập phân là:","","",
+      valOptions(pair[2],[pair[2]+0.1,pair[2]-0.1,pair[2]+0.25],fmtDec),
+      "Lấy tử số chia cho mẫu số: "+pair[0]+" : "+pair[1]+".",
+      pair[0]+"/"+pair[1]+" = "+fmtDec(pair[2]),
+      pair[0]+" phần "+pair[1]+" viết dưới dạng số thập phân là bao nhiêu?");
+  }
+  if(kind==="decMulNat"||kind==="decDivNat"){
+    if(kind==="decMulNat"){ a=rnd(125,685)/100; b=rnd(3,9); ans=Math.round(a*b*100)/100;
+      return numQ("Tính số thập phân:","",fmtDec(a)+" × "+b+" = ?",ans,
+        "Nhân như số tự nhiên, đếm chữ số ở phần thập phân để đặt dấu phẩy.",
+        fmtDec(a)+" × "+b+" = "+fmtDec(ans),
+        "Tính: "+fmtDec(a).replace(","," phẩy ")+" nhân "+b,fmtDec,[-0.1,0.1,-1,1]);
+    }
+    b=rnd(3,9); ans=rnd(125,685)/100; a=Math.round(ans*b*100)/100;
+    return numQ("Tính số thập phân:","",fmtDec(a)+" : "+b+" = ?",ans,
+      "Chia như số tự nhiên, đặt dấu phẩy ở thương khi bắt đầu chia phần thập phân.",
+      fmtDec(a)+" : "+b+" = "+fmtDec(ans),
+      "Tính: "+fmtDec(a).replace(","," phẩy ")+" chia "+b,fmtDec,[-0.1,0.1,-1,1]);
+  }
+  if(kind==="speed"){
+    b=rnd(2,6); ans=pick([12,15,18,24,30,36,40,45,50,60]); a=ans*b;
+    if(Math.random()<0.5)
+      return numQ("Một xe đi "+fmtNum(a)+" km trong "+b+" giờ. Vận tốc của xe là bao nhiêu ki-lô-mét trên giờ?","","",ans,
+        "Vận tốc = quãng đường : thời gian = "+fmtNum(a)+" : "+b+".",
+        fmtNum(a)+" : "+b+" = "+ans+" (km/giờ)",
+        "Xe đi "+a+" ki lô mét trong "+b+" giờ. Vận tốc bao nhiêu?",
+        function(v){return fmtNum(v)+" km/giờ";});
+    return numQ("Một xe đi với vận tốc "+ans+" km/giờ trong "+b+" giờ. Xe đi được bao nhiêu ki-lô-mét?","","",a,
+      "Quãng đường = vận tốc × thời gian = "+ans+" × "+b+".",
+      ans+" × "+b+" = "+fmtNum(a)+" (km)",
+      "Vận tốc "+ans+" ki lô mét trên giờ, đi "+b+" giờ. Quãng đường bao nhiêu?",
+      function(v){return fmtNum(v)+" km";},[-ans,ans,-10,10]);
+  }
+  if(kind==="decMulDec"){
+    a=pick([1.2,1.5,2.4,2.5,3.2,4.5,0.8,0.6]); b=pick([0.5,1.5,2.5,0.4,1.2,2]);
+    ans=Math.round(a*b*100)/100;
+    return numQ("Tính số thập phân:","",fmtDec(a)+" × "+fmtDec(b)+" = ?",ans,
+      "Nhân như số tự nhiên, đếm tổng chữ số ở phần thập phân của hai số.",
+      fmtDec(a)+" × "+fmtDec(b)+" = "+fmtDec(ans),
+      "Tính: "+fmtDec(a).replace(","," phẩy ")+" nhân "+fmtDec(b).replace(","," phẩy "),
+      fmtDec,[-0.1,0.1,-0.5,0.5]);
+  }
+  if(kind==="ratio"){
+    var r1=rnd(2,7), r2=rnd(2,9); if(r1===r2)r2++;
+    var unit=rnd(4,18); a=r1*unit; b=r2*unit; ans=a+b;
+    return numQ("Hai số có tỉ số "+r1+" : "+r2+". Số bé là "+a+". Tổng của hai số là bao nhiêu?","","",ans,
+      "Một phần là "+a+" : "+r1+" = "+unit+"; số lớn là "+unit+" × "+r2+" = "+b+"; cộng hai số.",
+      "Số lớn là "+b+", tổng là "+a+" + "+b+" = "+ans,
+      "Tỉ số "+r1+" trên "+r2+", số bé là "+a+". Tổng hai số là bao nhiêu?",fmtNum);
+  }
+  a=rnd(2,9); ans=a*1000;
+  return numQ("Đổi đơn vị thể tích:","",a+" m³ = ? dm³",ans,"1 m³ = 1 000 dm³.",
+    a+" m³ = "+fmtNum(ans)+" dm³",a+" mét khối bằng bao nhiêu đề xi mét khối?",
+    function(v){return fmtNum(v)+" dm³";},[-1000,1000,-100,100]);
+}
+function g5WordQ(lv){
+  var n1=pick(NAMES), a,b,c,ans,story,hint,explain;
+  var kind=pick(lv===1?["percentClass","speed","money"]:lv===2?["discount","ratioShare","speed"]:["meet","discount","ratioShare","percentUp"]);
+  if(kind==="percentClass"){
+    a=pick([30,40,50,60]); var p=pick([40,50,60,70,80]); ans=a*p/100;
+    story="🎒 Lớp 5A có "+a+" học sinh, trong đó "+p+"% là học sinh nữ. Hỏi lớp 5A có bao nhiêu học sinh nữ?";
+    hint="Tìm "+p+"% của "+a+": lấy "+a+" × "+p+" : 100.";
+    explain=a+" × "+p+" : 100 = "+ans+" (học sinh)";
+  }else if(kind==="speed"){
+    b=pick([24,30,36,40,45,50,60]); c=rnd(2,5); ans=b*c;
+    story="🚲 "+n1+" đi xe với vận tốc "+b+" km/giờ trong "+c+" giờ. Hỏi "+n1+" đi được bao nhiêu ki-lô-mét?";
+    hint="Quãng đường = vận tốc × thời gian.";
+    explain=b+" × "+c+" = "+fmtNum(ans)+" (km)";
+  }else if(kind==="money"){
+    b=pick([25,35,45,60,75,90]); c=rnd(3,8); ans=b*c;
+    story="💰 Một bộ đồ dùng học tập giá "+b+" nghìn đồng. Mua "+c+" bộ như thế hết bao nhiêu nghìn đồng?";
+    hint="Lấy giá một bộ nhân số bộ.";
+    explain=b+" × "+c+" = "+fmtNum(ans)+" (nghìn đồng)";
+  }else if(kind==="discount"||kind==="percentUp"){
+    a=pick([200,250,300,400,500,600,800]); var p2=pick([10,15,20,25,30]);
+    var change=a*p2/100; ans=kind==="discount"?a-change:a+change;
+    story=kind==="discount"
+      ?"🏷️ Một chiếc cặp giá "+fmtNum(a)+" nghìn đồng, được giảm giá "+p2+"%. Hỏi sau khi giảm, chiếc cặp giá bao nhiêu nghìn đồng?"
+      :"🌱 Một vườn cây có "+fmtNum(a)+" cây. Sau một năm, số cây tăng thêm "+p2+"%. Hỏi vườn có tất cả bao nhiêu cây?";
+    hint="Tính "+p2+"% của "+fmtNum(a)+" là "+fmtNum(change)+", rồi "+(kind==="discount"?"trừ đi.":"cộng thêm.");
+    explain=p2+"% của "+fmtNum(a)+" là "+fmtNum(change)+"; kết quả là "+fmtNum(ans);
+  }else if(kind==="ratioShare"){
+    var r1=rnd(2,6), r2=rnd(3,8); if(r1===r2)r2++;
+    var unit=rnd(5,20); a=(r1+r2)*unit; ans=r1*unit;
+    story="🍬 Có "+a+" viên kẹo chia cho hai bạn theo tỉ số "+r1+" : "+r2+". Hỏi bạn thứ nhất được bao nhiêu viên kẹo?";
+    hint="Tổng số phần là "+(r1+r2)+"; một phần là "+a+" : "+(r1+r2)+" = "+unit+"; bạn thứ nhất được "+r1+" phần.";
+    explain=a+" : "+(r1+r2)+" × "+r1+" = "+ans+" (viên kẹo)";
+  }else{ /* meet */
+    var v1=pick([35,40,45,50]), v2=pick([30,35,40,45]); c=rnd(2,4);
+    ans=(v1+v2)*c;
+    story="🚗 Hai ô tô đi ngược chiều nhau, một xe với vận tốc "+v1+" km/giờ, xe kia "+v2+" km/giờ. Sau "+c+" giờ hai xe gặp nhau. Hỏi quãng đường giữa hai xe lúc đầu dài bao nhiêu ki-lô-mét?";
+    hint="Mỗi giờ hai xe gần nhau thêm "+(v1+v2)+" km; nhân với "+c+" giờ.";
+    explain="("+v1+" + "+v2+") × "+c+" = "+fmtNum(ans)+" (km)";
+  }
+  return numQ("",story,"",ans,hint,explain,story.replace(/[^\p{L}\p{N}\s.,?%\/]/gu,""),fmtNum);
+}
+function g5GeomQ(lv){
+  var kind=pick(lv===1?["triangle","circlePeri"]:lv===2?["trapezoid","circleArea"]:["cubeVol","boxVol","boxSurface"]);
+  var a,b,c,ans;
+  if(kind==="triangle"){
+    a=rnd(6,20); b=rnd(4,16); if((a*b)%2!==0)b++;
+    ans=a*b/2;
+    return numQ("Tính diện tích hình tam giác:",
+      "Hình tam giác có độ dài đáy "+a+" cm, chiều cao "+b+" cm.","",ans,
+      "Diện tích tam giác = đáy × chiều cao : 2.",
+      a+" × "+b+" : 2 = "+ans+" (cm²)","Đáy "+a+", chiều cao "+b+" xăng ti mét.",
+      function(v){return fmtNum(v)+" cm²";});
+  }
+  if(kind==="circlePeri"||kind==="circleArea"){
+    a=rnd(3,15);
+    if(kind==="circlePeri"){ ans=Math.round(3.14*a*2*100)/100;
+      return numQ("Tính chu vi hình tròn:","Hình tròn có bán kính "+a+" cm. (Lấy 3,14)","",ans,
+        "Chu vi = 3,14 × bán kính × 2.",
+        "3,14 × "+a+" × 2 = "+fmtDec(ans)+" (cm)","Bán kính "+a+" xăng ti mét, chu vi hình tròn bao nhiêu?",
+        function(v){return fmtDec(v)+" cm";},[-3.14,3.14,-1,1]);
+    }
+    ans=Math.round(3.14*a*a*100)/100;
+    return numQ("Tính diện tích hình tròn:","Hình tròn có bán kính "+a+" cm. (Lấy 3,14)","",ans,
+      "Diện tích = 3,14 × bán kính × bán kính.",
+      "3,14 × "+a+" × "+a+" = "+fmtDec(ans)+" (cm²)","Bán kính "+a+" xăng ti mét, diện tích hình tròn bao nhiêu?",
+      function(v){return fmtDec(v)+" cm²";},[-3.14,3.14,-10,10]);
+  }
+  if(kind==="trapezoid"){
+    a=rnd(10,22); b=rnd(5,a-3); c=rnd(4,14); if(((a+b)*c)%2!==0)c++;
+    ans=(a+b)*c/2;
+    return numQ("Tính diện tích hình thang:",
+      "Hình thang có đáy lớn "+a+" cm, đáy bé "+b+" cm, chiều cao "+c+" cm.","",ans,
+      "Diện tích hình thang = (đáy lớn + đáy bé) × chiều cao : 2.",
+      "("+a+" + "+b+") × "+c+" : 2 = "+ans+" (cm²)",
+      "Đáy lớn "+a+", đáy bé "+b+", chiều cao "+c+" xăng ti mét.",
+      function(v){return fmtNum(v)+" cm²";});
+  }
+  if(kind==="cubeVol"){
+    a=rnd(3,12); ans=a*a*a;
+    return numQ("Tính thể tích hình lập phương:","Hình lập phương có cạnh "+a+" cm.","",ans,
+      "Thể tích = cạnh × cạnh × cạnh.",
+      a+" × "+a+" × "+a+" = "+fmtNum(ans)+" (cm³)","Cạnh "+a+" xăng ti mét, thể tích bao nhiêu?",
+      function(v){return fmtNum(v)+" cm³";},[-a*a,a*a,-10,10]);
+  }
+  a=rnd(6,15); b=rnd(4,10); c=rnd(3,9);
+  if(kind==="boxVol"){ ans=a*b*c;
+    return numQ("Tính thể tích hình hộp chữ nhật:",
+      "Hình hộp chữ nhật dài "+a+" cm, rộng "+b+" cm, cao "+c+" cm.","",ans,
+      "Thể tích = dài × rộng × cao.",
+      a+" × "+b+" × "+c+" = "+fmtNum(ans)+" (cm³)",
+      "Dài "+a+", rộng "+b+", cao "+c+" xăng ti mét.",
+      function(v){return fmtNum(v)+" cm³";},[-a*b,a*b,-10,10]);
+  }
+  ans=(a+b)*2*c;
+  return numQ("Tính diện tích xung quanh hình hộp chữ nhật:",
+    "Hình hộp chữ nhật dài "+a+" cm, rộng "+b+" cm, cao "+c+" cm.","",ans,
+    "Diện tích xung quanh = chu vi đáy × chiều cao = ("+a+" + "+b+") × 2 × "+c+".",
+    "("+a+" + "+b+") × 2 × "+c+" = "+fmtNum(ans)+" (cm²)",
+    "Dài "+a+", rộng "+b+", cao "+c+" xăng ti mét.",
+    function(v){return fmtNum(v)+" cm²";});
+}
+
+/* ----- Tiếng Việt và đọc hiểu lớp 1, 3, 4, 5 -----
+   Mỗi mục: [cấp độ, câu hỏi, đáp án đúng, [đáp án sai], gợi ý, giải thích] */
+var GRADE_VIET={
+  lop1:[
+    [1,"Tiếng nào bắt đầu bằng âm “b”?","ba",["ma","ca","ta"],"Đọc từng tiếng, nghe âm đầu tiên.","“ba” bắt đầu bằng âm b."],
+    [1,"Hình 🐱 là con gì? Chọn tiếng đúng:","mèo",["meo","mẹo","méo"],"Con mèo kêu meo meo, tên nó có dấu huyền.","Hình là con mèo."],
+    [1,"Tiếng “cá” gồm âm đầu và vần nào?","c + á",["c + a","ca + á","k + á"],"Tách tiếng cá thành âm đầu c và vần á.","cá = c + á."],
+    [1,"Chọn tiếng đúng với hình 🍎:","táo",["tao","tào","tảo"],"Quả táo có dấu sắc.","Hình là quả táo."],
+    [2,"Ghép vần: b + an = ?","ban",["bàn","bán","bạn"],"Ghép âm b với vần an, không thêm dấu thanh.","b + an = ban."],
+    [2,"Tiếng nào có vần “ai”?","mai",["mua","meo","mưa"],"Đọc tiếng mai: m + ai.","“mai” có vần ai."],
+    [2,"Chọn từ đúng: Em đi ___ .","học",["hóc","họp","học bài tập"],"Em đi học mỗi sáng.","Em đi học."],
+    [2,"Tiếng nào khác vần với ba tiếng còn lại?","cơm",["ba","ca","ma"],"Ba, ca, ma cùng vần a.","“cơm” có vần ơm, khác hẳn."],
+    [3,"Câu nào viết đúng?","Em đi học.",["em đi học.","Em đi học?","Em đi học,"],"Đầu câu viết hoa, cuối câu kể có dấu chấm.","“Em đi học.” viết đúng."],
+    [3,"Cuối câu hỏi dùng dấu gì?","Dấu chấm hỏi (?)",["Dấu chấm (.)","Dấu phẩy (,)","Dấu chấm than (!)"],"Câu hỏi kết thúc bằng dấu chấm hỏi.","Câu hỏi dùng dấu ?."],
+    [3,"Chọn từ đúng: Trời mưa, em mặc áo ___ .","mưa",["len","dài","ấm"],"Trời mưa mặc áo mưa.","Trời mưa, em mặc áo mưa."],
+    [3,"Câu nào là câu hỏi?","Em đi đâu?",["Em đi học.","Em rất vui.","Mẹ nấu cơm."],"Câu hỏi thường có từ đâu, gì, nào và dấu ?.","“Em đi đâu?” là câu hỏi."]
+  ],
+  lop3:[
+    [1,"Từ nào là từ chỉ sự vật?","quyển sách",["đọc","mới","chạy"],"Sự vật là người, con vật, đồ vật.","“quyển sách” chỉ sự vật."],
+    [1,"Từ nào là từ chỉ hoạt động?","tưới cây",["bông hoa","xanh","cái bình"],"Hoạt động là việc làm.","“tưới cây” chỉ hoạt động."],
+    [1,"Từ nào là từ chỉ đặc điểm?","cao lớn",["cây bàng","trồng","sân trường"],"Đặc điểm cho biết thế nào.","“cao lớn” chỉ đặc điểm."],
+    [1,"Trong câu “Chú mèo nằm ngủ”, từ chỉ hoạt động là:","nằm ngủ",["chú mèo","chú","mèo"],"Mèo đang làm gì?","Hoạt động là “nằm ngủ”."],
+    [2,"Câu nào có hình ảnh so sánh?","Mắt em sáng như sao.",["Em đi học sớm.","Mẹ nấu cơm ngon.","Trời hôm nay nắng."],"So sánh thường dùng từ như, là, tựa.","“sáng như sao” là so sánh."],
+    [2,"“Tiếng suối trong như tiếng hát” so sánh tiếng suối với gì?","Tiếng hát",["Dòng nước","Ngọn núi","Cánh rừng"],"Tìm từ sau chữ “như”.","Tiếng suối được so sánh với tiếng hát."],
+    [2,"Câu nào là câu hỏi?","Bạn đi đâu đấy?",["Bạn đi học.","Bạn rất chăm chỉ.","Hãy đi học đi."],"Câu hỏi có dấu ? ở cuối.","“Bạn đi đâu đấy?” là câu hỏi."],
+    [2,"Từ nào gần nghĩa với “chăm chỉ”?","siêng năng",["lười biếng","chậm chạp","yếu ớt"],"Gần nghĩa là nghĩa giống nhau.","Chăm chỉ gần nghĩa với siêng năng."],
+    [3,"Câu nào dùng dấu phẩy đúng?","Em quét nhà, tưới hoa và học bài.",["Em quét nhà tưới hoa, và học bài.","Em, quét nhà tưới hoa và học bài.","Em quét, nhà tưới hoa và học bài."],"Dấu phẩy ngăn cách các việc được kể.","Dấu phẩy đặt sau “quét nhà”."],
+    [3,"Chọn từ viết đúng chính tả: Con ___ bơi dưới ao.","cá",["ká","cạ","cả"],"“Cá” viết bằng c, dấu sắc.","Viết đúng là “con cá”."],
+    [3,"Từ nào trái nghĩa với “dũng cảm”?","nhút nhát",["gan dạ","mạnh mẽ","khỏe mạnh"],"Trái nghĩa là ngược hẳn nhau.","Dũng cảm trái nghĩa với nhút nhát."],
+    [3,"Trong câu “Bông hoa hồng nở đỏ rực”, từ chỉ đặc điểm là:","đỏ rực",["bông hoa","nở","hoa hồng"],"Đặc điểm cho biết hoa thế nào.","Đặc điểm là “đỏ rực”."],
+    [2,"Từ nào là từ chỉ tính chất?","hiền lành",["con mèo","chạy nhảy","sân trường"],"Tính chất cho biết người/vật thế nào.","“hiền lành” chỉ tính chất."]
+  ],
+  lop4:[
+    [1,"Từ nào là danh từ?","sân trường",["chạy nhảy","xanh mát","vui vẻ"],"Danh từ chỉ người, sự vật, địa điểm.","“sân trường” là danh từ."],
+    [1,"Từ nào là động từ?","đọc sách",["quyển sách","mới tinh","thư viện"],"Động từ chỉ hoạt động, trạng thái.","“đọc sách” là động từ."],
+    [1,"Từ nào là tính từ?","hiền lành",["bà ngoại","kể chuyện","câu chuyện"],"Tính từ chỉ đặc điểm, tính chất.","“hiền lành” là tính từ."],
+    [1,"Trong câu “Các bạn học sinh đang trồng cây”, động từ là:","trồng",["học sinh","cây","các bạn"],"Các bạn đang làm gì?","Động từ là “trồng”."],
+    [2,"Chủ ngữ trong câu “Chú chim sâu / đang bắt sâu” là:","Chú chim sâu",["đang bắt sâu","bắt sâu","sâu"],"Chủ ngữ trả lời câu hỏi ai/con gì.","Chủ ngữ là “Chú chim sâu”."],
+    [2,"Vị ngữ trong câu “Mẹ em / nấu cơm rất ngon” là:","nấu cơm rất ngon",["Mẹ em","mẹ","em"],"Vị ngữ trả lời câu hỏi làm gì/thế nào.","Vị ngữ là “nấu cơm rất ngon”."],
+    [2,"Câu nào là câu khiến?","Hãy giữ vệ sinh lớp học!",["Lớp học rất sạch.","Bạn có đi học không?","Ôi, lớp đẹp quá!"],"Câu khiến dùng để yêu cầu, đề nghị.","“Hãy giữ vệ sinh lớp học!” là câu khiến."],
+    [2,"Câu nào là câu cảm?","Ôi, bông hoa đẹp quá!",["Bông hoa màu đỏ.","Hoa nở vào mùa xuân.","Bạn thích hoa không?"],"Câu cảm bộc lộ cảm xúc, thường có dấu !","“Ôi, bông hoa đẹp quá!” là câu cảm."],
+    [3,"Dấu ngoặc kép trong câu: Cô nói: “Các em hãy đọc bài.” dùng để làm gì?","Đánh dấu lời nói trực tiếp",["Đánh dấu câu hỏi","Ngăn cách các ý","Kết thúc câu"],"Lời nói của cô được đặt trong ngoặc kép.","Ngoặc kép đánh dấu lời nói trực tiếp."],
+    [3,"Từ nào gần nghĩa với “bao la”?","rộng lớn",["chật hẹp","nhỏ bé","gần gũi"],"Bao la chỉ sự rộng lớn mênh mông.","Bao la gần nghĩa với rộng lớn."],
+    [3,"Từ nào là tính từ trong câu “Dòng sông hiền hòa chảy qua làng”?","hiền hòa",["dòng sông","chảy","ngôi làng"],"Tính từ chỉ đặc điểm của dòng sông.","Tính từ là “hiền hòa”."],
+    [3,"Chủ ngữ trong câu “Những cánh đồng lúa / chín vàng” là:","Những cánh đồng lúa",["chín vàng","cánh đồng","lúa"],"Cái gì chín vàng?","Chủ ngữ là “Những cánh đồng lúa”."],
+    [3,"Trạng ngữ trong câu “Sáng nay, em dậy sớm tập thể dục” là:","Sáng nay",["em","dậy sớm","tập thể dục"],"Trạng ngữ chỉ thời gian, nơi chốn hoặc nguyên nhân của sự việc.","Trạng ngữ chỉ thời gian là “Sáng nay”."],
+    [2,"Trạng ngữ trong câu “Trên sân trường, các bạn đang chơi bóng” chỉ điều gì?","Nơi chốn",["Thời gian","Nguyên nhân","Mục đích"],"“Trên sân trường” cho biết nơi diễn ra sự việc.","Trạng ngữ này chỉ nơi chốn."]
+  ],
+  lop5:[
+    [1,"Từ nào gần nghĩa với “hòa bình”?","thanh bình",["chiến tranh","ồn ào","náo nhiệt"],"Gần nghĩa là nghĩa giống nhau.","Hòa bình gần nghĩa với thanh bình."],
+    [1,"Từ nào trái nghĩa với “siêng năng”?","lười biếng",["chăm chỉ","cần cù","nhanh nhẹn"],"Trái nghĩa là ngược hẳn nhau.","Siêng năng trái nghĩa với lười biếng."],
+    [1,"Từ “đẹp” gần nghĩa với từ nào?","xinh",["xấu","gầy","nhỏ"],"Đẹp và xinh có nghĩa gần nhau.","Đẹp gần nghĩa với xinh."],
+    [1,"Cặp từ nào là cặp từ trái nghĩa?","cao – thấp",["to – lớn","nhanh – mau","vui – mừng"],"Trái nghĩa là ngược nhau.","Cao trái nghĩa với thấp."],
+    [2,"Từ “bàn” trong “bàn ghế” và “bàn bạc” là:","Từ đồng âm",["Từ đồng nghĩa","Từ trái nghĩa","Từ nhiều nghĩa giống hệt"],"Giống âm nhưng nghĩa khác hẳn nhau.","“Bàn” là từ đồng âm."],
+    [2,"Từ “chân” trong “chân bàn” được dùng theo nghĩa nào?","Nghĩa chuyển",["Nghĩa gốc","Nghĩa trái ngược","Không có nghĩa"],"Chân bàn không phải chân người, nghĩa đã chuyển.","“Chân bàn” dùng nghĩa chuyển."],
+    [2,"Từ nào là đại từ?","chúng ta",["học sinh","trường học","chăm chỉ"],"Đại từ dùng thay cho danh từ: tôi, bạn, nó, chúng ta.","“chúng ta” là đại từ."],
+    [2,"Trong câu “Nó chạy rất nhanh”, từ “nó” thay cho:","Một con vật hoặc người đã nhắc trước",["Một địa điểm","Một hoạt động","Một đặc điểm"],"Đại từ thay cho danh từ đã nhắc.","“Nó” thay cho người/con vật đã nhắc trước."],
+    [3,"Quan hệ từ trong câu “Vì trời mưa nên em đi học muộn” là:","Vì … nên …",["Trời mưa","Đi học muộn","Em"],"Quan hệ từ nối nguyên nhân với kết quả.","Quan hệ từ là “Vì … nên …”."],
+    [3,"Câu nào là câu ghép?","Trời mưa to nên đường rất trơn.",["Trời mưa to.","Đường rất trơn.","Em đi học sớm."],"Câu ghép có từ hai cụm chủ – vị trở lên.","Câu có hai vế nối bằng “nên” là câu ghép."],
+    [3,"Điền quan hệ từ: “Tuy nhà xa ___ bạn An vẫn đi học đúng giờ.”","nhưng",["và","nên","vì"],"Tuy… nhưng… nối hai ý trái ngược.","“Tuy nhà xa nhưng bạn An vẫn đi học đúng giờ.”"],
+    [3,"Câu nào dùng dấu phẩy đúng?","Sáng nay, em dậy sớm tập thể dục.",["Sáng, nay em dậy sớm tập thể dục.","Sáng nay em, dậy sớm tập thể dục.","Sáng nay em dậy, sớm tập thể dục."],"Dấu phẩy ngăn cách bộ phận chỉ thời gian ở đầu câu.","Dấu phẩy đặt sau “Sáng nay”."],
+    [3,"Kết từ trong câu “Em học bài và làm bài tập” là:","và",["em","học bài","bài tập"],"Kết từ nối các từ hoặc các vế câu với nhau.","Kết từ là “và”."]
+  ]
+};
+var GRADE_READING={
+  lop1:[
+    [1,"Bé Na có con mèo nhỏ. Mèo tên là Miu. Miu thích uống sữa.","Mèo tên là gì?","Miu",["Na","Bông","Vàng"]],
+    [1,"Sáng nay trời nắng. Em đội mũ đi học. Mẹ dặn em uống nước.","Mẹ dặn em điều gì?","Uống nước",["Đội mũ","Đi học","Ăn cơm"]],
+    [1,"Cây cam ra hoa trắng. Ong bay đến hút mật. Hoa thơm ngát.","Con gì bay đến hút mật?","Con ong",["Con bướm","Con chim","Con cá"]],
+    [2,"Lan dậy sớm. Lan quét sân giúp mẹ. Sau đó Lan ăn sáng rồi đi học.","Lan làm gì trước khi ăn sáng?","Quét sân giúp mẹ",["Đi học","Ngủ tiếp","Tưới hoa"]],
+    [2,"Chú chó Vàng rất ngoan. Em đi học về, Vàng chạy ra đón. Vàng vẫy đuôi mừng rỡ.","Vàng làm gì khi em đi học về?","Chạy ra đón em",["Đi ngủ","Ăn cơm","Sủa to"]],
+    [2,"Mưa rơi lộp độp trên mái nhà. Em ngồi bên cửa sổ ngắm mưa. Ngoài sân, cây cối xanh tươi.","Em ngồi ở đâu ngắm mưa?","Bên cửa sổ",["Ngoài sân","Trên mái nhà","Dưới gốc cây"]],
+    [3,"An nhặt được cây bút ở sân trường. An mang cây bút nộp cho cô giáo. Cô khen An thật thà.","Vì sao cô khen An?","Vì An thật thà, nhặt được của rơi trả lại",["Vì An học giỏi","Vì An chạy nhanh","Vì An vẽ đẹp"]],
+    [3,"Hạt đậu nảy mầm trong đất ẩm. Mấy ngày sau, mầm xanh nhú lên. Bé tưới nước mỗi ngày cho cây lớn.","Bé làm gì để cây lớn?","Tưới nước mỗi ngày",["Bẻ lá cây","Đào cây lên","Để cây khô"]],
+    [3,"Chim sâu bắt sâu hại lúa. Nhờ chim sâu, lúa của bác nông dân xanh tốt. Ai cũng yêu quý chim sâu.","Chim sâu có ích như thế nào?","Bắt sâu hại lúa",["Hót rất hay","Làm tổ đẹp","Ăn hạt lúa"]]
+  ],
+  lop3:[
+    [1,"Mùa xuân, cây bàng trước sân trường đâm chồi non. Những chiếc lá xanh mướt rung rinh trong gió. Học sinh thích ngồi dưới gốc bàng đọc sách.","Học sinh thích làm gì dưới gốc bàng?","Đọc sách",["Chơi bóng","Ăn trưa","Ngủ trưa"]],
+    [1,"Bà ngoại trồng một vườn rau sau nhà. Sáng nào bà cũng tưới nước và nhổ cỏ. Rau trong vườn xanh tốt quanh năm.","Bà làm gì vào mỗi buổi sáng?","Tưới nước và nhổ cỏ",["Đi chợ","Nấu cơm","Quét sân"]],
+    [1,"Con kiến tha mồi về tổ. Dọc đường, kiến gặp hạt cơm to. Kiến gọi các bạn đến cùng khiêng về tổ.","Kiến gọi bạn đến để làm gì?","Cùng khiêng hạt cơm",["Cùng đi chơi","Cùng xây tổ","Cùng ngủ"]],
+    [2,"Dũng rất thích đọc sách. Mỗi tối, Dũng đọc một câu chuyện rồi kể lại cho em gái nghe. Nhờ đọc nhiều, Dũng viết văn ngày càng hay.","Ý chính của đoạn văn là gì?","Dũng thích đọc sách và nhờ đó viết văn hay hơn",["Em gái của Dũng thích nghe chuyện","Dũng đọc sách vào buổi tối","Câu chuyện rất hay"]],
+    [2,"Trời đổ mưa to, nước sông dâng cao. Bác lái đò vẫn cẩn thận đưa học sinh qua sông. Các bạn cảm ơn bác rối rít.","Vì sao các bạn cảm ơn bác lái đò?","Vì bác đưa các bạn qua sông an toàn khi mưa to",["Vì bác kể chuyện hay","Vì bác cho kẹo","Vì trời hết mưa"]],
+    [2,"Cây lúa cần nước để lớn. Khi lúa chín, hạt lúa vàng óng. Bác nông dân gặt lúa, phơi khô rồi xay thành gạo.","Hạt lúa khi chín có màu gì?","Vàng óng",["Xanh mướt","Trắng muốt","Đỏ rực"]],
+    [3,"Bạn Mai bị ốm phải nghỉ học ba ngày. Lan chép bài đầy đủ và mang đến nhà giảng lại cho Mai. Mai cảm động nói: “Cảm ơn cậu, nhờ cậu mà tớ không bị hổng bài.”","Qua đoạn văn, Lan là người bạn như thế nào?","Tốt bụng, biết giúp đỡ bạn",["Học giỏi nhất lớp","Hay đi học muộn","Thích kể chuyện"]],
+    [3,"Rừng cây giúp giữ đất và giữ nước. Khi rừng bị chặt phá, mưa lớn dễ gây lũ quét. Vì vậy, trồng và bảo vệ rừng là việc rất quan trọng.","Theo đoạn văn, vì sao cần bảo vệ rừng?","Vì rừng giữ đất, giữ nước, giảm lũ quét",["Vì rừng có nhiều gỗ quý","Vì rừng là nơi dã ngoại","Vì rừng có nhiều thú"]],
+    [3,"Chú rùa chậm chạp nhưng kiên trì. Mỗi ngày chú bò một đoạn đường dài mà không bỏ cuộc. Cuối cùng chú cũng đến được bờ hồ trước khi trời tối.","Bài học từ chú rùa là gì?","Kiên trì, không bỏ cuộc sẽ đến đích",["Chậm chạp là tốt","Không nên đi xa","Nên ngủ sớm"]]
+  ],
+  lop4:[
+    [1,"Dòng sông quê em hiền hòa chảy qua cánh đồng lúa. Hai bên bờ, tre xanh rủ bóng xuống mặt nước. Chiều chiều, lũ trẻ rủ nhau ra bờ sông thả diều.","Lũ trẻ ra bờ sông làm gì vào buổi chiều?","Thả diều",["Tắm sông","Câu cá","Chăn trâu"]],
+    [1,"Thư viện trường em có rất nhiều sách hay. Mỗi tuần, lớp em có một tiết đọc sách tại thư viện. Cô thủ thư luôn hướng dẫn các bạn chọn sách phù hợp.","Ai hướng dẫn các bạn chọn sách?","Cô thủ thư",["Cô giáo chủ nhiệm","Bạn lớp trưởng","Bác bảo vệ"]],
+    [1,"Con ong chăm chỉ bay đi hút mật khắp vườn hoa. Nó mang mật về tổ để làm thành mật ong ngọt lịm. Nhờ ong, hoa được thụ phấn và kết trái.","Nhờ ong, hoa được điều gì?","Thụ phấn và kết trái",["Nở to hơn","Thơm hơn","Nhiều màu hơn"]],
+    [2,"Mùa hè, nắng như đổ lửa, mặt đất nứt nẻ. Cây cối khát nước, lá rũ xuống. Một cơn mưa rào bất chợt đổ xuống, cả khu vườn như bừng tỉnh, lá cây xanh tươi trở lại.","Vì sao khu vườn bừng tỉnh sau cơn mưa?","Vì cây cối được tưới mát sau những ngày nắng hạn",["Vì trời tối","Vì có gió lớn","Vì chim hót"]],
+    [2,"An là học sinh mới chuyển đến lớp. Ngày đầu, An còn rụt rè, ít nói. Các bạn chủ động rủ An chơi cùng và giúp An làm quen với trường. Dần dần, An trở nên vui vẻ, hòa đồng.","Điều gì giúp An hòa đồng với lớp?","Các bạn chủ động giúp đỡ và rủ An chơi cùng",["An học giỏi","Cô giáo khen An","An ngồi bàn đầu"]],
+    [2,"Để bảo vệ môi trường, học sinh trường em phân loại rác thành rác tái chế và rác còn lại. Chai nhựa, giấy vụn được thu gom riêng. Việc làm nhỏ này giúp trường sạch đẹp hơn.","Học sinh phân loại rác nhằm mục đích gì?","Bảo vệ môi trường, giữ trường sạch đẹp",["Thi đua lấy điểm","Bán lấy tiền","Làm đồ chơi"]],
+    [3,"Ông nội em là người thợ mộc khéo tay. Mỗi sản phẩm ông làm đều tỉ mỉ, chắc chắn. Ông thường nói: “Làm nghề gì cũng phải có tâm, sản phẩm tốt sẽ tự nói lên tay nghề của mình.”","Câu nói của ông nội cho thấy ông là người thế nào?","Tâm huyết, coi trọng chất lượng công việc",["Thích khoe khoang","Muốn kiếm nhiều tiền","Hay nói đùa"]],
+    [3,"Khi đọc một cuốn sách hay, ta như được đi đến những vùng đất mới, gặp những con người mới. Sách mở ra cho ta tri thức và nuôi dưỡng tâm hồn. Vì thế, đọc sách mỗi ngày là một thói quen tốt.","Ý chính của đoạn văn là gì?","Đọc sách mang lại tri thức và nuôi dưỡng tâm hồn",["Sách rất đắt tiền","Nên đọc sách ở thư viện","Sách có nhiều tranh đẹp"]],
+    [3,"Cánh đồng muối trắng xóa dưới nắng trưa. Người diêm dân đội nắng cào muối, mồ hôi thấm ướt lưng áo. Hạt muối trắng ngần chứa đựng bao vất vả của người lao động.","Đoạn văn muốn nói điều gì?","Sự vất vả của người diêm dân làm ra hạt muối",["Muối rất mặn","Nắng trưa rất gắt","Cánh đồng rất rộng"]]
+  ],
+  lop5:[
+    [1,"Quê hương em có dòng sông xanh biếc uốn quanh làng. Tuổi thơ em gắn với những buổi chiều tắm sông, thả diều trên triền đê. Dù đi xa, hình ảnh dòng sông vẫn in đậm trong tâm trí em.","Hình ảnh nào in đậm trong tâm trí tác giả?","Dòng sông quê hương",["Cánh diều","Triền đê","Ngôi làng"]],
+    [1,"Trong vườn nhà bà có cây xoài cổ thụ. Mùa hè, xoài chín vàng, thơm lừng cả góc vườn. Bà thường hái xoài chia cho hàng xóm và các cháu.","Bà làm gì khi xoài chín?","Hái xoài chia cho hàng xóm và các cháu",["Bán xoài ở chợ","Làm mứt xoài","Để xoài rụng"]],
+    [1,"Đội tuyển bóng đá của trường đã tập luyện chăm chỉ suốt ba tháng. Trong trận chung kết, các cầu thủ thi đấu đoàn kết và giành chiến thắng. Cả trường vỡ òa trong niềm vui.","Đội bóng giành chiến thắng nhờ điều gì?","Tập luyện chăm chỉ và thi đấu đoàn kết",["May mắn","Đối thủ yếu","Sân đẹp"]],
+    [2,"Rừng ngập mặn ven biển là lá chắn xanh bảo vệ đê điều. Rễ cây giữ đất, giảm sóng, đồng thời là nơi sinh sống của nhiều loài thủy sản. Phá rừng ngập mặn sẽ khiến bờ biển dễ bị xâm thực.","Rừng ngập mặn có vai trò gì?","Bảo vệ đê biển và là nơi sống của thủy sản",["Cung cấp gỗ xây nhà","Làm đẹp cảnh quan","Ngăn tàu thuyền"]],
+    [2,"Bạn Linh luôn chuẩn bị bài trước khi đến lớp. Trong giờ học, Linh chăm chú nghe giảng và mạnh dạn phát biểu. Nhờ vậy, Linh hiểu bài sâu và giúp được nhiều bạn khác.","Vì sao Linh hiểu bài sâu?","Vì Linh chuẩn bị bài, nghe giảng chăm chú và phát biểu",["Vì Linh ngồi bàn đầu","Vì Linh học thêm nhiều","Vì bài dễ"]],
+    [2,"Khi sử dụng Internet, chúng ta cần chọn lọc thông tin và không chia sẻ thông tin cá nhân với người lạ. Nếu gặp nội dung xấu, hãy báo ngay cho bố mẹ hoặc thầy cô. An toàn trên mạng là trách nhiệm của mỗi người.","Khi gặp nội dung xấu trên mạng, em nên làm gì?","Báo cho bố mẹ hoặc thầy cô",["Chia sẻ cho bạn bè","Tiếp tục xem","Giấu kín"]],
+    [3,"Người thầy giáo già vẫn ngày ngày đến lớp dù tóc đã bạc trắng. Thầy bảo, niềm vui lớn nhất của thầy là thấy học trò trưởng thành. Bao thế hệ học sinh đã khôn lớn từ bài giảng của thầy.","Đoạn văn ca ngợi điều gì ở người thầy?","Tấm lòng tận tụy, yêu nghề, yêu học trò",["Thầy giảng bài hay","Thầy nghiêm khắc","Thầy nhiều tuổi"]],
+    [3,"Một giọt nước nhỏ bé tưởng chừng vô nghĩa, nhưng nhiều giọt nước hợp lại thành dòng sông lớn. Con người cũng vậy, mỗi việc tốt nhỏ bé góp lại sẽ tạo nên sức mạnh lớn lao cho cộng đồng.","Bài học rút ra từ đoạn văn là gì?","Nhiều việc tốt nhỏ góp lại tạo nên sức mạnh lớn",["Nước rất quan trọng","Sông lớn hơn giọt nước","Nên tiết kiệm nước"]],
+    [3,"Trong cuộc sống, thất bại không phải là dấu chấm hết. Mỗi lần vấp ngã là một bài học giúp ta trưởng thành hơn. Quan trọng là biết đứng dậy và tiếp tục cố gắng.","Theo đoạn văn, thất bại có ý nghĩa gì?","Là bài học giúp ta trưởng thành",["Là dấu chấm hết","Là điều đáng xấu hổ","Là do may rủi"]]
+  ]
+};
+function gradeVietQ(grade,lv){
+  var bank=(GRADE_VIET[grade]||[]).filter(function(x){return x[0]===lv;});
+  if(!bank.length) bank=GRADE_VIET[grade]||[];
+  var it=pick(bank);
+  return makeQ(it[1],"","",textOptions(it[2],lv===1?it[3].slice(0,2):it[3]),
+    it[4],it[5],it[1].replace(/___/g,"chỗ trống"));
+}
+function gradeReadingQ(grade,lv){
+  var bank=(GRADE_READING[grade]||[]).filter(function(x){return x[0]===lv;});
+  if(!bank.length) bank=GRADE_READING[grade]||[];
+  var it=pick(bank);
+  return makeQ(it[2],"📖 "+it[1],"",textOptions(it[3],lv===1?it[4].slice(0,2):it[4]),
+    "Đọc lại đoạn văn thật chậm, tìm chi tiết trả lời câu hỏi nhé!",
+    "Đáp án đúng: "+it[3],it[1]+" "+it[2]);
+}
+
+/* ----- Tiếng Anh lớp 3, 4, 5: dạy thẻ trước, đọc theo, luyện nhẹ ----- */
+function enItem(en,vi,e){ return {en:en,vi:vi,e:e,topic:"grade"}; }
+function enSent(en,vi,e,q,a,w){
+  return {en:en,vi:vi,e:e,topic:"sentences",sentence:true,
+    sent:{q:q,a:a,w:w,full:en,vi:vi,e:e}};
+}
+var EN_LESSONS={
+  lop3:{
+    1:[
+      {title:"Chào hỏi, tên và tuổi",ico:"👋",items:[
+        enItem("hello","xin chào","👋"),enItem("goodbye","tạm biệt","🙋"),
+        enItem("name","tên","🏷️"),enItem("friend","bạn","🧑‍🤝‍🧑"),enItem("teacher","giáo viên","👩‍🏫")]},
+      {title:"Đồ dùng học tập",ico:"🎒",items:[
+        enItem("book","quyển sách","📚"),enItem("pencil","bút chì","✏️"),
+        enItem("bag","cái cặp","🎒"),enItem("ruler","thước kẻ","📏"),enItem("eraser","cục tẩy","🧽")]},
+      {title:"Số đếm 11–20",ico:"🔢",items:enNumberItems(11,15)},
+      {title:"Màu sắc và con vật",ico:"🎨",items:[
+        enItem("red","màu đỏ","🔴"),enItem("blue","màu xanh dương","🔵"),
+        enItem("cat","con mèo","🐱"),enItem("dog","con chó","🐶"),enItem("bird","con chim","🐦")]}
+    ],
+    2:[
+      {title:"Gia đình và ngôi nhà",ico:"🏠",items:[
+        enItem("mother","mẹ","👩"),enItem("father","bố","👨"),
+        enItem("sister","chị/em gái","👧"),enItem("brother","anh/em trai","👦"),
+        enItem("house","ngôi nhà","🏠"),enItem("room","căn phòng","🚪")]},
+      {title:"Con vật và khả năng",ico:"🦁",items:[
+        enItem("elephant","con voi","🐘"),enItem("monkey","con khỉ","🐵"),
+        enItem("tiger","con hổ","🐯"),enItem("rabbit","con thỏ","🐰"),
+        enItem("fish","con cá","🐠"),enItem("duck","con vịt","🦆")]},
+      {title:"Thức ăn và đồ uống",ico:"🍎",items:[
+        enItem("apple","quả táo","🍎"),enItem("banana","quả chuối","🍌"),
+        enItem("bread","bánh mì","🍞"),enItem("milk","sữa","🥛"),
+        enItem("rice","cơm","🍚"),enItem("egg","quả trứng","🥚")]},
+      {title:"Số đếm 16–20",ico:"🔢",items:enNumberItems(16,20)}
+    ],
+    3:[
+      {title:"Câu giao tiếp lớp 3",ico:"💬",items:[
+        enSent("What is your name?","Tên bạn là gì?","🙋","What is your ___?","name",["book","cat","bag"]),
+        enSent("How old are you?","Bạn bao nhiêu tuổi?","🎂","How ___ are you?","old",["name","fine","book"]),
+        enSent("This is my friend.","Đây là bạn của tôi.","🧑‍🤝‍🧑","This is my ___.","friend",["teacher","bag","cat"]),
+        enSent("I can swim.","Tôi biết bơi.","🏊","I ___ swim.","can",["am","is","are"]),
+        enSent("I like apples.","Tôi thích táo.","🍎","I ___ apples.","like",["am","can","is"])]},
+      {title:"Giới thiệu đồ vật",ico:"🎒",items:[
+        enSent("This is a book.","Đây là một quyển sách.","📚","This is a ___.","book",["pencil","bag","ruler"]),
+        enSent("That is a cat.","Kia là một con mèo.","🐱","That is a ___.","cat",["dog","bird","fish"]),
+        enSent("It is red.","Nó màu đỏ.","🔴","It is ___.","red",["blue","green","yellow"]),
+        enSent("I have a bag.","Tôi có một cái cặp.","🎒","I ___ a bag.","have",["am","is","can"]),
+        enSent("She is my sister.","Cô ấy là chị/em gái của tôi.","👧","She is my ___.","sister",["brother","mother","father"])]}
+    ]
+  },
+  lop4:{
+    1:[
+      {title:"Môn học ở trường",ico:"🏫",items:[
+        enItem("maths","môn toán","🔢"),enItem("English","môn tiếng Anh","🇬🇧"),
+        enItem("music","môn âm nhạc","🎵"),enItem("art","môn mỹ thuật","🎨"),
+        enItem("science","môn khoa học","🔬"),enItem("sport","thể thao","⚽")]},
+      {title:"Sinh hoạt hằng ngày",ico:"🌅",items:[
+        enItem("get up","thức dậy","⏰"),enItem("breakfast","bữa sáng","🍳"),
+        enItem("school","trường học","🏫"),enItem("homework","bài tập về nhà","📝"),
+        enItem("dinner","bữa tối","🍽️"),enItem("bed","giường ngủ","🛏️")]},
+      {title:"Giờ giấc và ngày",ico:"🕐",items:[
+        enItem("morning","buổi sáng","🌅"),enItem("afternoon","buổi chiều","🌤️"),
+        enItem("evening","buổi tối","🌆"),enItem("today","hôm nay","📅"),
+        enItem("tomorrow","ngày mai","➡️")]}
+    ],
+    2:[
+      {title:"Thời tiết",ico:"🌦️",items:[
+        enItem("sunny","có nắng","☀️"),enItem("rainy","có mưa","🌧️"),
+        enItem("windy","có gió","🌬️"),enItem("cloudy","nhiều mây","☁️"),
+        enItem("hot","nóng","🥵"),enItem("cold","lạnh","🥶")]},
+      {title:"Quần áo",ico:"👕",items:[
+        enItem("shirt","áo sơ mi","👔"),enItem("dress","váy","👗"),
+        enItem("shoes","đôi giày","👟"),enItem("hat","cái mũ","🧢"),
+        enItem("coat","áo khoác","🧥"),enItem("trousers","quần dài","👖")]},
+      {title:"Nơi chốn quanh em",ico:"🏘️",items:[
+        enItem("park","công viên","🌳"),enItem("market","chợ","🧺"),
+        enItem("library","thư viện","📚"),enItem("hospital","bệnh viện","🏥"),
+        enItem("street","con phố","🛣️"),enItem("village","ngôi làng","🏡")]}
+    ],
+    3:[
+      {title:"Câu hiện tại đơn",ico:"💬",items:[
+        enSent("I get up at six.","Tôi thức dậy lúc sáu giờ.","⏰","I get up at ___.","six",["seven","eight","nine"]),
+        enSent("She likes music.","Cô ấy thích âm nhạc.","🎵","She ___ music.","likes",["like","liking","liked"]),
+        enSent("We go to school by bike.","Chúng tôi đi học bằng xe đạp.","🚲","We go to school by ___.","bike",["bus","car","boat"]),
+        enSent("It is sunny today.","Hôm nay trời nắng.","☀️","It is ___ today.","sunny",["rainy","windy","cloudy"]),
+        enSent("What time is it?","Bây giờ là mấy giờ?","🕐","What ___ is it?","time",["day","name","book"])]},
+      {title:"Hỏi về nơi chốn và sở thích",ico:"🗺️",items:[
+        enSent("Where is the library?","Thư viện ở đâu?","📚","___ is the library?","Where",["What","When","Who"]),
+        enSent("I live in a village.","Tôi sống ở một ngôi làng.","🏡","I live in a ___.","village",["park","market","school"]),
+        enSent("He can play football.","Cậu ấy biết chơi bóng đá.","⚽","He can play ___.","football",["music","art","maths"]),
+        enSent("My favourite subject is English.","Môn học yêu thích của tôi là tiếng Anh.","🇬🇧","My favourite ___ is English.","subject",["friend","teacher","book"]),
+        enSent("She is wearing a dress.","Cô ấy đang mặc một chiếc váy.","👗","She is wearing a ___.","dress",["hat","coat","shirt"])]}
+    ]
+  },
+  lop5:{
+    1:[
+      {title:"Sức khỏe",ico:"🏥",items:[
+        enItem("headache","đau đầu","🤕"),enItem("toothache","đau răng","🦷"),
+        enItem("fever","sốt","🌡️"),enItem("doctor","bác sĩ","👨‍⚕️"),
+        enItem("healthy","khỏe mạnh","💪"),enItem("tired","mệt mỏi","😴")]},
+      {title:"Mùa và thời tiết",ico:"🍂",items:[
+        enItem("spring","mùa xuân","🌸"),enItem("summer","mùa hè","☀️"),
+        enItem("autumn","mùa thu","🍂"),enItem("winter","mùa đông","❄️"),
+        enItem("weather","thời tiết","🌦️"),enItem("season","mùa","🗓️")]},
+      {title:"Nghề nghiệp và địa chỉ",ico:"🧑‍🏫",items:[
+        enItem("doctor","bác sĩ","👨‍⚕️"),enItem("teacher","giáo viên","👩‍🏫"),
+        enItem("farmer","nông dân","👨‍🌾"),enItem("driver","tài xế","🚗"),
+        enItem("address","địa chỉ","🏠"),enItem("city","thành phố","🏙️")]}
+    ],
+    2:[
+      {title:"Hoạt động đã qua",ico:"⏮️",items:[
+        enItem("yesterday","hôm qua","📅"),enItem("visited","đã thăm","🏡"),
+        enItem("played","đã chơi","⚽"),enItem("watched","đã xem","📺"),
+        enItem("cooked","đã nấu","🍳"),enItem("studied","đã học","📚")]},
+      {title:"Kế hoạch tương lai",ico:"🔮",items:[
+        enItem("tomorrow","ngày mai","➡️"),enItem("will","sẽ","🔮"),
+        enItem("travel","đi du lịch","✈️"),enItem("visit","thăm","🏡"),
+        enItem("picnic","dã ngoại","🧺"),enItem("holiday","kỳ nghỉ","🏖️")]},
+      {title:"So sánh hơn",ico:"📏",items:[
+        enItem("bigger","to hơn","🐘"),enItem("smaller","nhỏ hơn","🐭"),
+        enItem("taller","cao hơn","🦒"),enItem("faster","nhanh hơn","🐆"),
+        enItem("older","lớn tuổi hơn","👴"),enItem("younger","trẻ hơn","👶")]}
+    ],
+    3:[
+      {title:"Câu quá khứ và tương lai",ico:"💬",items:[
+        enSent("Yesterday I visited my grandparents.","Hôm qua tôi đã thăm ông bà.","🏡","Yesterday I ___ my grandparents.","visited",["visit","visits","visiting"]),
+        enSent("Tomorrow we will have a picnic.","Ngày mai chúng tôi sẽ đi dã ngoại.","🧺","Tomorrow we ___ have a picnic.","will",["are","is","was"]),
+        enSent("She was at home yesterday.","Hôm qua cô ấy ở nhà.","🏠","She ___ at home yesterday.","was",["is","are","will"]),
+        enSent("I will study English tonight.","Tối nay tôi sẽ học tiếng Anh.","🇬🇧","I will ___ English tonight.","study",["studied","studies","studying"]),
+        enSent("They played football last Sunday.","Chủ nhật tuần trước họ đã chơi bóng đá.","⚽","They ___ football last Sunday.","played",["play","plays","playing"])]},
+      {title:"Câu so sánh và sức khỏe",ico:"📏",items:[
+        enSent("An elephant is bigger than a mouse.","Con voi to hơn con chuột.","🐘","An elephant is ___ than a mouse.","bigger",["smaller","taller","faster"]),
+        enSent("I have a headache.","Tôi bị đau đầu.","🤕","I have a ___.","headache",["fever","toothache","doctor"]),
+        enSent("You should rest.","Bạn nên nghỉ ngơi.","🛏️","You ___ rest.","should",["will","was","are"]),
+        enSent("Summer is hotter than winter.","Mùa hè nóng hơn mùa đông.","☀️","Summer is ___ than winter.","hotter",["colder","bigger","smaller"]),
+        enSent("What is the matter with you?","Bạn bị làm sao vậy?","🏥","What is the ___ with you?","matter",["name","time","book"])]}
+    ]
+  }
+};
+var EN_PHONETIC_EXTRA={
+  "name":"nây-m","friend":"phren-d","ruler":"ru-lờ","eraser":"i-rây-dờ","room":"rum",
+  "eleven":"i-le-vần","twelve":"tuél-v","thirteen":"thơ-tin","fourteen":"pho-tin",
+  "fifteen":"phíp-tin","sixteen":"síc-stin","seventeen":"se-vần-tin",
+  "eighteen":"ây-tin","nineteen":"nai-ntin","twenty":"tuen-ti",
+  "maths":"mát-s","English":"ing-lít","music":"miu-díc","art":"át","science":"sai-ầns",
+  "sport":"sờ-pot","get up":"gét áp","breakfast":"bréc-phờst","homework":"hâu-m-uốc",
+  "dinner":"đi-nờ","bed":"bét","morning":"mo-ning","afternoon":"áp-tờ-nun",
+  "evening":"i-vờ-ning","today":"tờ-đây","tomorrow":"tờ-mo-râu",
+  "sunny":"sơ-ni","rainy":"rây-ni","windy":"uin-đi","cloudy":"clao-đi","hot":"hót","cold":"câu-lđ",
+  "shirt":"sớt","dress":"đrét","shoes":"su-z","hat":"hét","coat":"câu-t","trousers":"trao-dờz",
+  "park":"pác","market":"ma-kịt","library":"lai-brờ-ri","hospital":"hót-pi-tồ",
+  "street":"sờ-trít","village":"vi-lịt",
+  "headache":"hét-ây-ch","toothache":"tút-ây-ch","fever":"phi-vờ","doctor":"đóc-tờ",
+  "healthy":"héo-thi","tired":"tai-ờđ","spring":"sờ-prinh","summer":"sơ-mờ",
+  "autumn":"o-tầm","winter":"uin-tờ","weather":"ué-thờ","season":"si-dần",
+  "farmer":"pha-mờ","driver":"đrai-vờ","address":"ờ-đrét","city":"si-ti",
+  "yesterday":"dét-tờ-đây","visited":"vi-dị-tịt","played":"plây-đ","watched":"uót-ch-t",
+  "cooked":"cúc-t","studied":"sờ-tơ-điđ","will":"uiu","travel":"tré-vồ","visit":"vi-dịt",
+  "picnic":"píc-níc","holiday":"hó-li-đây","bigger":"bi-gờ","smaller":"smo-lờ",
+  "taller":"to-lờ","faster":"phát-tờ","older":"âu-l-đờ","younger":"dăng-gờ"
+};
+for(var _enKey in EN_PHONETIC_EXTRA) EN_PHONETIC[_enKey]=EN_PHONETIC_EXTRA[_enKey];
+var EN_ALIASES_EXTRA={
+  "friend":["friends","fren"],"ruler":["rulers","rula"],"eraser":["erasers"],
+  "maths":["math","mats"],"english":["inglish"],"music":["musics"],
+  "breakfast":["breakfats"],"homework":["homeworks"],"sunny":["suni"],
+  "rainy":["rani"],"windy":["windi"],"cloudy":["cloudi"],"shoes":["shoe"],
+  "trousers":["trouser"],"library":["libary","libraries"],"hospital":["hospitals"],
+  "village":["villages"],"headache":["headaches"],"toothache":["toothaches"],
+  "healthy":["healthi"],"spring":["springs"],"summer":["summers"],
+  "autumn":["autums"],"winter":["winters"],"weather":["weathers"],
+  "farmer":["farmers"],"driver":["drivers"],"yesterday":["yesterdays"],
+  "visited":["visitid"],"played":["playd"],"watched":["watcht"],
+  "bigger":["biger"],"smaller":["smaler"],"taller":["taler"],"faster":["fater"]
+};
+for(var _alKey in EN_ALIASES_EXTRA) EN_SPEECH_ALIASES[_alKey]=EN_ALIASES_EXTRA[_alKey];
+
+
+/* Kho từ tiếng Anh theo chủ đề: lớp 3 khoảng 200 từ, lớp 4–5 mở rộng dần.
+   Mỗi lượt vẫn chỉ dạy 5–6 từ bằng thẻ, bé đọc theo rồi mới luyện nhẹ. */
+function enVocabSets(raw){
+  return raw.map(function(set){
+    return {title:set[0],ico:set[1],items:set[2].split(";").map(function(part){
+      var bits=part.split("|");
+      return {en:bits[0],vi:bits[1],e:bits[2]||"⭐",topic:"vocab"};
+    })};
+  });
+}
+var EN_VOCAB={
+  lop3:enVocabSets([
+    ["Con vật","🐶","dog|con chó|🐶;cat|con mèo|🐱;rabbit|con thỏ|🐰;bird|con chim|🐦;fish|con cá|🐠;duck|con vịt|🦆;pig|con lợn|🐷;horse|con ngựa|🐴;cow|con bò|🐮;chicken|con gà|🐔;goat|con dê|🐐;sheep|con cừu|🐑;mouse|con chuột|🐭;bear|con gấu|🐻;snake|con rắn|🐍;frog|con ếch|🐸;bee|con ong|🐝;butterfly|con bướm|🦋;ant|con kiến|🐜;turtle|con rùa|🐢;elephant|con voi|🐘;monkey|con khỉ|🐵;tiger|con hổ|🐯;lion|con sư tử|🦁;giraffe|hươu cao cổ|🦒;zebra|ngựa vằn|🦓;kangaroo|chuột túi|🦘;crocodile|cá sấu|🐊"],
+    ["Cơ thể","🧍","head|cái đầu|🗣️;eye|con mắt|👁️;ear|cái tai|👂;nose|cái mũi|👃;mouth|cái miệng|👄;hair|tóc|💇;hand|bàn tay|✋;arm|cánh tay|💪;leg|cái chân|🦵;foot|bàn chân|🦶;finger|ngón tay|☝️;tooth|cái răng|🦷;face|khuôn mặt|🙂;neck|cái cổ|🧣;shoulder|vai|🧍"],
+    ["Trường học","🏫","school|trường học|🏫;classroom|lớp học|🚪;teacher|giáo viên|👩‍🏫;student|học sinh|🧑‍🎓;friend|bạn|🧑‍🤝‍🧑;book|quyển sách|📚;notebook|quyển vở|📓;pencil|bút chì|✏️;pen|bút mực|🖊️;crayon|bút màu sáp|🖍️;ruler|thước kẻ|📏;eraser|cục tẩy|🧽;bag|cái cặp|🎒;desk|bàn học|🪑;chair|cái ghế|🪑;board|bảng|⬛;lesson|bài học|📖;playground|sân chơi|🛝"],
+    ["Gia đình và nghề nghiệp","👨‍👩‍👧","mother|mẹ|👩;father|bố|👨;sister|chị/em gái|👧;brother|anh/em trai|👦;baby|em bé|👶;grandmother|bà|👵;grandfather|ông|👴;family|gia đình|👨‍👩‍👧‍👦;doctor|bác sĩ|👨‍⚕️;farmer|nông dân|👨‍🌾;driver|tài xế|🚗;cook|đầu bếp|👨‍🍳;singer|ca sĩ|🎤;painter|họa sĩ|🎨"],
+    ["Ngôi nhà","🏠","house|ngôi nhà|🏠;room|căn phòng|🚪;kitchen|nhà bếp|🍳;bedroom|phòng ngủ|🛏️;bathroom|phòng tắm|🛁;garden|khu vườn|🌻;door|cánh cửa|🚪;window|cửa sổ|🪟;bed|giường|🛏️;sofa|ghế sô pha|🛋️;lamp|đèn|💡;clock|đồng hồ|🕐;table|cái bàn|🍽️;key|chìa khóa|🔑"],
+    ["Thức ăn và đồ uống","🍎","apple|quả táo|🍎;banana|quả chuối|🍌;orange|quả cam|🍊;mango|quả xoài|🥭;watermelon|dưa hấu|🍉;grape|quả nho|🍇;strawberry|dâu tây|🍓;lemon|quả chanh|🍋;carrot|củ cà rốt|🥕;potato|củ khoai tây|🥔;tomato|quả cà chua|🍅;bread|bánh mì|🍞;rice|cơm|🍚;noodle|mì|🍜;soup|canh/súp|🍲;cake|bánh ngọt|🍰;egg|quả trứng|🥚;milk|sữa|🥛;juice|nước ép|🧃;water|nước|💧;ice cream|kem|🍦;sandwich|bánh mì kẹp|🥪"],
+    ["Hoạt động và sở thích","🏃","run|chạy|🏃;jump|nhảy|🤸;swim|bơi|🏊;sing|hát|🎤;dance|nhảy múa|💃;draw|vẽ|🎨;read|đọc|📖;write|viết|✍️;play|chơi|🎮;cook|nấu ăn|🍳;ride|đi xe/đạp xe|🚲;fly|bay|🕊️;climb|leo trèo|🧗;sleep|ngủ|😴;eat|ăn|🍽️;drink|uống|🥤;listen|nghe|👂;speak|nói|🗣️;watch|xem|👀;help|giúp đỡ|🤝;football|bóng đá|⚽;badminton|cầu lông|🏸;chess|cờ vua|♟️;music|âm nhạc|🎵"],
+    ["Màu sắc và hình dạng","🎨","red|màu đỏ|🔴;blue|màu xanh dương|🔵;green|màu xanh lá|🟢;yellow|màu vàng|🟡;orange|màu cam|🟠;purple|màu tím|🟣;pink|màu hồng|🌸;brown|màu nâu|🟤;black|màu đen|⚫;white|màu trắng|⚪;grey|màu xám|🩶;circle|hình tròn|⭕;square|hình vuông|🟦;triangle|hình tam giác|🔺;star|ngôi sao|⭐;heart|trái tim|❤️"],
+    ["Thời tiết và thiên nhiên","🌦️","sun|mặt trời|☀️;moon|mặt trăng|🌙;rain|mưa|🌧️;wind|gió|🌬️;cloud|đám mây|☁️;snow|tuyết|❄️;tree|cây|🌳;flower|bông hoa|🌸;river|dòng sông|🏞️;mountain|ngọn núi|⛰️;sea|biển|🌊;beach|bãi biển|🏖️;forest|rừng|🌲;sky|bầu trời|🌤️;sunny|có nắng|☀️;rainy|có mưa|🌧️;windy|có gió|🌬️;cloudy|nhiều mây|☁️"],
+    ["Đồ chơi và phương tiện","🧸","ball|quả bóng|⚽;doll|búp bê|🧸;kite|cái diều|🪁;toy|đồ chơi|🧸;robot|người máy|🤖;car|ô tô|🚗;bus|xe buýt|🚌;bike|xe đạp|🚲;train|tàu hỏa|🚆;plane|máy bay|✈️;boat|thuyền|⛵;ship|tàu thủy|🚢"],
+    ["Quần áo","👕","shirt|áo sơ mi|👔;dress|váy|👗;shoes|đôi giày|👟;hat|cái mũ|🧢;coat|áo khoác|🧥;trousers|quần dài|👖;skirt|chân váy|👗;socks|đôi tất|🧦;gloves|găng tay|🧤;scarf|khăn quàng|🧣"],
+    ["Tính từ quen thuộc","🌟","big|to|🐘;small|nhỏ|🐭;tall|cao|🦒;short|thấp/ngắn|📏;long|dài|🐍;hot|nóng|🥵;cold|lạnh|🥶;happy|vui|😊;sad|buồn|😢;good|tốt|👍;beautiful|đẹp|🌸;fast|nhanh|🐆;slow|chậm|🐢;young|trẻ|👶;old|già/cũ|👴;new|mới|✨"]
+  ]),
+  lop4:enVocabSets([
+    ["Môn học và trường học","🏫","maths|môn toán|🔢;English|môn tiếng Anh|🇬🇧;Vietnamese|môn tiếng Việt|📖;music|môn âm nhạc|🎵;art|môn mỹ thuật|🎨;science|môn khoa học|🔬;history|môn lịch sử|🏛️;geography|môn địa lí|🗺️;computer|máy tính|💻;library|thư viện|📚;classroom|lớp học|🚪;homework|bài tập về nhà|📝;exam|bài kiểm tra|📝;question|câu hỏi|❓;answer|câu trả lời|💬"],
+    ["Sinh hoạt hằng ngày","🌅","get up|thức dậy|⏰;wash|rửa|🧼;brush|đánh răng/chải|🪥;breakfast|bữa sáng|🍳;lunch|bữa trưa|🍱;dinner|bữa tối|🍽️;study|học|📚;play|chơi|🎮;watch TV|xem ti vi|📺;go to bed|đi ngủ|🛏️;morning|buổi sáng|🌅;afternoon|buổi chiều|🌤️;evening|buổi tối|🌆;night|ban đêm|🌙;week|tuần|📅;month|tháng|🗓️;year|năm|🎂"],
+    ["Nơi chốn","🏘️","park|công viên|🌳;market|chợ|🧺;supermarket|siêu thị|🛒;library|thư viện|📚;hospital|bệnh viện|🏥;street|con phố|🛣️;village|ngôi làng|🏡;town|thị trấn|🏘️;city|thành phố|🏙️;bridge|cây cầu|🌉;station|nhà ga|🚉;airport|sân bay|✈️;museum|bảo tàng|🏛️;cinema|rạp chiếu phim|🎬;zoo|sở thú|🦁"],
+    ["Thời tiết và mùa","🌦️","sunny|có nắng|☀️;rainy|có mưa|🌧️;windy|có gió|🌬️;cloudy|nhiều mây|☁️;snowy|có tuyết|❄️;storm|bão|⛈️;hot|nóng|🥵;cold|lạnh|🥶;warm|ấm|🌤️;cool|mát|🍃;spring|mùa xuân|🌸;summer|mùa hè|☀️;autumn|mùa thu|🍂;winter|mùa đông|❄️;weather|thời tiết|🌦️"],
+    ["Con vật và thiên nhiên","🌿","elephant|con voi|🐘;tiger|con hổ|🐯;monkey|con khỉ|🐵;panda|gấu trúc|🐼;penguin|chim cánh cụt|🐧;dolphin|cá heo|🐬;whale|cá voi|🐳;shark|cá mập|🦈;forest|rừng|🌲;river|dòng sông|🏞️;mountain|ngọn núi|⛰️;island|hòn đảo|🏝️;beach|bãi biển|🏖️;flower|bông hoa|🌸;leaf|chiếc lá|🍃"],
+    ["Thức ăn","🍽️","noodle|mì|🍜;pizza|bánh pizza|🍕;salad|rau trộn|🥗;chicken|thịt gà|🍗;meat|thịt|🥩;fish|thịt cá|🐟;vegetable|rau|🥦;fruit|trái cây|🍎;cheese|phô mai|🧀;butter|bơ|🧈;sugar|đường|🍬;salt|muối|🧂;tea|trà|🍵;coffee|cà phê|☕;juice|nước ép|🧃"]
+  ]),
+  lop5:enVocabSets([
+    ["Sức khỏe","🏥","headache|đau đầu|🤕;toothache|đau răng|🦷;stomachache|đau bụng|🤢;fever|sốt|🌡️;cough|ho|😷;doctor|bác sĩ|👨‍⚕️;nurse|y tá|👩‍⚕️;medicine|thuốc|💊;healthy|khỏe mạnh|💪;tired|mệt mỏi|😴;rest|nghỉ ngơi|🛏️;exercise|tập thể dục|🏃;hospital|bệnh viện|🏥"],
+    ["Quá khứ và tương lai","⏳","yesterday|hôm qua|📅;tomorrow|ngày mai|➡️;last week|tuần trước|🗓️;next week|tuần sau|🗓️;visited|đã thăm|🏡;played|đã chơi|⚽;watched|đã xem|📺;cooked|đã nấu|🍳;studied|đã học|📚;travelled|đã đi du lịch|✈️;will|sẽ|🔮;holiday|kỳ nghỉ|🏖️;picnic|dã ngoại|🧺;trip|chuyến đi|🧳"],
+    ["So sánh và tính từ","📏","bigger|to hơn|🐘;smaller|nhỏ hơn|🐭;taller|cao hơn|🦒;shorter|thấp hơn|📏;faster|nhanh hơn|🐆;slower|chậm hơn|🐢;older|lớn tuổi hơn|👴;younger|trẻ hơn|👶;hotter|nóng hơn|☀️;colder|lạnh hơn|❄️;better|tốt hơn|👍;stronger|khỏe hơn|💪;longer|dài hơn|🐍;heavier|nặng hơn|⚖️"],
+    ["Nghề nghiệp và tương lai","🧑‍🏫","teacher|giáo viên|👩‍🏫;doctor|bác sĩ|👨‍⚕️;farmer|nông dân|👨‍🌾;driver|tài xế|🚗;singer|ca sĩ|🎤;painter|họa sĩ|🎨;writer|nhà văn|✍️;engineer|kĩ sư|👷;police|cảnh sát|👮;firefighter|lính cứu hỏa|🧑‍🚒;dream|ước mơ|💭;future|tương lai|🔮"],
+    ["Địa điểm và quê hương","🗺️","address|địa chỉ|🏠;village|ngôi làng|🏡;town|thị trấn|🏘️;city|thành phố|🏙️;country|đất nước/quê hương|🌏;mountain|ngọn núi|⛰️;river|dòng sông|🏞️;bridge|cây cầu|🌉;field|cánh đồng|🌾;garden|khu vườn|🌻;market|chợ|🧺;station|nhà ga|🚉;airport|sân bay|✈️"],
+    ["Câu chuyện và cảm xúc","📖","story|câu chuyện|📖;character|nhân vật|🧑;happy|vui|😊;sad|buồn|😢;excited|hào hứng|🤩;surprised|ngạc nhiên|😮;brave|dũng cảm|🦁;kind|tốt bụng|🤝;clever|thông minh|🧠;funny|vui nhộn|😂;beautiful|đẹp|🌸;important|quan trọng|⭐;favourite|yêu thích nhất|❤️"]
+  ])
+};
+function pickEnVocabLesson(grade,lv){
+  var sets=EN_VOCAB[grade];
+  if(!sets||!sets.length||lv>=3) return null;
+  var set=pick(sets);
+  var count=lv===1?5:6;
+  return {title:set.title,ico:set.ico,items:shuffle(set.items).slice(0,Math.min(count,set.items.length))};
+}
+
+/* ----- Điều phối sinh câu hỏi theo lớp ----- */
+function gradeGenOne(kidId,mode,lv){
+  var grade=currentGrade(kidId);
+  if(mode==="g1calc") return g1CalcQ(lv);
+  if(mode==="g1word") return g1WordQ(lv);
+  if(mode==="g3calc") return g3CalcQ(lv);
+  if(mode==="g3word") return g3WordQ(lv);
+  if(mode==="g3geom") return g3GeomQ(lv);
+  if(mode==="g4calc") return g4CalcQ(lv);
+  if(mode==="g4word") return g4WordQ(lv);
+  if(mode==="g4geom") return g4GeomQ(lv);
+  if(mode==="g5calc") return g5CalcQ(lv);
+  if(mode==="g5word") return g5WordQ(lv);
+  if(mode==="g5geom") return g5GeomQ(lv);
+  if(/viet$/.test(mode)&&GRADE_VIET[grade]) return gradeVietQ(grade,lv);
+  if(/read$/.test(mode)&&GRADE_READING[grade]) return gradeReadingQ(grade,lv);
+  if(mode==="mix"&&GRADE_MODES[grade]){
+    var ids=[];
+    GRADE_MODES[grade].forEach(function(g){ g.items.forEach(function(m){
+      if(m.id!=="mix"&&m.id!=="english") ids.push(m.id);
+    }); });
+    return gradeGenOne(kidId,pick(ids),lv);
+  }
+  return null;
+}
+
 /* ===== Lượt chơi 10 câu ===== */
 var session=null;
 var PRAISE=["Giỏi lắm","Xuất sắc","Đúng rồi","Tuyệt vời","Con làm tốt lắm","Chính xác"];
-function startSession(kidId,mode,level){
+function startSession(kidId,mode,level,skipConcept){
   session={ kid:kidId, mode:mode, level:level||1, idx:0, total:10, hearts:5,
     streak:0, correct:0, earned:0, answered:false, q:null, giftReached:false, seen:{} };
   if(mode==="english"){
@@ -3477,9 +4900,11 @@ function startSession(kidId,mode,level){
     renderEnCard();
     return;
   }
+  if(!skipConcept&&typeof renderConcept==="function"&&renderConcept(kidId,mode,session.level)) return;
   nextQuestion();
 }
 function genOne(kidId,mode,lv){
+  if(typeof gradeGenOne==="function"){ var gq=gradeGenOne(kidId,mode,lv); if(gq) return gq; }
   var content=contentKidForSlot(kidId);
   if(mode==="math") return datMathQ(lv);
   if(mode==="picture") return datPictureQ(lv);
@@ -3704,7 +5129,7 @@ function renderEnd(){
     '<button class="big-btn ghost" id="modesBtn">🎮 Chọn trò khác</button>'+
     '</div>'+
     '<button class="big-btn ghost" id="homeBtn">🏠 Về màn hình chính</button></div>';
-  document.getElementById("againBtn").onclick=function(){ stopSpeak(); playPop(); startSession(s.kid,s.mode,s.level); };
+  document.getElementById("againBtn").onclick=function(){ stopSpeak(); playPop(); startSession(s.kid,s.mode,s.level,true); };
   document.getElementById("modesBtn").onclick=function(){ stopSpeak(); playPop(); renderModes(s.kid); };
   document.getElementById("homeBtn").onclick=function(){ stopSpeak(); playPop(); renderHome(); };
   var nlb=document.getElementById("nextLevelBtn");
@@ -3780,6 +5205,7 @@ function syncPanelHtml(){
   return html;
 }
 function renderParent(){
+  var child=authChild();
   var giftsHtml=data.gifts.map(function(g,i){
     return '<div class="gift-edit"><input type="number" inputmode="numeric" min="1" id="giftStars'+i+'" value="'+g.stars+'" aria-label="Số sao mốc '+(i+1)+'">'+
       '<input type="text" id="giftLabel'+i+'" value="'+esc(g.label)+'" aria-label="Phần quà mốc '+(i+1)+'"></div>';
@@ -3789,17 +5215,22 @@ function renderParent(){
     syncPanelHtml()+
     '<div class="panel"><h2>🎁 Mốc đổi quà (số sao — phần quà)</h2>'+giftsHtml+
     '<button class="save-btn" id="saveGifts">💾 Lưu mốc quà</button></div>'+
-    '<div class="panel"><h2>🚀 Cấp độ của hai bé</h2>'+
+    '<div class="panel"><h2>🚀 Cấp độ '+(child?("của "+esc(child.display_name)+" ("+gradeLabel(child.grade)+")"):"của hai bé")+'</h2>'+
     '<p class="note" style="font-size:15px">Mỗi trò có 3 cấp độ. Bé đúng từ 7 câu trở lên (Tiếng Anh: từ 70% câu luyện tập) sẽ tự mở cấp cao hơn. Nếu bé đã giỏi sẵn, bố mẹ có thể mở hết cấp độ tại đây.</p>'+
-    '<p style="font-size:15px;line-height:1.6"><b>🦁 '+esc(KIDS.dat.name)+':</b> '+esc(levelsSummary("dat"))+'</p>'+
-    '<p style="font-size:15px;line-height:1.6"><b>🐯 '+esc(KIDS.dang.name)+':</b> '+esc(levelsSummary("dang"))+'</p>'+
-    '<button class="save-btn" id="unlockAllBtn">🔓 Mở hết 3 cấp độ cho cả hai bé</button>'+
-    '<button class="danger-btn" id="resetLevelsBtn">Khóa lại về Cấp 1 cho cả hai bé</button></div>'+
+    (child
+      ? '<p style="font-size:15px;line-height:1.6"><b>'+KIDS[child.slot].face+' '+esc(child.display_name)+':</b> '+esc(levelsSummary(child.slot))+'</p>'
+      : '<p style="font-size:15px;line-height:1.6"><b>🦁 '+esc(KIDS.dat.name)+':</b> '+esc(levelsSummary("dat"))+'</p>'+
+        '<p style="font-size:15px;line-height:1.6"><b>🐯 '+esc(KIDS.dang.name)+':</b> '+esc(levelsSummary("dang"))+'</p>')+
+    '<button class="save-btn" id="unlockAllBtn">🔓 Mở hết 3 cấp độ'+(child?(" cho "+esc(child.display_name)):" cho cả hai bé")+'</button>'+
+    '<button class="danger-btn" id="resetLevelsBtn">Khóa lại về Cấp 1'+(child?(" cho "+esc(child.display_name)):" cho cả hai bé")+'</button></div>'+
     '<div class="panel"><h2>⭐ Sao hiện tại</h2>'+
-    '<p style="font-size:17px;font-weight:700">🦁 '+esc(KIDS.dat.name)+': ⭐ '+data.stars.dat+' &nbsp;•&nbsp; 🐯 '+esc(KIDS.dang.name)+': ⭐ '+data.stars.dang+'</p>'+
-    '<button class="danger-btn" id="resetDat">Xóa sao của '+esc(KIDS.dat.name)+'</button>'+
-    '<button class="danger-btn" id="resetDang">Xóa sao của '+esc(KIDS.dang.name)+'</button>'+
-    '<button class="danger-btn" id="resetBoth">Xóa sao của cả hai bé</button>'+
+    (child
+      ? '<p style="font-size:17px;font-weight:700">'+KIDS[child.slot].face+' '+esc(child.display_name)+': ⭐ '+data.stars[child.slot]+'</p>'+
+        '<button class="danger-btn" id="'+(child.slot==="dat"?"resetDat":"resetDang")+'">Xóa sao của '+esc(child.display_name)+'</button>'
+      : '<p style="font-size:17px;font-weight:700">🦁 '+esc(KIDS.dat.name)+': ⭐ '+data.stars.dat+' &nbsp;•&nbsp; 🐯 '+esc(KIDS.dang.name)+': ⭐ '+data.stars.dang+'</p>'+
+        '<button class="danger-btn" id="resetDat">Xóa sao của '+esc(KIDS.dat.name)+'</button>'+
+        '<button class="danger-btn" id="resetDang">Xóa sao của '+esc(KIDS.dang.name)+'</button>'+
+        '<button class="danger-btn" id="resetBoth">Xóa sao của cả hai bé</button>')+
     '<p class="note">Bấm một lần để xác nhận, bấm lần nữa mới xóa thật.</p></div>'+
     '<div class="panel"><h2>🔔 Âm thanh chúc mừng &amp; báo sai</h2>'+
     '<p class="note" style="font-size:16px">Đúng là có tiếng chúc mừng vui, đúng liên tục hoặc đủ mốc quà tiếng càng vui hơn; sai là tiếng trầm ngắn nhẹ nhàng để bé biết. Âm thanh này phát ngay khi chạm đáp án, kể cả khi máy chưa có giọng đọc, và chạy không cần mạng.</p>'+
@@ -3872,13 +5303,17 @@ function renderParent(){
   var choiceLocal=document.getElementById("syncChoiceLocal");
   if(choiceLocal) choiceLocal.onclick=function(){ resolvePendingConnect("local"); };
   document.getElementById("unlockAllBtn").onclick=function(){
-    ["dat","dang"].forEach(function(kidId){
+    (authChild()?[authChild().slot]:["dat","dang"]).forEach(function(kidId){
       allModeIds(kidId).forEach(function(id){ data.levels[kidId][id]=3; });
     });
-    saveData(); playCorrect(2); toast("Đã mở hết 3 cấp độ cho cả hai bé 🔓"); renderParent();
+    saveData(); playCorrect(2); toast("Đã mở hết 3 cấp độ 🔓"); renderParent();
   };
   document.getElementById("resetLevelsBtn").onclick=function(){
-    data.levels={dat:{},dang:{}}; data.levelsEpochDat=Date.now(); data.levelsEpochDang=Date.now(); saveData();
+    var cur=authChild();
+    if(cur){ data.levels[cur.slot]={};
+      if(cur.slot==="dat") data.levelsEpochDat=Date.now(); else data.levelsEpochDang=Date.now(); }
+    else { data.levels={dat:{},dang:{}}; data.levelsEpochDat=Date.now(); data.levelsEpochDang=Date.now(); }
+    saveData();
     toast("Đã khóa lại về Cấp 1. Bé làm tốt sẽ tự mở cấp cao hơn."); renderParent();
   };
   document.getElementById("sfxToggleBtn").onclick=function(){
@@ -3948,6 +5383,7 @@ function renderParent(){
 }
 function armReset(btnId,who){
   var btn=document.getElementById(btnId);
+  if(!btn) return;
   var armed=false;
   btn.onclick=function(){
     if(!armed){
