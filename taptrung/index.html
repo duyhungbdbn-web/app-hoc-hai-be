@@ -116,6 +116,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .game-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--card2);border:1.5px solid var(--line)}
 .game-loa{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--card2);border:2px solid var(--line);font-size:21px;display:flex;align-items:center;justify-content:center}
+.grade-picker{margin-top:14px}
+.grade-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grade-option{min-height:82px;border-radius:18px;border:3px solid var(--line);background:var(--card2);font-weight:900;font-size:1rem;line-height:1.3;padding:10px 6px}
+.grade-option:active{transform:scale(.97)}
+.grade-option .g-avatar{display:block;font-size:1.45rem;line-height:1.25}
+.grade-option small{display:block;color:var(--muted);font-weight:800;font-size:.8rem;margin-top:2px}
+.grade-option.selected{border-color:var(--teal);background:#e2f6e6;color:#176b31;box-shadow:0 6px 16px rgba(14,149,148,.25)}
+.grade-option.selected small{color:#176b31}
+.grade-status{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.grade-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 11px;font-size:.86rem;font-weight:800;border:1.5px solid var(--line);background:var(--card2)}
+.grade-chip.own{background:#e2f6e6;border-color:#8fd6a2;color:#176b31}
+.grade-chip.review{background:#e6f4ff;border-color:#9fd3ff;color:#14507e}
+.grade-chip.advance{background:#fff0c2;border-color:var(--sun);color:#6b4e00}
+@media(prefers-color-scheme:dark){
+  .grade-option.selected{background:#173d26;color:#9fe8b4}
+  .grade-option.selected small{color:#9fe8b4}
+  .grade-chip.own{background:#173d26;color:#9fe8b4}
+  .grade-chip.review{background:#173650;color:#bfe3ff}
+  .grade-chip.advance{background:#4a3a08;color:#ffe08a}
+}
 
 /* ---------- Game ---------- */
 .game-head{display:flex;align-items:center;gap:10px}
@@ -523,7 +543,7 @@ html{font-size:clamp(14px,1.5vmin + 8.5px,17px)}
 "use strict";
 /* ============================================================
    App rèn tập trung cho Duy Đạt (mầm non) và Duy Đăng (lớp 2)
-   Giai đoạn 2: trò và độ khó theo lớp mầm non đến lớp 5. Bản tải về dùng offline: một file HTML duy nhất. Chưa đăng nhập bé chơi thử 2 hồ sơ mặc định; bố mẹ đăng nhập tài khoản chính để cấp tài khoản con, mỗi bé đăng nhập riêng, sao đồng bộ theo tài khoản bé. Đồng bộ mã gia đình cũ vẫn giữ trong Góc bố mẹ; mất mạng vẫn chơi bình thường.
+   Giai đoạn 2: trò và độ khó theo lớp mầm non đến lớp 5. Bé mặc định học đúng lớp của mình, có thể chọn lớp khác để ôn lớp dưới hoặc thử lớp trên (bố mẹ khóa được trong Góc bố mẹ); sao vẫn cộng vào tài khoản của bé. Bản tải về dùng offline: một file HTML duy nhất. Chưa đăng nhập bé chơi thử 2 hồ sơ mặc định; bố mẹ đăng nhập tài khoản chính để cấp tài khoản con, mỗi bé đăng nhập riêng, sao đồng bộ theo tài khoản bé. Đồng bộ mã gia đình cũ vẫn giữ trong Góc bố mẹ; mất mạng vẫn chơi bình thường.
    ============================================================ */
 
 var CHILDREN = {
@@ -555,10 +575,45 @@ function gradeSub(g){
   return subs[g] || subs.mamnon;
 }
 function gradeReviewNote(g){ return ""; }
-function gradeOf(id){
+/* Chọn lớp linh hoạt: mặc định bé học đúng lớp của mình (lớp trong tài
+   khoản/hồ sơ). Bé có thể chọn lớp khác trong phiên chơi để ôn lớp dưới
+   hoặc thử lớp trên; lựa chọn này KHÔNG đổi lớp của bé trong tài khoản,
+   sao vẫn cộng vào hồ sơ/tài khoản của bé như cũ. Bố mẹ tắt
+   settings.allowGradeChoice trong Góc bố mẹ là khóa chỉ lớp của bé. */
+var selectedGrades = {};
+function ownGradeOf(id){
   var c = childInfo(id);
   if(c && c.grade && GRADES[c.grade]) return c.grade;
   return trackOf(id) === "dang" ? "lop2" : "mamnon";
+}
+function gradeChoiceAllowed(){
+  return !(typeof state !== "undefined" && state && state.settings &&
+           state.settings.allowGradeChoice === false);
+}
+function selectedGradeOf(id){
+  var own = ownGradeOf(id);
+  if(!gradeChoiceAllowed()) return own;
+  var sel = selectedGrades[id];
+  return (sel && GRADES[sel]) ? sel : own;
+}
+function setSelectedGrade(id, g){ if(GRADES[g]) selectedGrades[id] = g; }
+function resetSelectedGrade(id){ delete selectedGrades[id]; }
+/* Lớp đang học của bé: mọi trò/độ khó/đọc hiểu/tiếng Anh đều theo lớp này.
+   Đang chơi dở một lượt thì giữ nguyên lớp của lượt đó (S.grade). */
+function gradeOf(id){
+  if(typeof S !== "undefined" && S && S.child === id && S.grade && GRADES[S.grade])
+    return S.grade;
+  return selectedGradeOf(id);
+}
+function gradeRelationOf(id, g){
+  var diff = GRADE_ORDER.indexOf(g || gradeOf(id)) - GRADE_ORDER.indexOf(ownGradeOf(id));
+  return diff < 0 ? "review" : (diff > 0 ? "advance" : "own");
+}
+function gradeRelationText(rel){
+  return rel === "review" ? "Ôn lại" : (rel === "advance" ? "Học vượt" : "Lớp của bé");
+}
+function gradeRelationStatusText(rel){
+  return rel === "review" ? "Đang ôn lại" : (rel === "advance" ? "Đang học vượt" : "Lớp của bé");
 }
 function gradeIdxOf(id){ return GRADE_ORDER.indexOf(gradeOf(id)); }
 function gradeBonus(){ return Math.max(0, gradeIdxOf(S.child) - 2); }
@@ -692,7 +747,7 @@ function defaultChildState(){
 function defaultState(){
   return {
     children:{ dat:defaultChildState(), dang:defaultChildState() },
-    settings:{ voice:true, sfx:true, enReadRequired:true, enReadLevel:"easy" },
+    settings:{ voice:true, sfx:true, enReadRequired:true, enReadLevel:"easy", allowGradeChoice:true },
     milestones:[
       { stars:30,  label:"Chọn một món ăn vặt yêu thích" },
       { stars:60,  label:"Được chọn phim hoạt hình cuối tuần" },
@@ -711,8 +766,9 @@ function normalizeState(s){
     if(!s.children[id].gameLevels || typeof s.children[id].gameLevels !== "object") s.children[id].gameLevels = {};
     if(!Array.isArray(s.children[id].history)) s.children[id].history = [];
   });
-  s.settings = Object.assign({voice:true,sfx:true,enReadRequired:true,enReadLevel:"easy"}, s.settings || {});
+  s.settings = Object.assign({voice:true,sfx:true,enReadRequired:true,enReadLevel:"easy",allowGradeChoice:true}, s.settings || {});
   s.settings.enReadRequired = s.settings.enReadRequired !== false;
+  s.settings.allowGradeChoice = s.settings.allowGradeChoice !== false;
   if(s.settings.enReadLevel !== "easy" && s.settings.enReadLevel !== "normal") s.settings.enReadLevel = "easy";
   if(!Array.isArray(s.milestones) || !s.milestones.length) s.milestones = d.milestones;
   s.tasksDone = (s.tasksDone && typeof s.tasksDone === "object") ? s.tasksDone : {};
@@ -1202,9 +1258,10 @@ function registerAccountProfile(child){
 }
 function childInfo(id){ return accountProfiles[id] || CHILDREN[id] || CHILDREN.dat; }
 function trackOf(id){ return childInfo(id).track || "dat"; }
-function gamesFor(id){
-  var grade = gradeOf(id);
-  var base = GAMES[trackOf(id)].slice();
+function gamesForGrade(grade){
+  /* Tuyến trò theo lớp đang chọn: ôn mầm non/lớp 1 dùng trò nghe-chạm,
+     học lớp 2–5 dùng trò đọc/nghe/tiếng Anh của tuyến lớn. */
+  var base = GAMES[gradeInfo(grade).track].slice();
   if(grade === "lop3" || grade === "lop4" || grade === "lop5")
     base = base.filter(function(g){ return g.id !== "wordmath" && g.id !== "viet"; });
   var extras = GRADE_EXTRA[grade] || [];
@@ -1217,6 +1274,7 @@ function gamesFor(id){
   if(!inserted) out = out.concat(extras);
   return out;
 }
+function gamesFor(id){ return gamesForGrade(gradeOf(id)); }
 function visibleProfileIds(){
   if(session && session.kind === "child"){
     var key = registerAccountProfile(session);
@@ -1344,12 +1402,14 @@ function enterChildSession(child, viaParent, silent){
   accountMsg = null;
   saveAccountSession();
   registerAccountProfile(session);
+  resetSelectedGrade(profileKeyForChild(session.id)); /* đăng nhập là mặc định lớp của bé */
   renderHome();
   showScreen("home");
   childSyncNow(true);
   if(!silent) speak("Chào " + session.display_name + "! Hôm nay con muốn chơi trò rèn tập trung nào?");
 }
 function logoutAccount(){
+  selectedGrades = {};
   var wasChild = session && session.kind === "child";
   session = null;
   manageUnlocked = false;
@@ -1774,6 +1834,7 @@ function bindAccountUI(){
         kid.grade = grade;
         saveAccountSession();
         var key = registerAccountProfile(kid);
+        resetSelectedGrade(key); /* bố mẹ đổi lớp của bé thì về mặc định lớp mới */
         accountMsg = { kind: "ok", text: "✅ Đã lưu thay đổi cho bé " + name + " (" + gradeLabel(grade) + ")" +
           (pin ? ", mã PIN mới đã được đặt." : ".") };
         renderAccount();
@@ -2081,14 +2142,16 @@ function renderHome(){
     heroTitle = "Rèn tập trung cùng<br>" + esc(session.display_name);
     var note = gradeReviewNote(session.grade);
     heroText = "Chào " + esc(session.display_name) + "! Con đang học " + esc(gradeLabel(session.grade).toLowerCase()) + ". " +
-      "Bài học và độ khó theo đúng chương trình " + esc(gradeLabel(session.grade).toLowerCase()) + ". " +
+      (gradeChoiceAllowed()
+        ? "Mặc định bài theo đúng lớp của con; con cũng có thể <b>ôn lớp dưới</b> hoặc <b>thử lớp trên</b> ở màn chọn trò. "
+        : "Bố mẹ đang khóa bài học đúng lớp của con. ") +
       'Mỗi trò có <b>3 cấp độ</b> từ dễ đến khó, hoàn thành trọn một lượt được <b>+10 đến +16 sao</b>, sai không bị trừ sao.';
   } else if(isParent && !ids.length){
     heroTitle = "Rèn tập trung cho bé";
     heroText = "Bố mẹ tạo tài khoản con cho từng bé để app gọi đúng tên bé, lưu sao riêng và đi cùng bé từ mầm non đến lớp 5.";
   } else if(isParent){
     heroTitle = "Rèn tập trung cùng các bé";
-    heroText = 'Chạm vào hồ sơ của bé để chơi, hoặc để bé tự đăng nhập bằng tên và mã PIN. Mỗi trò có <b>3 cấp độ</b>, sai không bị trừ sao.';
+    heroText = 'Chạm vào hồ sơ của bé để chơi, hoặc để bé tự đăng nhập bằng tên và mã PIN. Bé mặc định học đúng lớp của mình, có thể ôn lớp dưới hoặc thử lớp trên nếu bố mẹ cho phép. Mỗi trò có <b>3 cấp độ</b>, sai không bị trừ sao.';
   } else {
     heroTitle = "Rèn tập trung cùng<br>Duy Đạt &amp; Duy Đăng";
     heroText = 'Quan sát kỹ, ghi nhớ tốt, biết chờ đợi và giữ tay yên. Mỗi trò có <b>3 cấp độ</b> từ dễ đến khó, có cả nhóm <b>Tiếng Anh</b> dạy từ mới bằng thẻ hình trước rồi mới luyện tập. Hoàn thành trọn một lượt được <b>+10 đến +16 sao</b>, sai không bị trừ sao.';
@@ -2153,6 +2216,36 @@ function openChild(childId, silent){
   currentChild = childId;
   var c = childInfo(childId), cs = ensureChildState(childId);
   ensureToday(cs);
+  var ownGrade = ownGradeOf(childId);
+  var selGrade = selectedGradeOf(childId);
+  var selRel = gradeRelationOf(childId, selGrade);
+  function gradePickerHTML(){
+    if(!gradeChoiceAllowed()){
+      return '<div class="rest-banner" style="margin-top:12px">🔒 Bố mẹ đã khóa chọn lớp: con học đúng <b>' +
+        gradeLabel(ownGrade) + '</b> — lớp của bé. Sao vẫn cộng vào tài khoản của ' + esc(c.name) + '.</div>';
+    }
+    var opts = GRADE_ORDER.map(function(g){
+      var rel = gradeRelationOf(childId, g);
+      var sel = g === selGrade;
+      return '<button class="grade-option' + (sel ? " selected" : "") + '" data-grade-option="' + g + '"' +
+        ' aria-pressed="' + (sel ? "true" : "false") + '"' +
+        ' aria-label="Học ' + gradeLabel(g) + ' (' + gradeRelationText(rel).toLowerCase() + ')">' +
+        '<span class="g-avatar" aria-hidden="true">' + gradeInfo(g).avatar + '</span>' +
+        gradeLabel(g) + '<small>' + (rel === "own" ? "⭐ " : rel === "review" ? "📖 " : "🚀 ") +
+        gradeRelationText(rel) + '</small></button>';
+    }).join("");
+    var statusIcon = selRel === "own" ? "⭐" : (selRel === "review" ? "📖" : "🚀");
+    return '<div class="section grade-picker"><h3>📚 Con muốn học lớp nào?</h3>' +
+      '<p class="hint">Mặc định là lớp của bé. Con có thể ôn lớp dưới cho chắc hoặc thử lớp trên; ' +
+      'trò chơi, độ khó, đọc hiểu và tiếng Anh sẽ theo lớp con chọn. Sao vẫn cộng vào tài khoản của ' +
+      esc(c.name) + '.</p>' +
+      '<div class="grade-options">' + opts + '</div>' +
+      '<div class="grade-status">' +
+        '<span class="grade-chip own">⭐ Lớp của bé: ' + gradeLabel(ownGrade) + '</span>' +
+        '<span class="grade-chip ' + selRel + '">' + statusIcon + ' Đang học: ' + gradeLabel(selGrade) +
+          ' • ' + gradeRelationStatusText(selRel) + '</span>' +
+      '</div></div>';
+  }
   function gameCard(g){
     var opened = gameLevel(cs, g.id);
     return '<div style="display:flex;gap:8px;align-items:stretch">' +
@@ -2161,7 +2254,7 @@ function openChild(childId, silent){
         '<div style="min-width:0"><h3>' + g.title + '</h3><p>' + g.desc + '</p>' +
         '<div class="game-meta"><span class="tag">' + g.skill + '</span>' +
         '<span class="tag">' + LEVEL_ICONS[opened] + ' Đã mở tới Cấp ' + opened + '/3</span>' +
-        '<span class="tag">★ +10 đến +16 sao</span><span class="tag">📚 Bài ' + gradeLabel(c.grade).toLowerCase() + '</span></div></div>' +
+        '<span class="tag">★ +10 đến +16 sao</span><span class="tag">📚 Bài ' + gradeLabel(selGrade).toLowerCase() + '</span></div></div>' +
       '</button>' +
       '<button class="game-loa" data-game-loa="' + g.id + '" aria-label="Nghe giới thiệu trò ' + g.title + '" style="align-self:center">🔊</button>' +
     '</div>';
@@ -2177,16 +2270,31 @@ function openChild(childId, silent){
   $("#screen-menu").innerHTML =
     '<div class="topbar">' +
       '<button class="icon-btn" id="menu-back" aria-label="Về trang chủ">⬅️</button>' +
-      '<div><h2>' + c.avatar + ' ' + esc(c.name) + ' chọn trò chơi</h2><div class="sub">' + esc(c.sub) + '</div></div>' +
+      '<div><h2>' + c.avatar + ' ' + esc(c.name) + ' chọn trò chơi</h2><div class="sub">' + esc(gradeSub(selGrade)) + '</div></div>' +
     '</div>' +
     '<div class="menu-stats">' + statsPills(cs) + '</div>' +
-    (gradeReviewNote(c.grade) ? '<div class="rest-banner" style="margin-top:12px">🌱 ' + esc(gradeReviewNote(c.grade)) + '</div>' : '') +
+    gradePickerHTML() +
     (cs.playsToday >= 2 ? '<div class="rest-banner" style="margin-top:12px">🌙 Hôm nay ' + esc(c.name) + ' đã chơi ' + cs.playsToday + ' lượt rồi. Chơi thêm một lượt ngắn nữa thôi rồi nghỉ mắt nhé!</div>' : '') +
     groupsHTML +
     '<p class="footer-note">Mỗi trò có <b>3 cấp độ</b>: 🌱 Cấp 1 Dễ • 🌿 Cấp 2 Vừa • 🌳 Cấp 3 Khó. Hoàn thành tốt một cấp sẽ mở cấp tiếp theo, cấp càng cao sao càng nhiều.<br>Trả lời sai không bị trừ sao, bỏ dở giữa chừng thì chưa được sao của lượt đó.</p>';
 
   showScreen("menu");
   $("#menu-back").addEventListener("click", function(){ stopSpeak(); renderHome(); showScreen("home"); });
+  $all("[data-grade-option]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var g = btn.getAttribute("data-grade-option");
+      if(!GRADES[g] || g === selGrade) return;
+      setSelectedGrade(childId, g);
+      ensureAudio(); sfxPop();
+      openChild(childId, true);
+      var rel = gradeRelationOf(childId, g);
+      speak(rel === "own"
+        ? "Con học đúng lớp của mình, " + gradeLabel(g).toLowerCase() + " nhé, " + c.name + "!"
+        : rel === "review"
+          ? "Con đang ôn lại " + gradeLabel(g).toLowerCase() + ". Ôn cho thật chắc nhé, " + c.name + "!"
+          : "Con thử học vượt " + gradeLabel(g).toLowerCase() + " nhé, " + c.name + ". Khó hơn một chút, con làm chậm rãi thôi!");
+    });
+  });
   $all("[data-game]").forEach(function(btn){
     btn.addEventListener("click", function(){ openLevelPicker(childId, btn.getAttribute("data-game")); });
   });
@@ -2197,7 +2305,9 @@ function openChild(childId, silent){
       speak(g.title + ". " + g.desc + " Trò này có ba cấp độ: dễ, vừa và khó.");
     });
   });
-  if(!silent) speak("Chào " + c.name + "! Con chọn một trò chơi nhé.");
+  if(!silent) speak("Chào " + c.name + "! Con đang học " + gradeLabel(selGrade).toLowerCase() +
+    (selRel === "review" ? ", ôn lại cho chắc" : selRel === "advance" ? ", học vượt thử sức" : "") +
+    ". Con chọn một trò chơi nhé.");
 }
 
 /* ---------------- Chọn cấp độ (mỗi trò 3 cấp) ---------------- */
@@ -2205,6 +2315,9 @@ function levelStars(lv){ return 10 + (lv - 1) * 3; }
 function openLevelPicker(childId, gameId){
   currentChild = childId;
   var c = childInfo(childId), cs = ensureChildState(childId), g = findGame(childId, gameId);
+  if(!g){ openChild(childId, true); return; }
+  var selGrade = selectedGradeOf(childId);
+  var selRel = gradeRelationOf(childId, selGrade);
   var opened = gameLevel(cs, gameId);
   var cards = [1,2,3].map(function(lv){
     var locked = lv > opened;
@@ -2222,12 +2335,15 @@ function openLevelPicker(childId, gameId){
   $("#screen-menu").innerHTML =
     '<div class="topbar">' +
       '<button class="icon-btn" id="level-back" aria-label="Về chọn trò chơi">⬅️</button>' +
-      '<div><h2>' + g.icon + ' ' + g.title + '</h2><div class="sub">' + esc(c.name) + ' • ' + g.skill + '</div></div>' +
+      '<div><h2>' + g.icon + ' ' + g.title + '</h2><div class="sub">' + esc(c.name) + ' • ' + g.skill +
+      ' • 📚 ' + gradeLabel(selGrade) + ' • ' + gradeRelationStatusText(selRel) + '</div></div>' +
       '<button class="game-loa" id="level-loa" aria-label="Nghe giới thiệu trò chơi" style="margin-left:auto">🔊</button>' +
     '</div>' +
     '<div class="menu-stats">' + statsPills(cs) + '</div>' +
     '<p style="color:var(--muted);line-height:1.55;margin:12px 2px 0">' + g.desc +
-    ' Con chọn cấp độ nhé. Hoàn thành tốt <b>Cấp ' + opened + '</b>' +
+    ' Bài này theo chương trình <b>' + gradeLabel(selGrade).toLowerCase() + '</b> (' +
+    gradeRelationStatusText(selRel).toLowerCase() + '), sao cộng vào tài khoản của ' + esc(c.name) +
+    '. Con chọn cấp độ nhé. Hoàn thành tốt <b>Cấp ' + opened + '</b>' +
     (opened < 3 ? ' sẽ mở <b>Cấp ' + (opened + 1) + '</b> khó hơn.' : ' — con đã mở cấp cao nhất rồi, giỏi quá!') + '</p>' +
     '<div class="level-grid">' + cards + '</div>' +
     '<p class="footer-note">Đúng hết không sai lần nào: +5 sao • Đúng liên tục 3 lần: +3 sao • Sai không bị trừ sao.</p>';
@@ -2253,7 +2369,8 @@ function openLevelPicker(childId, gameId){
       startGame(childId, gameId, lv);
     });
   });
-  speak(g.title + ". " + c.name + " chọn cấp độ nhé. Cấp gợi ý cho con là cấp " + opened + ".");
+  speak(g.title + ", bài " + gradeLabel(selGrade).toLowerCase() + ". " + c.name +
+    " chọn cấp độ nhé. Cấp gợi ý cho con là cấp " + opened + ".");
 }
 
 /* ---------------- Khung trò chơi ---------------- */
@@ -2271,13 +2388,16 @@ function findGame(childId, gameId){
 }
 function startGame(childId, gameId, level){
   var game = findGame(childId, gameId), c = childInfo(childId);
+  if(!game){ openChild(childId, true); return; }
+  var selGrade = selectedGradeOf(childId);
+  var selRel = gradeRelationOf(childId, selGrade);
   clearTimers(); stopSpeak();
   var lv = Math.min(gameLevel(ensureChildState(childId), gameId), Math.max(1, level || 1));
   var total = game.total;
   if(gameId === "breath") total = 2 + lv;          /* 3 / 4 / 5 nhịp thở */
   if(gameId === "reflex") total = 10 + lv * 2;     /* 12 / 14 / 16 lượt hình */
   S = {
-    child: childId, game: game, idx: 0, total: total,
+    child: childId, game: game, grade: selGrade, idx: 0, total: total,
     correct: 0, mistakes: 0, streak: 0, maxStreak: 0,
     locked: false, timers: [], instruction: "", speech: "", speechEn: "",
     level: lv, phase: "practice",
@@ -2289,7 +2409,8 @@ function startGame(childId, gameId, level){
     '<div class="game-head">' +
       '<button class="icon-btn" id="game-quit" aria-label="Thoát trò chơi">⬅️</button>' +
       '<div class="titles"><h2>' + game.icon + ' ' + game.title + '</h2>' +
-      '<div class="sub">' + esc(c.name) + ' • ' + game.skill + ' • ' + LEVEL_ICONS[S.level] + ' ' + LEVEL_NAMES[S.level] + '</div></div>' +
+      '<div class="sub">' + esc(c.name) + ' • ' + game.skill + ' • ' + LEVEL_ICONS[S.level] + ' ' + LEVEL_NAMES[S.level] +
+      ' • 📚 ' + gradeLabel(selGrade) + ' • ' + gradeRelationStatusText(selRel) + '</div></div>' +
       '<span class="pill"><span class="star">★</span> ' + ensureChildState(childId).stars + '</span>' +
     '</div>' +
     '<div class="progress-wrap"><div class="progress-label"><span id="prog-label"></span><span id="prog-correct"></span></div>' +
@@ -2984,10 +3105,11 @@ READING_BANK.push(
   { grade:"lop5", lv:3, text:"Xóm nhỏ trồng hai hàng cây dọc con đường vào làng. Mỗi gia đình nhận chăm sóc hai cây, tưới nước theo lịch phân công hằng tuần. Sau một năm, con đường rợp bóng mát và không cây nào bị chết khô.", q:"Ý chính của đoạn văn là gì?", options:["Trồng cây cần nhiều tiền","Chia sẻ trách nhiệm giúp việc chung thành công","Con đường làng cần mở rộng"], answer:1 }
 );
 
-/* Phân cấp đoạn đọc/nghe: lọc theo CẢ lớp của bé và cấp độ đang chọn.
+/* Phân cấp đoạn đọc/nghe: lọc theo CẢ lớp đang chọn học (mặc định lớp
+   của bé, ôn/học vượt thì theo lớp đã chọn) và cấp độ đang chọn.
    Đoạn cũ không ghi grade là đoạn lớp 2; không ghi lv là cấp 1.
-   Trò đọc/nghe chỉ có ở tuyến lớp 2–5 nên lớp thấp hơn (không tới được
-   trong giao diện) mới tạm ánh xạ về lớp 2 cùng cấp độ. */
+   Trò đọc/nghe chỉ có ở tuyến lớp 2–5 nên lớp thấp hơn mới tạm ánh xạ
+   về lớp 2 cùng cấp độ (không tới được trong giao diện). */
 function bankGrade(x){ return x.grade || "lop2"; }
 function bankLevel(x){ return x.lv || 1; }
 function bankPool(bank){
@@ -3813,7 +3935,7 @@ var EN_GRADE_THEMES = {
   lop4:["subject","weather","time","hobby","city","family","look"],
   lop5:["job","season","vehicle","place","health","hobby","family"]
 };
-function enBankFor(childId){ var g = gradeOf(childId); if(EN_GRADE_BANK[g]) return EN_GRADE_BANK[g]; return trackOf(childId) === "dat" ? EN_DAT_BANK : EN_DANG_BANK; }
+function enBankFor(childId){ var g = gradeOf(childId); if(EN_GRADE_BANK[g]) return EN_GRADE_BANK[g]; return gradeInfo(g).track === "dat" ? EN_DAT_BANK : EN_DANG_BANK; }
 function enItemByWord(word){
   var all = EN_DANG_BANK.concat(EN_EXTRA_BANK, EN_GRADE_BANK.lop3, EN_GRADE_BANK.lop4, EN_GRADE_BANK.lop5);
   for(var i = 0; i < all.length; i++) if(all[i].en === word) return all[i];
@@ -3863,7 +3985,7 @@ function setupEnLesson(){
   var themes;
   if(EN_GRADE_THEMES[enGrade]){
     themes = EN_GRADE_THEMES[enGrade];
-  } else if(trackOf(S.child) === "dat"){
+  } else if(gradeInfo(enGrade).track === "dat"){
     themes = lv === 1 ? ["animal","color","number","greeting"]
            : lv === 2 ? ["animal","color","number","greeting","food","school"]
            : ["animal","color","number","food","school","nature"];
@@ -5155,6 +5277,8 @@ function finishGame(){
   var baseStars = levelStars(S.level);
   var earned = baseStars + (perfect ? 5 : 0) + (streakBonus ? 3 : 0);
   var playedLevel = S.level;
+  var playedGrade = (S.grade && GRADES[S.grade]) ? S.grade : gradeOf(childId);
+  var playedRel = gradeRelationOf(childId, playedGrade);
   var accuracy = (S.correct + S.mistakes) ? S.correct / (S.correct + S.mistakes) : 1;
   var playedWell = S.mistakes <= 3 || accuracy >= 0.7;
   var newlyUnlocked = false;
@@ -5171,7 +5295,10 @@ function finishGame(){
   cs.playsToday += 1;
   markActive(cs);
   cs.history.unshift({
-    date: todayStr(), game: S.game.title + " (" + LEVEL_NAMES[playedLevel] + ")", earned: earned,
+    date: todayStr(),
+    game: S.game.title + " (" + LEVEL_NAMES[playedLevel] + " • " + gradeLabel(playedGrade) +
+      (playedRel !== "own" ? " • " + gradeRelationText(playedRel) : "") + ")",
+    earned: earned,
     correct: S.correct, total: S.total, mistakes: S.mistakes
   });
   cs.history = cs.history.slice(0, 30);
@@ -5189,7 +5316,10 @@ function finishGame(){
     '<div class="finish-card">' +
       '<div class="finish-trophy">🏆</div>' +
       '<h2>Chúc mừng ' + esc(c.name) + '!</h2>' +
-      '<p class="sub">Con đã hoàn thành trọn lượt <b>' + S.game.title + '</b> • ' + LEVEL_ICONS[playedLevel] + ' ' + LEVEL_NAMES[playedLevel] + '<br>Đúng ' + S.correct + '/' + S.total + ' câu' +
+      '<p class="sub">Con đã hoàn thành trọn lượt <b>' + S.game.title + '</b> • ' + LEVEL_ICONS[playedLevel] + ' ' + LEVEL_NAMES[playedLevel] +
+        '<br>📚 Bài ' + gradeLabel(playedGrade).toLowerCase() + ' • ' + gradeRelationStatusText(playedRel) +
+        (playedRel !== "own" ? ' (lớp của bé: ' + gradeLabel(ownGradeOf(childId)).toLowerCase() + ')' : '') +
+        '<br>Đúng ' + S.correct + '/' + S.total + ' câu' +
         (S.mistakes ? " • Sai " + S.mistakes + " lần nhưng không bị trừ sao" : " • Không sai lần nào!") + '</p>' +
       '<div class="earn-list">' +
         '<div class="earn-row"><span>✅ Hoàn thành trọn lượt ' + LEVEL_NAMES[playedLevel] + '</span><b>+' + baseStars + ' sao</b></div>' +
@@ -5197,7 +5327,7 @@ function finishGame(){
         (streakBonus ? '<div class="earn-row"><span>🔥 Đúng liên tục ' + S.maxStreak + ' lần</span><b>+3 sao</b></div>' : '') +
         '<div class="earn-row total"><span>⭐ Tổng sao nhận được</span><b>+' + earned + ' sao</b></div>' +
       '</div>' +
-      '<p class="sub">' + esc(c.name) + ' đang có <b>★ ' + cs.stars + ' sao</b> • Cấp ' + newLevel +
+      '<p class="sub">⭐ Sao đã cộng vào tài khoản của ' + esc(c.name) + '.<br>' + esc(c.name) + ' đang có <b>★ ' + cs.stars + ' sao</b> • Cấp ' + newLevel +
         (newLevel > oldLevel ? ' 🎉 <b>Lên cấp mới!</b>' : '') + '<br>' + esc(mileText) + '</p>' +
       (newlyUnlocked
         ? '<div class="rest-banner" style="background:#fff0c2;border-color:var(--sun);color:#6b4e00">🔓 ' + LEVEL_ICONS[playedLevel+1] + ' <b>Mở khóa ' + LEVEL_NAMES[playedLevel+1] + '</b> của trò ' + S.game.title + '! Cấp mới khó hơn và được nhiều sao hơn.</div>'
@@ -5333,18 +5463,26 @@ function renderParent(){
 
   function reportCard(childId){
     var c = childInfo(childId), cs = ensureChildState(childId);
+    var ownGames = gamesForGrade(ownGradeOf(childId));
+    var selGrade = selectedGradeOf(childId);
+    var selRel = gradeRelationOf(childId, selGrade);
     var hist = cs.history.slice(0, 5).map(function(h){
       return '<li>' + h.date + ' • ' + esc(h.game) + ': đúng ' + h.correct + '/' + h.total + ', +' + h.earned + ' sao</li>';
     }).join("");
     return '<div class="report-card"><h4>' + c.avatar + ' ' + esc(c.name) + '</h4>' +
+      '<div class="report-line"><span>Lớp của bé</span><b>' + gradeLabel(ownGradeOf(childId)) + '</b></div>' +
+      (selRel !== "own"
+        ? '<div class="report-line"><span>Đang chọn học</span><b>' + gradeLabel(selGrade) + ' • ' +
+          gradeRelationStatusText(selRel) + '</b></div>'
+        : '') +
       '<div class="report-line"><span>Tổng sao</span><b>★ ' + cs.stars + '</b></div>' +
       '<div class="report-line"><span>Cấp độ</span><b>Cấp ' + childLevel(cs) + '</b></div>' +
       '<div class="report-line"><span>Chuỗi ngày chơi</span><b>🔥 ' + cs.streakDays + ' ngày</b></div>' +
       '<div class="report-line"><span>Lượt hoàn thành</span><b>' + cs.completed + ' lượt</b></div>' +
       '<div class="report-line"><span>Hôm nay đã chơi</span><b>' + cs.playsToday + ' lượt</b></div>' +
       '<div class="report-line"><span>Tỉ lệ chạm đúng</span><b>' + accuracyText(cs) + '</b></div>' +
-      '<div class="report-line"><span>Trò đã mở Cấp 3 🌳</span><b>' +
-        gamesFor(childId).filter(function(g){ return gameLevel(cs, g.id) >= 3; }).length + '/' + gamesFor(childId).length + ' trò</b></div>' +
+      '<div class="report-line"><span>Trò đã mở Cấp 3 🌳 (lớp của bé)</span><b>' +
+        ownGames.filter(function(g){ return gameLevel(cs, g.id) >= 3; }).length + '/' + ownGames.length + ' trò</b></div>' +
       (hist ? '<ul class="history">' + hist + '</ul>' : '<p class="history">Chưa có lượt chơi nào.</p>') +
       '</div>';
   }
@@ -5354,6 +5492,13 @@ function renderParent(){
     '<div><h2>👨‍👩‍👦‍👦 Góc bố mẹ</h2><div class="sub">Cài đặt, đồng bộ, mốc quà, nhiệm vụ và báo cáo</div></div></div>' +
 
     accountParentSectionHTML() +
+
+    '<div class="section"><h3>📚 Chọn lớp linh hoạt</h3>' +
+    '<p class="hint">Mặc định bé học đúng lớp của mình. Khi cho phép, bé chọn được Mầm non đến Lớp 5 ngay ở màn chọn trò để ôn lớp dưới cho chắc hoặc thử lớp trên; trò chơi, độ khó, đọc hiểu và tiếng Anh theo lớp đang chọn, sao vẫn cộng vào tài khoản của bé và lớp trong tài khoản không đổi. Tắt công tắc dưới đây để khóa bé chỉ học đúng lớp của bé.</p>' +
+    switchRow("allowGradeChoice", "Cho bé chọn lớp khác để ôn / học vượt",
+      "Bật: bé tự chọn lớp ở màn chọn trò (mặc định). Tắt: khóa chỉ lớp của bé, lựa chọn lớp khác bị bỏ ngay.") +
+    '</div>' +
+
     '<div class="section"><h3>🔊 Tiếng Việt và âm thanh</h3>' +
     '<p class="hint">Hướng dẫn, lời khen gọi tên bé và lời nhắc khi sai đều đọc bằng giọng tiếng Việt, tốc độ chậm vừa. Mỗi trò chơi có nút loa để nghe lại.</p>' +
     switchRow("voice", "Giọng đọc tiếng Việt", "Đọc hướng dẫn, lời khen và lời nhắc cho bé nghe.") +
@@ -5415,6 +5560,7 @@ function renderParent(){
     sw.addEventListener("click", function(){
       var key = sw.getAttribute("data-setting");
       state.settings[key] = !state.settings[key];
+      if(key === "allowGradeChoice" && !state.settings[key]) selectedGrades = {};
       markSettingsChanged();
       saveState();
       sw.setAttribute("aria-checked", state.settings[key] ? "true" : "false");
@@ -5513,7 +5659,7 @@ function renderParent(){
     }
     clearTimeout(resetTimer);
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
-    session = null; manageUnlocked = false; accountProfiles = {}; childSyncMsg = "";
+    session = null; manageUnlocked = false; accountProfiles = {}; childSyncMsg = ""; selectedGrades = {};
     saveAccountSession();
     saveSyncCode("");
     syncPending = null;
