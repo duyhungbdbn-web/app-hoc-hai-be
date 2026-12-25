@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>App học Duy Đạt &amp; Duy Đăng</title>
-<meta name="description" content="App học tiếng Việt cho Duy Đạt (mầm non) và Duy Đăng (lớp 2): nhiều trò toán, tiếng Việt, đố hình với 3 cấp độ, sao thưởng và giọng đọc tiếng Việt.">
+<meta name="description" content="App học tiếng Việt theo bé từ mầm non đến lớp 5: tài khoản chính của bố mẹ cấp tài khoản con cho từng bé, sao và cấp độ đồng bộ mọi máy, giọng đọc gọi đúng tên bé.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -262,6 +262,44 @@ button:active{transform:scale(.97)}
 @keyframes burst{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-46vh) scale(1.25) rotate(40deg);opacity:0}}
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
 
+
+/* ===== Tài khoản chính / tài khoản con, lộ trình mầm non -> lớp 5 ===== */
+.account-bar{background:var(--card);border-radius:24px;padding:clamp(14px,4vw,20px);box-shadow:var(--shadow);margin-bottom:16px;border:3px solid var(--line)}
+.account-bar h2{margin:0 0 6px;font-size:clamp(18px,5vw,21px);line-height:1.35}
+.account-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media (min-width:560px){ .account-actions{grid-template-columns:1fr 1fr} }
+.account-btn{border-radius:18px;min-height:60px;font-size:17px;font-weight:800;padding:10px 14px;box-shadow:var(--shadow);line-height:1.35}
+.account-btn.primary{background:var(--dang);color:#fff}
+.account-btn.warm{background:var(--dat);color:#fff}
+.account-btn.ghost{background:var(--bg);border:2px solid var(--line);color:var(--ink)}
+.account-btn:disabled,.save-btn:disabled{opacity:.45;cursor:default}
+.kids.single{grid-template-columns:1fr;max-width:460px;margin:0 auto}
+.roadmap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.road-step{flex:1 1 86px;text-align:center;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px 6px;font-weight:800;font-size:14px;line-height:1.4}
+.road-step .r-ico{display:block;font-size:26px;line-height:1.25}
+.road-step.current{border-color:var(--star);background:var(--dat-soft)}
+.road-step.soon{opacity:.72;border-style:dashed}
+.form-error{background:#fee2e2;color:#7f1d1d;border-radius:16px;padding:13px 15px;font-weight:700;line-height:1.5;margin:12px 0}
+.form-ok{background:#dcfce7;color:#14532d;border-radius:16px;padding:13px 15px;font-weight:700;line-height:1.5;margin:12px 0}
+.field select{width:100%;font-size:19px;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:56px;font-family:inherit}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:18px 0 6px}
+.pin-dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--muted);background:transparent}
+.pin-dot.filled{background:var(--dang);border-color:var(--dang)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:380px;margin:16px auto 4px}
+.pin-key{background:var(--card);border:3px solid var(--line);border-radius:20px;min-height:72px;font-size:30px;font-weight:800;box-shadow:var(--shadow)}
+.pin-key.small{font-size:17px}
+.child-row{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:2px dashed var(--line);flex-wrap:wrap}
+.child-row:first-of-type{border-top:none}
+.child-row .c-main{flex:1;min-width:170px}
+.child-row .c-name{font-size:19px;font-weight:800;line-height:1.35}
+.child-row .c-meta{color:var(--muted);font-size:14px;font-weight:700;line-height:1.5}
+.child-row .c-actions{display:flex;gap:8px;flex-wrap:wrap}
+.child-row .c-actions button{border-radius:14px;min-height:52px;padding:8px 14px;font-size:15px;font-weight:800}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.auth-tab{border-radius:16px;min-height:56px;font-size:16px;font-weight:800;background:var(--bg);border:3px solid var(--line);color:var(--ink);padding:8px}
+.auth-tab.selected{border-color:var(--dang);background:var(--dang-soft)}
+.soon-banner{background:var(--dat-soft);border:3px dashed var(--star);border-radius:20px;padding:14px 16px;font-size:16px;font-weight:700;line-height:1.55;margin-top:14px}
+
 /* ===== Tự thích ứng theo khổ máy ===== */
 /* Màn rất hẹp */
 @media (max-width:350px){
@@ -381,6 +419,7 @@ function saveData(){
     }catch(e){}
   }
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+  try{ if(typeof persistChildSnapshot==="function") persistChildSnapshot(); }catch(e){}
   if(!syncSuppress) scheduleSyncPush();
 }
 function unlockedLevel(kidId,modeId){
@@ -528,7 +567,17 @@ function pushRemote(code,payload){
   return rpcCall("family_sync_put",{p_code:code,p_app:SYNC_APP_ID,p_data:payload})
     .then(function(){});
 }
-function syncStatusText(){
+function syncStatusText(forFamilyPanel){
+  if(!forFamilyPanel && typeof authChild==="function" && authChild()){
+    if(syncState==="syncing") return "🔄 Đang đồng bộ theo tài khoản của "+authChild().display_name+"…";
+    if(syncState==="waiting") return "🕐 Đang chờ mạng — bé cứ chơi bình thường, có mạng app sẽ tự đồng bộ theo tài khoản.";
+    if(syncState==="error") return "⚠️ Chưa đồng bộ được lúc này. Bé cứ chơi bình thường, dữ liệu trên máy vẫn an toàn và sẽ tự đồng bộ lại.";
+    if(syncMeta.lastSyncAt){
+      var cd=new Date(syncMeta.lastSyncAt);
+      return "✅ Đã đồng bộ theo tài khoản lúc "+("0"+cd.getHours()).slice(-2)+":"+("0"+cd.getMinutes()).slice(-2)+" ngày "+cd.getDate()+"/"+(cd.getMonth()+1)+"/"+cd.getFullYear()+".";
+    }
+    return "🔄 Đang đồng bộ theo tài khoản của bé trên mọi máy.";
+  }
   if(!familyCode()) return "⚪ Chưa kết nối mã gia đình. Kết nối xong, sao của hai bé sẽ tự đồng bộ giữa các máy và bản web.";
   if(syncState==="syncing") return "🔄 Đang đồng bộ…";
   if(syncState==="waiting") return "🕐 Đang chờ mạng — bé cứ chơi bình thường, có mạng app sẽ tự đồng bộ.";
@@ -546,7 +595,7 @@ function refreshSyncUI(){
 }
 /* Kéo về + gộp + đẩy bản gộp lên. Trả về Promise<boolean thành công>. */
 function syncNow(){
-  var code=familyCode();
+  var code=(typeof effectiveSyncCode==="function")?effectiveSyncCode():familyCode();
   if(!code) return Promise.resolve(false);
   if(syncBusy){ syncAgain=true; return Promise.resolve(false); }
   if(typeof navigator!=="undefined" && navigator.onLine===false){
@@ -555,7 +604,10 @@ function syncNow(){
   }
   syncBusy=true; syncState="syncing"; refreshSyncUI();
   return fetchRemote(code).then(function(remote){
+    var child=(typeof authChild==="function")?authChild():null;
+    if(child && remote && typeof remapDataToSlot==="function") remote=remapDataToSlot(remote,child.slot);
     var merged=remote?mergeData(data,remote):normalizeData(data);
+    if(child && typeof sanitizeChildData==="function") merged=sanitizeChildData(merged,child.slot);
     applyData(merged);
     return pushRemote(code,merged);
   }).then(function(){
@@ -564,7 +616,7 @@ function syncNow(){
     refreshSyncUI();
     /* Đang ở màn hình chính thì vẽ lại để thấy sao mới ngay;
        đang chơi dở thì không làm gián đoạn bé. */
-    if(document.getElementById("kid-dat") && typeof renderHome==="function") renderHome();
+    if((document.getElementById("kid-dat")||document.getElementById("kid-dang")) && typeof renderHome==="function") renderHome();
     if(syncAgain){ syncAgain=false; return syncNow(); }
     return true;
   }).catch(function(){
@@ -575,7 +627,7 @@ function syncNow(){
   });
 }
 function scheduleSyncPush(){
-  if(!familyCode()) return;
+  if(!((typeof effectiveSyncCode==="function")?effectiveSyncCode():familyCode())) return;
   syncMeta.pending=true; saveSyncMeta();
   if(syncPushTimer) clearTimeout(syncPushTimer);
   syncPushTimer=setTimeout(function(){ syncPushTimer=null; syncNow(); },2000);
@@ -675,11 +727,12 @@ function copyFamilyCode(){
   }
 }
 function initSync(){
-  if(familyCode()) syncNow();
+  var hasCode=function(){ return (typeof effectiveSyncCode==="function")?effectiveSyncCode():familyCode(); };
+  if(hasCode()) syncNow();
   document.addEventListener("visibilitychange",function(){
-    if(document.visibilityState==="visible" && familyCode()) syncNow();
+    if(document.visibilityState==="visible" && hasCode()) syncNow();
   });
-  window.addEventListener("online",function(){ if(familyCode()) syncNow(); });
+  window.addEventListener("online",function(){ if(hasCode()) syncNow(); });
 }
 
 var app = document.getElementById("app");
@@ -924,6 +977,546 @@ function downloadSelf(){
   }catch(e){ toast("Máy chưa cho tải trực tiếp, bố mẹ thử lại nhé."); }
 }
 
+/* ===== Tài khoản chính (bố mẹ) cấp tài khoản con cho từng bé =====
+   Giai đoạn 1: đăng ký/đăng nhập bố mẹ, tạo/sửa tài khoản con,
+   bé đăng nhập bằng tên đăng nhập + PIN 4 số. Sao/cấp độ/mốc quà
+   của bé đồng bộ theo tài khoản con qua family_sync với mã
+   "child-" + id của bé. Chưa đăng nhập vẫn chơi thử với hai hồ sơ
+   mặc định như cũ, dữ liệu cũ giữ nguyên. */
+var AUTH_KEY="app-hoc-auth-v1";
+var GUEST_BACKUP_KEY="app-hoc-guest-data-v1";
+var CHILD_DATA_PREFIX="app-hoc-child-data-v1-";
+var GRADES=[
+  {id:"mamnon", label:"Mầm non", ico:"🌱", status:"Bài đầy đủ"},
+  {id:"lop1",   label:"Lớp 1",   ico:"🎒", status:"Bài nền tảng"},
+  {id:"lop2",   label:"Lớp 2",   ico:"📚", status:"Bài đầy đủ"},
+  {id:"lop3",   label:"Lớp 3",   ico:"🚀", status:"Sắp có"},
+  {id:"lop4",   label:"Lớp 4",   ico:"🌟", status:"Sắp có"},
+  {id:"lop5",   label:"Lớp 5",   ico:"👑", status:"Sắp có"}
+];
+function gradeInfo(grade){
+  for(var i=0;i<GRADES.length;i++) if(GRADES[i].id===grade) return GRADES[i];
+  return GRADES[0];
+}
+function gradeLabel(grade){ return gradeInfo(grade).label; }
+function cleanDisplayName(name){
+  return String(name||"").replace(/[<>&"']/g,"").replace(/\s+/g," ").trim().slice(0,40)||"Bé";
+}
+/* Nội dung hiện có: mầm non + lớp 1 (nền tảng nâng cao) dùng bộ bài
+   mầm non; lớp 2 dùng bộ bài lớp 2; lớp 3–5 tạm ôn bài lớp 2,
+   bài riêng từng lớp sẽ bổ sung ở giai đoạn 2. */
+function contentKidForGrade(grade){
+  return (grade==="mamnon"||grade==="lop1") ? "dat" : "dang";
+}
+function slotForGrade(grade){ return contentKidForGrade(grade); }
+function loadAuth(){
+  try{
+    var a=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
+    if(a && typeof a==="object") return {parent:a.parent||null, child:a.child||null};
+  }catch(e){}
+  return {parent:null, child:null};
+}
+var auth=loadAuth();
+function saveAuth(){
+  try{ localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }catch(e){}
+}
+function authParent(){ return (auth && auth.parent && auth.parent.token) ? auth.parent : null; }
+function authChild(){ return (auth && auth.child && auth.child.id) ? auth.child : null; }
+function effectiveSyncCode(){
+  var c=authChild();
+  return c ? ("child-"+c.id) : familyCode();
+}
+function contentKidForSlot(kidId){
+  var c=authChild();
+  if(c && kidId===c.slot) return contentKidForGrade(c.grade);
+  return kidId;
+}
+function youngKid(kidId){
+  var c=authChild();
+  if(c && kidId===c.slot) return c.grade==="mamnon"||c.grade==="lop1";
+  return kidId==="dat";
+}
+var ORIGINAL_KID_NAMES=null, ORIGINAL_MODES=null;
+function captureOriginalProfiles(){
+  if(ORIGINAL_KID_NAMES) return;
+  ORIGINAL_KID_NAMES={dat:{name:KIDS.dat.name,cls:KIDS.dat.cls},
+                      dang:{name:KIDS.dang.name,cls:KIDS.dang.cls}};
+  if(typeof MODES!=="undefined") ORIGINAL_MODES={dat:MODES.dat, dang:MODES.dang};
+}
+/* Gọi đúng tên bé đã đăng ký ở mọi lời khen/giọng đọc: hồ sơ đang
+   đăng nhập mang tên + lớp của bé, bài học theo lớp của bé. */
+function applyProfile(){
+  captureOriginalProfiles();
+  KIDS.dat.name=ORIGINAL_KID_NAMES.dat.name; KIDS.dat.cls=ORIGINAL_KID_NAMES.dat.cls;
+  KIDS.dang.name=ORIGINAL_KID_NAMES.dang.name; KIDS.dang.cls=ORIGINAL_KID_NAMES.dang.cls;
+  if(ORIGINAL_MODES){ MODES.dat=ORIGINAL_MODES.dat; MODES.dang=ORIGINAL_MODES.dang; }
+  var c=authChild();
+  if(!c) return;
+  if(!c.slot) c.slot=slotForGrade(c.grade);
+  KIDS[c.slot].name=c.display_name;
+  KIDS[c.slot].cls=gradeLabel(c.grade);
+  if(ORIGINAL_MODES) MODES[c.slot]=ORIGINAL_MODES[contentKidForGrade(c.grade)];
+}
+function otherSlot(slot){ return slot==="dat" ? "dang" : "dat"; }
+function sanitizeChildData(d,slot){
+  var out=normalizeData(d), o=otherSlot(slot);
+  out.stars[o]=0; out.levels[o]={};
+  if(o==="dat"){ out.starsEpochDat=0; out.levelsEpochDat=0; }
+  else { out.starsEpochDang=0; out.levelsEpochDang=0; }
+  return out;
+}
+/* Dữ liệu trên kho của một bé có thể được lưu ở hồ sơ dat/dang khác
+   nhau tùy máy/lớp lúc đăng nhập lần đầu: dồn sao + cấp độ cao nhất
+   về hồ sơ của bé trên máy này để không bao giờ mất sao. */
+function remapDataToSlot(d,slot){
+  var out=normalizeData(d), o=otherSlot(slot);
+  out.stars[slot]=Math.max(out.stars[slot]||0, out.stars[o]||0);
+  for(var m in out.levels[o])
+    out.levels[slot][m]=Math.max(out.levels[slot][m]||1, out.levels[o][m]);
+  var seS="starsEpoch"+(slot==="dat"?"Dat":"Dang"), seO="starsEpoch"+(o==="dat"?"Dat":"Dang");
+  var leS="levelsEpoch"+(slot==="dat"?"Dat":"Dang"), leO="levelsEpoch"+(o==="dat"?"Dat":"Dang");
+  out[seS]=Math.max(out[seS]||0,out[seO]||0);
+  out[leS]=Math.max(out[leS]||0,out[leO]||0);
+  return sanitizeChildData(out,slot);
+}
+function seedChildData(child,guest){
+  /* Lần đầu bé đăng nhập trên máy có dữ liệu cũ: lấy sao/cấp độ của
+     hồ sơ tương ứng với lớp của bé, gộp an toàn, không mất sao. */
+  var base=normalizeData(guest);
+  var from=slotForGrade(child.grade), slot=child.slot||from;
+  var out=normalizeData(base);
+  out.stars={dat:0,dang:0}; out.stars[slot]=base.stars[from]||0;
+  out.levels={dat:{},dang:{}}; out.levels[slot]=base.levels[from]||{};
+  return sanitizeChildData(out,slot);
+}
+function readStoredData(key){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw) return normalizeData(JSON.parse(raw));
+  }catch(e){}
+  return null;
+}
+function persistChildSnapshot(){
+  var c=authChild(); if(!c) return;
+  try{ localStorage.setItem(CHILD_DATA_PREFIX+c.id,
+    JSON.stringify(sanitizeChildData(data,c.slot))); }catch(e){}
+}
+function activateChild(child){
+  child.display_name=cleanDisplayName(child.display_name);
+  if(authChild() && authChild().id!==child.id) deactivateChild(true);
+  if(!authChild()){
+    try{ localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify(normalizeData(data))); }catch(e){}
+  }
+  child.slot=child.slot||slotForGrade(child.grade);
+  var guest=readStoredData(GUEST_BACKUP_KEY)||normalizeData(data);
+  var stored=readStoredData(CHILD_DATA_PREFIX+child.id);
+  /* Chỉ lần đầu bé đăng nhập trên máy này mới gộp sao của hồ sơ mặc
+     định tương ứng. Các lần sau lấy đúng dữ liệu tài khoản của bé,
+     tránh lẫn sao của anh/em khi bé đổi lớp. */
+  var start=stored ? remapDataToSlot(stored,child.slot) : seedChildData(child,guest);
+  start=sanitizeChildData(start,child.slot);
+  auth.child=child; saveAuth();
+  applyProfile();
+  applyData(start);
+  persistChildSnapshot();
+  return syncNow();
+}
+function deactivateChild(silent){
+  var c=authChild(); if(!c) return;
+  persistChildSnapshot();
+  auth.child=null; saveAuth();
+  var guest=readStoredData(GUEST_BACKUP_KEY);
+  applyProfile();
+  if(guest) applyData(guest);
+  if(!silent && familyCode()) syncNow();
+}
+function initAccountData(){
+  var c=authChild();
+  if(!c){ applyProfile(); return; }
+  c.slot=c.slot||slotForGrade(c.grade);
+  var stored=readStoredData(CHILD_DATA_PREFIX+c.id);
+  var guest=readStoredData(GUEST_BACKUP_KEY);
+  var start=stored ? remapDataToSlot(stored,c.slot)
+                   : sanitizeChildData(data,c.slot);
+  if(!stored && guest) start=mergeData(start, seedChildData(c,guest));
+  applyProfile();
+  applyData(sanitizeChildData(start,c.slot));
+  persistChildSnapshot();
+}
+/* Chống thử PIN/mật khẩu liên tục trên máy này: sai 5 lần thì chờ 1 phút.
+   (Giới hạn phía máy chủ sẽ bổ sung khi nâng cấp hàm Supabase.) */
+function authAttemptWait(kind){
+  try{
+    var a=JSON.parse(localStorage.getItem("app-hoc-auth-attempts-v1")||"{}");
+    var rec=a[kind];
+    if(rec && rec.count>=5 && Date.now()-rec.at<60000)
+      return Math.ceil((60000-(Date.now()-rec.at))/1000);
+  }catch(e){}
+  return 0;
+}
+function authAttemptFailed(kind){
+  try{
+    var a=JSON.parse(localStorage.getItem("app-hoc-auth-attempts-v1")||"{}");
+    var rec=a[kind];
+    if(!rec || Date.now()-rec.at>=60000) rec={count:0,at:Date.now()};
+    rec.count++; rec.at=Date.now(); a[kind]=rec;
+    localStorage.setItem("app-hoc-auth-attempts-v1",JSON.stringify(a));
+  }catch(e){}
+}
+function authAttemptOk(kind){
+  try{
+    var a=JSON.parse(localStorage.getItem("app-hoc-auth-attempts-v1")||"{}");
+    delete a[kind];
+    localStorage.setItem("app-hoc-auth-attempts-v1",JSON.stringify(a));
+  }catch(e){}
+}
+function accountErrorText(code,fallback){
+  if(code==="ERR_EXISTS") return "Tên đăng nhập này đã có người dùng rồi. Bố mẹ chọn tên đăng nhập khác nhé.";
+  if(code==="ERR_SHORT") return "Tên đăng nhập cần ít nhất 4 ký tự và mật khẩu ít nhất 6 ký tự nhé.";
+  if(code==="ERR_LOGIN") return "Chưa đúng tên đăng nhập hoặc mật khẩu/mã PIN. Bố mẹ kiểm tra lại giúp bé nhé.";
+  if(code==="ERR_TOKEN") return "Phiên đăng nhập của bố mẹ đã hết hạn. Bố mẹ đăng nhập lại giúp nhé.";
+  return fallback||"Chưa kết nối được. Bố mẹ kiểm tra mạng rồi thử lại nhé.";
+}
+function gradeOptionsHtml(selected){
+  return GRADES.map(function(g){
+    return '<option value="'+g.id+'"'+(g.id===selected?" selected":"")+'>'+
+      g.ico+" "+g.label+(g.status==="Sắp có"?" (bài riêng sắp có)":"")+'</option>';
+  }).join("");
+}
+function roadmapHtml(currentGrade){
+  return '<div class="roadmap">'+GRADES.map(function(g){
+    var cls="road-step"+(g.id===currentGrade?" current":"")+(g.status==="Sắp có"?" soon":"");
+    return '<div class="'+cls+'"><span class="r-ico">'+g.ico+'</span>'+g.label+
+      '<br><span class="note">'+(g.id===currentGrade?"Bé đang học":g.status)+'</span></div>';
+  }).join("")+'</div>';
+}
+function gradeNoteHtml(child){
+  if(!child) return "";
+  if(child.grade==="lop1")
+    return '<div class="soon-banner">🎒 '+esc(child.display_name)+' đang học <b>Lớp 1</b>: app dùng bài nền tảng nâng cao (toán bằng hình tới 20, ghép âm, tiếng Anh vui) để bé chắc nền trước khi lên bài lớp 2.</div>';
+  if(child.grade==="lop3"||child.grade==="lop4"||child.grade==="lop5")
+    return '<div class="soon-banner">🚀 Bài riêng <b>'+gradeLabel(child.grade)+'</b> <b>sắp có ở giai đoạn 2</b> (toán, tiếng Việt, tiếng Anh bám chương trình '+gradeLabel(child.grade).toLowerCase()+'). Trong lúc chờ, '+esc(child.display_name)+' ôn bài lớp 2 dưới đây để giữ nhịp học nhé!</div>';
+  return "";
+}
+function accountBarHtml(){
+  var c=authChild(), p=authParent();
+  if(c){
+    return '<div class="account-bar"><h2>'+KIDS[c.slot].face+' Xin chào '+esc(c.display_name)+'! · '+gradeLabel(c.grade)+'</h2>'+
+      '<p class="note" style="font-size:15px" id="syncStatus">'+esc(syncStatusText())+'</p>'+
+      '<div class="account-actions">'+
+      (p?'<button class="account-btn ghost" id="manageKidsBtn">👨‍👩‍👧 Quản lý tài khoản con</button>'
+        :'<button class="account-btn ghost" id="parentLoginBtn">👨‍👩‍👧 Bố mẹ đăng nhập</button>')+
+      '<button class="account-btn ghost" id="childLogoutBtn">Đăng xuất bé</button>'+
+      '</div></div>';
+  }
+  if(p){
+    return '<div class="account-bar"><h2>👨‍👩‍👧 Tài khoản chính: '+esc(p.username)+'</h2>'+
+      '<p class="note" style="font-size:15px">Bố mẹ tạo tài khoản con cho từng bé tại đây. Bé đăng nhập bằng tên đăng nhập riêng + mã PIN 4 số, sao và cấp độ tự đồng bộ mọi máy.</p>'+
+      '<div class="account-actions">'+
+      '<button class="account-btn primary" id="manageKidsBtn">👧 Quản lý tài khoản con</button>'+
+      '<button class="account-btn warm" id="childLoginBtn">🎒 Bé đăng nhập</button>'+
+      '<button class="account-btn ghost" id="parentLogoutBtn">Đăng xuất bố mẹ</button>'+
+      '</div></div>';
+  }
+  return '<div class="account-bar"><h2>🔐 Đăng nhập để app đi theo bé tới hết lớp 5</h2>'+
+    '<p class="note" style="font-size:15px">Bố mẹ đăng ký <b>tài khoản chính</b>, rồi cấp <b>tài khoản con</b> cho từng bé. Bé đăng nhập là app gọi đúng tên bé, bài học theo lớp của bé, sao đồng bộ mọi máy. Chưa đăng nhập bé vẫn chơi thử với hai hồ sơ bên dưới.</p>'+
+    '<div class="account-actions">'+
+    '<button class="account-btn warm" id="childLoginBtn">🎒 Bé đăng nhập</button>'+
+    '<button class="account-btn primary" id="parentLoginBtn">👨‍👩‍👧 Bố mẹ đăng nhập / đăng ký</button>'+
+    '</div></div>';
+}
+function bindAccountBar(){
+  var b;
+  b=document.getElementById("childLoginBtn");
+  if(b) b.onclick=function(){ playPop(); renderChildLogin(""); };
+  b=document.getElementById("parentLoginBtn");
+  if(b) b.onclick=function(){ playPop(); renderParentAuth(false); };
+  b=document.getElementById("manageKidsBtn");
+  if(b) b.onclick=function(){ playPop(); renderParentManage(); };
+  b=document.getElementById("childLogoutBtn");
+  if(b) b.onclick=function(){
+    var name=authChild()?authChild().display_name:"bé";
+    deactivateChild();
+    toast("Đã đăng xuất "+name+". Sao của bé vẫn được giữ trong tài khoản nhé ⭐");
+    renderHome();
+  };
+  b=document.getElementById("parentLogoutBtn");
+  if(b) b.onclick=function(){
+    auth.parent=null; saveAuth();
+    toast("Đã đăng xuất tài khoản chính của bố mẹ.");
+    renderHome();
+  };
+}
+function renderAuthShell(title,innerHtml){
+  stopSpeak();
+  app.innerHTML='<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Quay lại</button>'+
+    '<h2>'+title+'</h2></div>'+innerHtml;
+  document.getElementById("backBtn").onclick=renderHome;
+  window.scrollTo(0,0);
+}
+function renderParentAuth(isRegister){
+  renderAuthShell("👨‍👩‍👧 Tài khoản chính của bố mẹ",
+    '<div class="panel"><p class="note" style="font-size:16px">Tài khoản chính dùng để <b>cấp tài khoản con</b> cho từng bé, sửa tên/lớp và đặt lại mã PIN cho bé. Mỗi nhà một tài khoản chính là đủ.</p>'+
+    '<div class="auth-tabs">'+
+    '<button class="auth-tab'+(!isRegister?" selected":"")+'" id="tabLogin">Đăng nhập</button>'+
+    '<button class="auth-tab'+(isRegister?" selected":"")+'" id="tabRegister">Đăng ký mới</button></div>'+
+    '<div class="field"><label for="parentUser">Tên đăng nhập của bố mẹ</label>'+
+    '<input id="parentUser" type="text" autocomplete="username" autocapitalize="none" placeholder="Ví dụ: giadinhminh"></div>'+
+    '<div class="field"><label for="parentPass">Mật khẩu'+(isRegister?" (ít nhất 6 ký tự)":"")+'</label>'+
+    '<input id="parentPass" type="password" autocomplete="'+(isRegister?"new-password":"current-password")+'" placeholder="Mật khẩu của bố mẹ"></div>'+
+    '<div id="authMsg"></div>'+
+    '<button class="save-btn" id="parentAuthBtn">'+(isRegister?"✨ Đăng ký tài khoản chính":"🔐 Đăng nhập")+'</button>'+
+    '<p class="note" style="margin-top:12px">Bố mẹ nhớ tên đăng nhập và mật khẩu này nhé. Đăng nhập trên máy nào cũng quản lý được tài khoản của các bé.</p></div>');
+  document.getElementById("tabLogin").onclick=function(){ renderParentAuth(false); };
+  document.getElementById("tabRegister").onclick=function(){ renderParentAuth(true); };
+  var submit=function(){
+    var user=document.getElementById("parentUser").value.trim().toLowerCase();
+    var pass=document.getElementById("parentPass").value;
+    var msg=document.getElementById("authMsg");
+    var btn=document.getElementById("parentAuthBtn");
+    if(user.length<4||pass.length<6){
+      msg.innerHTML='<div class="form-error">Tên đăng nhập cần ít nhất 4 ký tự và mật khẩu ít nhất 6 ký tự nhé.</div>';
+      return;
+    }
+    var waitP=authAttemptWait("parent");
+    if(waitP>0){
+      msg.innerHTML='<div class="form-error">Bố mẹ đã thử sai vài lần. Mình chờ '+waitP+' giây rồi thử lại nhé.</div>';
+      return;
+    }
+    btn.disabled=true; btn.textContent="Đang kết nối…";
+    rpcCall(isRegister?"register_parent":"login_parent",{p_user:user,p_pass:pass})
+    .then(function(res){
+      if(typeof res!=="string"||res.indexOf("ERR_")===0){
+        authAttemptFailed("parent");
+        btn.disabled=false; btn.textContent=isRegister?"✨ Đăng ký tài khoản chính":"🔐 Đăng nhập";
+        msg.innerHTML='<div class="form-error">'+esc(accountErrorText(res))+'</div>';
+        playWrong(); return;
+      }
+      authAttemptOk("parent");
+      auth.parent={token:res,username:user}; saveAuth();
+      playCorrect(1);
+      toast(isRegister?"Đăng ký tài khoản chính xong 🎉 Giờ bố mẹ tạo tài khoản con cho bé nhé!"
+                      :"Xin chào bố mẹ 🎉");
+      renderParentManage();
+    }).catch(function(){
+      btn.disabled=false; btn.textContent=isRegister?"✨ Đăng ký tài khoản chính":"🔐 Đăng nhập";
+      msg.innerHTML='<div class="form-error">Chưa kết nối được. Bố mẹ kiểm tra mạng rồi thử lại nhé.</div>';
+    });
+  };
+  document.getElementById("parentAuthBtn").onclick=submit;
+  document.getElementById("parentPass").onkeydown=function(e){ if(e.key==="Enter") submit(); };
+}
+var childLoginPin="";
+function renderChildLogin(prefillUser){
+  childLoginPin="";
+  renderAuthShell("🎒 Bé đăng nhập",
+    '<div class="panel"><p class="note" style="font-size:16px;text-align:center">Bé nhập <b>tên đăng nhập</b> bố mẹ đã cấp, rồi bấm <b>mã PIN 4 số</b> của mình nhé!</p>'+
+    '<div class="field"><label for="childUser">Tên đăng nhập của bé</label>'+
+    '<input id="childUser" type="text" autocomplete="username" autocapitalize="none" placeholder="Ví dụ: duy-dat" value="'+esc(prefillUser||"")+'"></div>'+
+    '<div class="pin-dots" id="pinDots" aria-label="Mã PIN đã nhập"></div>'+
+    '<div class="pin-pad" id="pinPad"></div>'+
+    '<div id="authMsg"></div>'+
+    '<button class="save-btn" id="childLoginBtn" disabled>🚀 Vào học thôi!</button>'+
+    '<p class="note" style="margin-top:12px;text-align:center">Chưa có tài khoản? Bố mẹ đăng nhập tài khoản chính để cấp tài khoản cho bé nhé.</p></div>');
+  var dots=document.getElementById("pinDots");
+  var loginBtn=document.getElementById("childLoginBtn");
+  function drawPin(){
+    var h="";
+    for(var i=0;i<4;i++) h+='<span class="pin-dot'+(i<childLoginPin.length?" filled":"")+'"></span>';
+    dots.innerHTML=h;
+    loginBtn.disabled=childLoginPin.length!==4;
+  }
+  var pad=document.getElementById("pinPad");
+  ["1","2","3","4","5","6","7","8","9","C","0","⌫"].forEach(function(key){
+    var btn=document.createElement("button");
+    btn.className="pin-key"+((key==="C"||key==="⌫")?" small":"");
+    btn.textContent=key==="C"?"Xóa hết":key;
+    if(key==="⌫") btn.setAttribute("aria-label","Xóa số cuối");
+    btn.onclick=function(){
+      playPop();
+      if(key==="C") childLoginPin="";
+      else if(key==="⌫") childLoginPin=childLoginPin.slice(0,-1);
+      else if(childLoginPin.length<4) childLoginPin+=key;
+      drawPin();
+    };
+    pad.appendChild(btn);
+  });
+  drawPin();
+  loginBtn.onclick=function(){
+    var user=document.getElementById("childUser").value.trim().toLowerCase();
+    var msg=document.getElementById("authMsg");
+    if(!user){
+      msg.innerHTML='<div class="form-error">Bé nhập tên đăng nhập trước nhé.</div>';
+      return;
+    }
+    var waitC=authAttemptWait("child");
+    if(waitC>0){
+      msg.innerHTML='<div class="form-error">Bé đã thử sai vài lần. Mình chờ '+waitC+' giây rồi thử lại, hoặc nhờ bố mẹ giúp nhé.</div>';
+      return;
+    }
+    loginBtn.disabled=true; loginBtn.textContent="Đang vào học…";
+    rpcCall("login_child",{p_child_user:user,p_pin:childLoginPin})
+    .then(function(res){
+      if(!res||res.error||!res.id){
+        authAttemptFailed("child");
+        loginBtn.disabled=false; loginBtn.textContent="🚀 Vào học thôi!";
+        childLoginPin=""; drawPin();
+        msg.innerHTML='<div class="form-error">Chưa đúng tên đăng nhập hoặc mã PIN. Bé kiểm tra lại, hoặc nhờ bố mẹ giúp nhé.</div>';
+        playWrong(); return;
+      }
+      authAttemptOk("child");
+      var child={token:res.token,id:res.id,display_name:res.display_name,
+                 grade:res.grade||"mamnon",child_username:res.child_username||user};
+      activateChild(child).then(function(){
+        playCorrect(2); starBurst();
+        toast("Xin chào "+child.display_name+" 🎉 Sao của con đã đồng bộ theo tài khoản rồi!");
+        renderHome();
+        speakLater("Xin chào "+child.display_name+"! Con chạm vào tên của mình để học nhé!",500,true);
+      });
+    }).catch(function(){
+      loginBtn.disabled=false; loginBtn.textContent="🚀 Vào học thôi!";
+      msg.innerHTML='<div class="form-error">Chưa kết nối được. Bé kiểm tra mạng rồi thử lại, hoặc nhờ bố mẹ giúp nhé.</div>';
+    });
+  };
+}
+var parentChildrenCache=[];
+function renderParentManage(msgHtml){
+  var p=authParent();
+  if(!p){ renderParentAuth(false); return; }
+  renderAuthShell("👨‍👩‍👧 Quản lý tài khoản con",
+    '<div class="panel"><h2>Tài khoản chính: '+esc(p.username)+'</h2>'+
+    '<p class="note" style="font-size:15px">Mỗi bé một tài khoản con: tên đăng nhập riêng, mã PIN 4 số, tên hiển thị (app sẽ gọi đúng tên này) và lớp của bé từ mầm non tới lớp 5.</p>'+
+    (msgHtml||"")+
+    '<div id="childrenList"><p class="note" style="font-size:16px">Đang tải danh sách các bé…</p></div>'+
+    '<div class="account-actions">'+
+    '<button class="account-btn warm" id="goChildLoginBtn">🎒 Cho bé đăng nhập</button>'+
+    '<button class="account-btn ghost" id="parentLogoutBtn2">Đăng xuất bố mẹ</button>'+
+    '</div></div>'+
+    '<div class="panel"><h2>➕ Cấp tài khoản con mới</h2>'+
+    '<div class="field"><label for="newChildName">Tên của bé (app sẽ gọi đúng tên này)</label>'+
+    '<input id="newChildName" type="text" placeholder="Ví dụ: Duy Đạt"></div>'+
+    '<div class="field"><label for="newChildUser">Tên đăng nhập của bé</label>'+
+    '<input id="newChildUser" type="text" autocapitalize="none" placeholder="Ví dụ: duy-dat (không dấu, không khoảng trắng)"></div>'+
+    '<div class="field"><label for="newChildPin">Mã PIN 4 số cho bé</label>'+
+    '<input id="newChildPin" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 1234"></div>'+
+    '<div class="field"><label for="newChildGrade">Lớp của bé</label>'+
+    '<select id="newChildGrade">'+gradeOptionsHtml("mamnon")+'</select></div>'+
+    '<div id="createMsg"></div>'+
+    '<button class="save-btn" id="createChildBtn">✨ Tạo tài khoản cho bé</button>'+
+    '<p class="note" style="margin-top:10px">Tạo xong, bé dùng tên đăng nhập + mã PIN này để vào học trên mọi máy. Khi bé lên lớp, bố mẹ chỉ cần sửa lớp tại đây, sao cũ vẫn giữ nguyên.</p></div>'+
+    '<div class="panel"><h2>🗺️ Lộ trình học mầm non → lớp 5</h2>'+roadmapHtml("")+
+    '<p class="note" style="margin-top:10px">Mầm non và lớp 2 đã có bài đầy đủ, lớp 1 học bài nền tảng nâng cao. Bài riêng lớp 3, 4, 5 sẽ bổ sung ở giai đoạn 2, bám chương trình từng lớp.</p></div>');
+  document.getElementById("goChildLoginBtn").onclick=function(){ renderChildLogin(""); };
+  document.getElementById("parentLogoutBtn2").onclick=function(){
+    auth.parent=null; saveAuth(); toast("Đã đăng xuất tài khoản chính của bố mẹ."); renderHome();
+  };
+  document.getElementById("createChildBtn").onclick=function(){
+    var name=cleanDisplayName(document.getElementById("newChildName").value);
+    var user=document.getElementById("newChildUser").value.trim().toLowerCase();
+    var pin=document.getElementById("newChildPin").value.trim();
+    var grade=document.getElementById("newChildGrade").value;
+    var msg=document.getElementById("createMsg");
+    var btn=this;
+    if(!name||user.length<3||!/^\d{4}$/.test(pin)){
+      msg.innerHTML='<div class="form-error">Bố mẹ điền đủ: tên của bé, tên đăng nhập ít nhất 3 ký tự và mã PIN đúng 4 số nhé.</div>';
+      return;
+    }
+    btn.disabled=true; btn.textContent="Đang tạo…";
+    rpcCall("create_child",{p_token:p.token,p_child_user:user,p_pin:pin,p_name:name,p_grade:grade})
+    .then(function(res){
+      if(typeof res!=="string"||res.indexOf("ERR_")===0){
+        btn.disabled=false; btn.textContent="✨ Tạo tài khoản cho bé";
+        msg.innerHTML='<div class="form-error">'+esc(accountErrorText(res))+'</div>';
+        if(res==="ERR_TOKEN"){ auth.parent=null; saveAuth(); }
+        return;
+      }
+      playCorrect(1);
+      renderParentManage('<div class="form-ok">🎉 Đã tạo tài khoản cho <b>'+esc(name)+'</b> ('+gradeLabel(grade)+'). Tên đăng nhập: <b>'+esc(user)+'</b>, mã PIN: <b>'+esc(pin)+'</b>. Bé bấm “Cho bé đăng nhập” để vào học nhé!</div>');
+    }).catch(function(){
+      btn.disabled=false; btn.textContent="✨ Tạo tài khoản cho bé";
+      msg.innerHTML='<div class="form-error">Chưa kết nối được. Bố mẹ kiểm tra mạng rồi thử lại nhé.</div>';
+    });
+  };
+  rpcCall("list_children",{p_token:p.token}).then(function(list){
+    parentChildrenCache=Array.isArray(list)?list:[];
+    var box=document.getElementById("childrenList");
+    if(!box) return;
+    if(!parentChildrenCache.length){
+      box.innerHTML='<p class="note" style="font-size:16px">Chưa có tài khoản con nào. Bố mẹ tạo tài khoản đầu tiên cho bé ở phần bên dưới nhé.</p>';
+      return;
+    }
+    box.innerHTML=parentChildrenCache.map(function(ch,i){
+      var isCurrent=authChild()&&authChild().id===ch.id;
+      return '<div class="child-row"><div class="c-main">'+
+        '<div class="c-name">'+gradeInfo(ch.grade).ico+" "+esc(ch.display_name)+(isCurrent?" · đang đăng nhập":"")+'</div>'+
+        '<div class="c-meta">Tên đăng nhập: '+esc(ch.child_username)+' · '+gradeLabel(ch.grade)+'</div></div>'+
+        '<div class="c-actions">'+
+        '<button class="account-btn warm" data-login-child="'+i+'">🎒 Bé đăng nhập</button>'+
+        '<button class="account-btn ghost" data-edit-child="'+i+'">✏️ Sửa tên / lớp / PIN</button>'+
+        '</div></div>';
+    }).join("");
+    var loginBtns=box.querySelectorAll("[data-login-child]");
+    for(var i=0;i<loginBtns.length;i++)
+      loginBtns[i].onclick=(function(idx){ return function(){
+        renderChildLogin(parentChildrenCache[idx].child_username);
+      }; })(parseInt(loginBtns[i].getAttribute("data-login-child"),10));
+    var editBtns=box.querySelectorAll("[data-edit-child]");
+    for(var j=0;j<editBtns.length;j++)
+      editBtns[j].onclick=(function(idx){ return function(){
+        renderEditChild(parentChildrenCache[idx]);
+      }; })(parseInt(editBtns[j].getAttribute("data-edit-child"),10));
+  }).catch(function(){
+    var box=document.getElementById("childrenList");
+    if(box) box.innerHTML='<div class="form-error">Chưa tải được danh sách các bé. Bố mẹ kiểm tra mạng rồi quay lại nhé.</div>';
+  });
+}
+function renderEditChild(ch){
+  var p=authParent();
+  if(!p){ renderParentAuth(false); return; }
+  renderAuthShell("✏️ Sửa tài khoản của "+esc(ch.display_name),
+    '<div class="panel"><p class="note" style="font-size:15px">Tên đăng nhập: <b>'+esc(ch.child_username)+'</b> (giữ nguyên). Bố mẹ sửa tên hiển thị, lớp của bé, hoặc đặt lại mã PIN khi bé quên.</p>'+
+    '<div class="field"><label for="editChildName">Tên của bé</label>'+
+    '<input id="editChildName" type="text" value="'+esc(ch.display_name)+'"></div>'+
+    '<div class="field"><label for="editChildGrade">Lớp của bé</label>'+
+    '<select id="editChildGrade">'+gradeOptionsHtml(ch.grade)+'</select></div>'+
+    '<div class="field"><label for="editChildPin">Mã PIN mới (để trống nếu không đổi)</label>'+
+    '<input id="editChildPin" type="text" inputmode="numeric" maxlength="4" placeholder="4 số, ví dụ: 1234"></div>'+
+    '<div id="editMsg"></div>'+
+    '<button class="save-btn" id="saveChildBtn">💾 Lưu thay đổi</button>'+
+    '<button class="danger-btn" id="cancelEditBtn" style="background:var(--bg);color:var(--ink);border-color:var(--line)">Quay lại danh sách</button></div>');
+  document.getElementById("cancelEditBtn").onclick=function(){ renderParentManage(); };
+  document.getElementById("saveChildBtn").onclick=function(){
+    var name=cleanDisplayName(document.getElementById("editChildName").value);
+    var grade=document.getElementById("editChildGrade").value;
+    var pin=document.getElementById("editChildPin").value.trim();
+    var msg=document.getElementById("editMsg");
+    var btn=this;
+    if(!name||(pin&&!/^\d{4}$/.test(pin))){
+      msg.innerHTML='<div class="form-error">Bố mẹ điền tên của bé, và mã PIN mới phải đúng 4 số (hoặc để trống) nhé.</div>';
+      return;
+    }
+    btn.disabled=true; btn.textContent="Đang lưu…";
+    rpcCall("update_child",{p_token:p.token,p_child_id:ch.id,p_name:name,p_grade:grade,p_pin:pin||null})
+    .then(function(res){
+      if(res!=="OK"){
+        btn.disabled=false; btn.textContent="💾 Lưu thay đổi";
+        msg.innerHTML='<div class="form-error">'+esc(accountErrorText(res))+'</div>';
+        if(res==="ERR_TOKEN"){ auth.parent=null; saveAuth(); }
+        return;
+      }
+      var cur=authChild();
+      if(cur&&cur.id===ch.id){
+        cur.display_name=name; cur.grade=grade; saveAuth(); applyProfile();
+      }
+      playCorrect(1);
+      renderParentManage('<div class="form-ok">✅ Đã lưu tài khoản của <b>'+esc(name)+'</b> ('+gradeLabel(grade)+')'+(pin?", mã PIN mới là <b>"+esc(pin)+"</b>":"")+'.</div>');
+    }).catch(function(){
+      btn.disabled=false; btn.textContent="💾 Lưu thay đổi";
+      msg.innerHTML='<div class="form-error">Chưa kết nối được. Bố mẹ kiểm tra mạng rồi thử lại nhé.</div>';
+    });
+  };
+}
+
 /* ===== Màn hình chính ===== */
 function giftState(kidId){
   var s=data.stars[kidId];
@@ -932,32 +1525,57 @@ function giftState(kidId){
   }
   return "đã đủ hết quà! 🎉";
 }
+function gradeDesc(grade){
+  if(grade==="mamnon") return "Toán bằng hình, chữ cái, ghép âm,<br>hình &amp; màu, tiếng Anh vui";
+  if(grade==="lop1") return "Bài nền tảng lớp 1: toán bằng hình,<br>ghép âm, chữ cái &amp; tiếng Anh vui";
+  if(grade==="lop2") return "Toán đố, tính nhanh, tiếng Việt,<br>đọc hiểu &amp; tiếng Anh";
+  return "Ôn bài lớp 2 giữ nhịp học,<br>bài "+gradeLabel(grade).toLowerCase()+" sắp có ở giai đoạn 2";
+}
 function renderHome(){
   stopSpeak();
+  applyProfile();
+  var child=authChild();
   var maxStars=Math.max(data.stars.dat,data.stars.dang,1);
   var giftsHtml=data.gifts.map(function(g,i){
     var datDone=data.stars.dat>=g.stars, dangDone=data.stars.dang>=g.stars;
-    var state=(datDone?"🦁✓ ":"")+(dangDone?"🐯✓":"");
-    if(!state) state="chưa ai đạt";
+    var state;
+    if(child) state=(data.stars[child.slot]>=g.stars)?"✓ Đã đủ":"chưa đủ";
+    else {
+      state=(datDone?"🦁✓ ":"")+(dangDone?"🐯✓":"");
+      if(!state) state="chưa ai đạt";
+    }
     return '<div class="gift'+((datDone||dangDone)?" done":"")+'">'+
       '<div class="g-ico">'+["🎁","🏆","👑"][i%3]+'</div>'+
       '<div class="g-main"><div class="g-label">'+esc(g.label)+'</div>'+
       '<div class="g-need">Đổi khi đủ '+g.stars+' ⭐</div></div>'+
       '<div class="g-state">'+state+'</div></div>';
   }).join("");
-  app.innerHTML=
-    '<div class="topbar"><div><h1>⭐ App học của hai anh em</h1>'+
-    '<div class="sub">Chạm vào tên của con để bắt đầu học nhé!</div></div>'+
-    '<button class="icon-btn" id="soundBtn" aria-label="Bật tắt tiếng" title="Bật/tắt tiếng đọc và âm thanh chúc mừng">'+((data.sound||data.sfx)?"🔊":"🔇")+'</button></div>'+
-    '<div class="kids">'+
+  var kidsHtml, raceHtml, giftNote;
+  if(child){
+    kidsHtml='<div class="kids single">'+kidCard(child.slot,gradeDesc(child.grade))+'</div>';
+    raceHtml='<div class="panel"><h2>⭐ Sao của '+esc(child.display_name)+'</h2>'+
+      raceRow(child.slot,Math.max(data.stars[child.slot],1))+'</div>';
+    giftNote='<p class="note">'+KIDS[child.slot].face+" "+esc(child.display_name)+': '+giftState(child.slot)+'</p>';
+  }else{
+    kidsHtml='<div class="kids">'+
       kidCard("dat","Toán bằng hình, chữ cái, ghép âm,<br>hình &amp; màu, tiếng Anh vui")+
       kidCard("dang","Toán đố, tính nhanh, tiếng Việt,<br>đọc hiểu &amp; tiếng Anh")+
-    '</div>'+
-    '<div class="panel"><h2>🏁 Thi đua sao giữa hai anh em</h2>'+
-      raceRow("dat",maxStars)+raceRow("dang",maxStars)+
-    '</div>'+
-    '<div class="panel"><h2>🎁 Mốc đổi quà</h2>'+giftsHtml+
-      '<p class="note">🦁 Duy Đạt: '+giftState("dat")+' &nbsp;•&nbsp; 🐯 Duy Đăng: '+giftState("dang")+'</p></div>'+
+    '</div>';
+    raceHtml='<div class="panel"><h2>🏁 Thi đua sao giữa hai anh em</h2>'+
+      raceRow("dat",maxStars)+raceRow("dang",maxStars)+'</div>';
+    giftNote='<p class="note">🦁 '+esc(KIDS.dat.name)+': '+giftState("dat")+' &nbsp;•&nbsp; 🐯 '+esc(KIDS.dang.name)+': '+giftState("dang")+'</p>';
+  }
+  app.innerHTML=
+    '<div class="topbar"><div><h1>⭐ '+(child?("App học của "+esc(child.display_name)):"App học của hai anh em")+'</h1>'+
+    '<div class="sub">Chạm vào tên của con để bắt đầu học nhé!</div></div>'+
+    '<button class="icon-btn" id="soundBtn" aria-label="Bật tắt tiếng" title="Bật/tắt tiếng đọc và âm thanh chúc mừng">'+((data.sound||data.sfx)?"🔊":"🔇")+'</button></div>'+
+    accountBarHtml()+
+    kidsHtml+
+    raceHtml+
+    '<div class="panel"><h2>🎁 Mốc đổi quà</h2>'+giftsHtml+giftNote+'</div>'+
+    '<div class="panel"><h2>🗺️ Lộ trình học mầm non → lớp 5</h2>'+
+      roadmapHtml(child?child.grade:"")+
+      '<p class="note" style="margin-top:10px">App đi theo bé nhiều năm: mầm non và lớp 2 đã có bài đầy đủ, lớp 1 học bài nền tảng nâng cao, bài riêng lớp 3–5 sắp có ở giai đoạn 2. Bé lên lớp, bố mẹ sửa lớp trong tài khoản chính, sao cũ vẫn giữ nguyên.</p></div>'+
     '<button class="download-btn" id="dlBtn" style="width:100%;margin-top:16px">⬇️ Tải file về điện thoại (học không cần mạng)</button>'+
     '<button class="parent-link" id="parentBtn">🔒 Góc bố mẹ (đồng bộ, đặt quà, cấp độ, xóa sao)</button>';
   document.getElementById("soundBtn").onclick=function(){
@@ -967,16 +1585,19 @@ function renderHome(){
   };
   document.getElementById("dlBtn").onclick=downloadSelf;
   document.getElementById("parentBtn").onclick=renderParentLock;
-  document.getElementById("kid-dat").onclick=function(){ playPop(); renderModes("dat"); };
-  document.getElementById("kid-dang").onclick=function(){ playPop(); renderModes("dang"); };
+  bindAccountBar();
+  var kd=document.getElementById("kid-dat");
+  if(kd) kd.onclick=function(){ playPop(); renderModes("dat"); };
+  var kg=document.getElementById("kid-dang");
+  if(kg) kg.onclick=function(){ playPop(); renderModes("dang"); };
   window.scrollTo(0,0);
 }
 function kidCard(id,desc){
   var k=KIDS[id];
   return '<button class="kid-card '+k.color+'" id="kid-'+id+'">'+
     '<div class="kid-face">'+k.face+'</div>'+
-    '<div class="kid-name">'+k.name+'</div>'+
-    '<div class="kid-class">'+k.cls+'</div>'+
+    '<div class="kid-name">'+esc(k.name)+'</div>'+
+    '<div class="kid-class">'+esc(k.cls)+'</div>'+
     '<div class="kid-stars">⭐ '+data.stars[id]+'</div>'+
     '<div class="note" style="margin-top:6px">'+desc+'</div>'+
     '<span class="kid-play">▶ Học ngay</span></button>';
@@ -984,7 +1605,7 @@ function kidCard(id,desc){
 function raceRow(id,maxStars){
   var k=KIDS[id];
   var pct=Math.round(data.stars[id]/maxStars*100);
-  return '<div class="race-row"><div class="who">'+k.face+' '+k.name+'</div>'+
+  return '<div class="race-row"><div class="who">'+k.face+' '+esc(k.name)+'</div>'+
     '<div class="race-track"><div class="race-fill '+k.color+'" style="width:'+pct+'%"></div></div>'+
     '<div class="race-num">⭐ '+data.stars[id]+'</div></div>';
 }
@@ -1064,8 +1685,10 @@ function levelDots(open){
 function renderModes(kidId){
   stopSpeak();
   var k=KIDS[kidId];
+  var child=authChild();
   var html='<div class="screen-head"><button class="back-btn" id="backBtn">⬅ Quay lại</button>'+
-    '<h2>'+k.face+' '+k.name+' học gì nào?</h2></div>'+
+    '<h2>'+k.face+' '+esc(k.name)+' học gì nào?</h2></div>'+
+    (child&&kidId===child.slot?gradeNoteHtml(child):"")+
     '<p class="note" style="font-size:16px">Mỗi lượt có <b>10 câu</b> và <b>5 ❤️</b> (riêng Tiếng Anh: học từ mới trước, luyện nhẹ, sai không trừ tim/sao). Mỗi trò có <b>3 cấp độ</b>: làm tốt sẽ mở cấp cao hơn. Cấp càng cao, đúng càng nhiều sao!</p>';
   MODES[kidId].forEach(function(g){
     html+='<div class="group-title">'+g.group+'</div><div class="mode-grid">';
@@ -1084,7 +1707,7 @@ function renderModes(kidId){
     btns[i].onclick=(function(mode){ return function(){ playPop(); renderLevels(kidId,mode); }; })(btns[i].getAttribute("data-mode"));
   }
   window.scrollTo(0,0);
-  if(kidId==="dat") speakLater("Duy Đạt ơi, con chọn trò nhé!",300,true);
+  if(youngKid(kidId)) speakLater(k.name+" ơi, con chọn trò nhé!",300,true);
 }
 function renderLevels(kidId,modeId){
   stopSpeak();
@@ -1119,7 +1742,7 @@ function renderLevels(kidId,modeId){
     }; })(parseInt(btns[i].getAttribute("data-lv"),10));
   }
   window.scrollTo(0,0);
-  if(kidId==="dat") speakLater("Con chọn cấp độ nhé! Cấp một là dễ nhất.",300,true);
+  if(youngKid(kidId)) speakLater("Con chọn cấp độ nhé! Cấp một là dễ nhất.",300,true);
 }
 
 /* ===== Sinh câu hỏi: Duy Đạt (mầm non) — lv 1 dễ, 2 vừa, 3 khó ===== */
@@ -2092,6 +2715,7 @@ function enNumberItems(from,to){
 }
 function enSentenceItem(en,vi,e){ return {en:en,vi:vi,e:e,topic:"sentences",sentence:true}; }
 function pickEnLesson(kidId,lv){
+  kidId=contentKidForSlot(kidId);
   var pool=(kidId==="dat")?EN_DAT:EN_DANG;
   var sets;
   if(lv===1){
@@ -2856,23 +3480,22 @@ function startSession(kidId,mode,level){
   nextQuestion();
 }
 function genOne(kidId,mode,lv){
-  if(kidId==="dat"){
-    if(mode==="math") return datMathQ(lv);
-    if(mode==="picture") return datPictureQ(lv);
-    if(mode==="count") return datCountQ(lv);
-    if(mode==="missing") return datMissingQ(lv);
-    if(mode==="shapes") return datShapesQ(lv);
-    if(mode==="letters") return datLettersQ(lv);
-    if(mode==="sounds") return datSoundsQ(lv);
-    if(mode==="english") return enDatQ(lv);
-    return genOne(kidId,pick(["math","picture","count","missing","shapes","letters","sounds"]),lv);
-  }
+  var content=contentKidForSlot(kidId);
+  if(mode==="math") return datMathQ(lv);
+  if(mode==="picture") return datPictureQ(lv);
+  if(mode==="count") return datCountQ(lv);
+  if(mode==="missing") return datMissingQ(lv);
+  if(mode==="shapes") return datShapesQ(lv);
+  if(mode==="letters") return datLettersQ(lv);
+  if(mode==="sounds") return datSoundsQ(lv);
   if(mode==="word") return dangWordQ(lv);
   if(mode==="fast") return dangFastQ(lv);
   if(mode==="viet") return dangVietQ(lv);
   if(mode==="reading") return dangReadingQ(lv);
-  if(mode==="english") return enDangQ(lv);
-  return genOne(kidId,pick(["word","word","fast","viet","reading"]),lv);
+  if(mode==="english") return content==="dat"?enDatQ(lv):enDangQ(lv);
+  return content==="dat"
+    ? genOne(kidId,pick(["math","picture","count","missing","shapes","letters","sounds"]),lv)
+    : genOne(kidId,pick(["word","word","fast","viet","reading"]),lv);
 }
 function genQuestion(){
   var s=session, q=null;
@@ -2916,7 +3539,7 @@ function nextQuestion(){
     /* Hướng dẫn tiếng Việt ngắn trước, rồi đọc từ tiếng Anh bằng giọng tiếng Anh */
     if(q.speak) speakLater(q.speak,300,true);
     setTimeout(function(){ speakEnglish(q.speakEn); },q.speak?1250:350);
-  }else if(s.kid==="dat"){
+  }else if(youngKid(s.kid)){
     speakLater(q.speak,350);
   }
 }
@@ -3118,10 +3741,17 @@ function levelsSummary(kidId){
   }).join(" · ");
 }
 function syncPanelHtml(){
+  var child=authChild();
+  if(child){
+    return '<div class="panel"><h2>☁️ Đồng bộ theo tài khoản của '+esc(child.display_name)+'</h2>'+
+      '<p class="note" style="font-size:15px">Sao, cấp độ đã mở và mốc quà của '+esc(child.display_name)+' tự đồng bộ theo <b>tài khoản con</b> trên mọi máy và bản web khi bé đăng nhập. Cách đồng bộ bằng mã gia đình cũ vẫn dùng được khi bé đăng xuất.</p>'+
+      '<p class="sync-status" id="syncStatus">'+esc(syncStatusText())+'</p>'+
+      '<button class="save-btn" id="syncNowBtn" style="background:var(--dang)">🔄 Đồng bộ ngay</button></div>';
+  }
   var code=familyCode();
   var html='<div class="panel"><h2>☁️ Đồng bộ gia đình</h2>'+
     '<p class="note" style="font-size:15px">Nhập cùng một <b>mã gia đình</b> trên điện thoại, máy tính bảng và bản web thì sao, cấp độ đã mở và mốc quà của hai bé tự giống nhau ở mọi nơi. Không có mạng bé vẫn chơi bình thường, có mạng app tự đồng bộ.</p>'+
-    '<p class="sync-status" id="syncStatus">'+esc(syncStatusText())+'</p>';
+    '<p class="sync-status" id="syncStatus">'+esc(syncStatusText(true))+'</p>';
   if(pendingRemote && pendingCode){
     html+='<div id="syncChoice"><p style="font-size:16px;font-weight:700;line-height:1.55">Mã <b>'+esc(pendingCode)+'</b> đã có kết quả trên kho: '+
       '🦁 Duy Đạt ⭐ '+pendingRemote.stars.dat+' • 🐯 Duy Đăng ⭐ '+pendingRemote.stars.dang+
@@ -3161,14 +3791,14 @@ function renderParent(){
     '<button class="save-btn" id="saveGifts">💾 Lưu mốc quà</button></div>'+
     '<div class="panel"><h2>🚀 Cấp độ của hai bé</h2>'+
     '<p class="note" style="font-size:15px">Mỗi trò có 3 cấp độ. Bé đúng từ 7 câu trở lên (Tiếng Anh: từ 70% câu luyện tập) sẽ tự mở cấp cao hơn. Nếu bé đã giỏi sẵn, bố mẹ có thể mở hết cấp độ tại đây.</p>'+
-    '<p style="font-size:15px;line-height:1.6"><b>🦁 Duy Đạt:</b> '+esc(levelsSummary("dat"))+'</p>'+
-    '<p style="font-size:15px;line-height:1.6"><b>🐯 Duy Đăng:</b> '+esc(levelsSummary("dang"))+'</p>'+
+    '<p style="font-size:15px;line-height:1.6"><b>🦁 '+esc(KIDS.dat.name)+':</b> '+esc(levelsSummary("dat"))+'</p>'+
+    '<p style="font-size:15px;line-height:1.6"><b>🐯 '+esc(KIDS.dang.name)+':</b> '+esc(levelsSummary("dang"))+'</p>'+
     '<button class="save-btn" id="unlockAllBtn">🔓 Mở hết 3 cấp độ cho cả hai bé</button>'+
     '<button class="danger-btn" id="resetLevelsBtn">Khóa lại về Cấp 1 cho cả hai bé</button></div>'+
     '<div class="panel"><h2>⭐ Sao hiện tại</h2>'+
-    '<p style="font-size:17px;font-weight:700">🦁 Duy Đạt: ⭐ '+data.stars.dat+' &nbsp;•&nbsp; 🐯 Duy Đăng: ⭐ '+data.stars.dang+'</p>'+
-    '<button class="danger-btn" id="resetDat">Xóa sao của Duy Đạt</button>'+
-    '<button class="danger-btn" id="resetDang">Xóa sao của Duy Đăng</button>'+
+    '<p style="font-size:17px;font-weight:700">🦁 '+esc(KIDS.dat.name)+': ⭐ '+data.stars.dat+' &nbsp;•&nbsp; 🐯 '+esc(KIDS.dang.name)+': ⭐ '+data.stars.dang+'</p>'+
+    '<button class="danger-btn" id="resetDat">Xóa sao của '+esc(KIDS.dat.name)+'</button>'+
+    '<button class="danger-btn" id="resetDang">Xóa sao của '+esc(KIDS.dang.name)+'</button>'+
     '<button class="danger-btn" id="resetBoth">Xóa sao của cả hai bé</button>'+
     '<p class="note">Bấm một lần để xác nhận, bấm lần nữa mới xóa thật.</p></div>'+
     '<div class="panel"><h2>🔔 Âm thanh chúc mừng &amp; báo sai</h2>'+
@@ -3274,7 +3904,7 @@ function renderParent(){
   document.getElementById("voiceTestBtn").onclick=function(){
     data.sound=true; saveData(); voiceWarned=false;
     document.getElementById("voiceToggleBtn").textContent="🔊 Tiếng đọc câu hỏi: Đang bật (bấm để tắt)";
-    speak("Xin chào! Đây là giọng đọc tiếng Việt của Duy Đạt và Duy Đăng. Chúc hai con học thật giỏi nhé!");
+    speak("Xin chào! Đây là giọng đọc tiếng Việt của "+KIDS.dat.name+" và "+KIDS.dang.name+". Chúc con học thật giỏi nhé!");
   };
   document.getElementById("voiceTestEnBtn").onclick=function(){
     data.sound=true; saveData(); enVoiceWarned=false;
@@ -3334,6 +3964,7 @@ function armReset(btnId,who){
   };
 }
 
+initAccountData();
 renderHome();
 initSync();
 </script>
