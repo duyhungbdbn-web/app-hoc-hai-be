@@ -45,7 +45,12 @@
   <h2>Công việc</h2>
   <div id="tasks"></div>
 
+  <h2>Thống kê theo ngày</h2>
+  <div id="daily"></div>
+
   <h2>Lịch sử đã làm</h2>
+  <input id="search" type="search" placeholder="Tìm theo mã lô hoặc ngày, ví dụ C3400 hoặc 29/12"
+    style="width:100%;padding:12px 14px;border:1px solid #c4ced6;border-radius:12px;font-size:15px;margin-bottom:10px;background:#fff">
   <div id="history"></div>
 
   <h2>Quy tắc mặc định đã chốt</h2>
@@ -74,14 +79,38 @@ async function load(){
     tk.innerHTML=d.tasks.length?d.tasks.map(x=>
       `<div class="item"><div class="t">${esc(x.title)}</div><div class="meta">Trạng thái: ${esc(x.status)}${x.note?" · "+esc(x.note):""}</div></div>`).join("")
       :'<div class="empty">Chưa có công việc nào đang chạy. Khi có đợt đơn mới, việc sẽ hiện ở đây.</div>';
-    document.getElementById("history").innerHTML=d.history.map(x=>
-      `<div class="item"><div class="t">${esc(x.title)} · <span class="code">${esc(x.code)}</span></div>
-       <div class="meta">${esc(x.date)} · ${x.parcels} kiện · COD ${fmt(x.cod)} · Cước ${fmt(x.fee)} · ${esc(x.status)}</div></div>`).join("");
+    const byDay={};
+    d.history.forEach(x=>{
+      const k=x.date;
+      byDay[k]=byDay[k]||{lots:0,parcels:0,cod:0,fee:0,feeKnown:0};
+      byDay[k].lots++; byDay[k].parcels+=x.parcels||0; byDay[k].cod+=x.cod||0;
+      if(x.fee!=null){byDay[k].fee+=x.fee; byDay[k].feeKnown++;}
+    });
+    const days=Object.keys(byDay).sort((a,b)=>{
+      const pa=a.split("/").reverse().join(""), pb=b.split("/").reverse().join("");
+      return pb.localeCompare(pa);
+    });
+    document.getElementById("daily").innerHTML=days.length?days.map(k=>{
+      const v=byDay[k];
+      return `<div class="item"><div class="t">${esc(k)}</div>
+       <div class="meta">${v.lots} lô · ${v.parcels} kiện · Tổng COD ${fmt(v.cod)} · Tổng cước ${v.feeKnown?fmt(v.fee):"—"}</div></div>`;
+    }).join(""):'<div class="empty">Chưa có dữ liệu thống kê.</div>';
+    window.__history=d.history;
+    renderHistory();
     document.getElementById("rules").innerHTML=d.rules.map(x=>`<li>${esc(x)}</li>`).join("");
   }catch(e){
     document.getElementById("updated").textContent="Chưa tải được dữ liệu, trang sẽ tự thử lại.";
   }
 }
+function renderHistory(){
+  const q=(document.getElementById("search").value||"").trim().toLowerCase();
+  const rows=(window.__history||[]).filter(x=>!q||x.code.toLowerCase().includes(q)||x.date.includes(q)||x.title.toLowerCase().includes(q));
+  document.getElementById("history").innerHTML=rows.length?rows.map(x=>
+    `<div class="item"><div class="t">${esc(x.title)} · <span class="code">${esc(x.code)}</span></div>
+     <div class="meta">${esc(x.date)} · ${x.parcels} kiện · COD ${fmt(x.cod)} · Cước ${fmt(x.fee)} · ${esc(x.status)}</div></div>`).join("")
+    :'<div class="empty">Không tìm thấy mã lô nào khớp.</div>';
+}
+document.getElementById("search").addEventListener("input",renderHistory);
 load(); setInterval(load,60000);
 </script>
 </body>
