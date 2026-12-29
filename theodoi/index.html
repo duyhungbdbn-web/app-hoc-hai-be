@@ -45,7 +45,7 @@
   <h2>Công việc</h2>
   <div id="tasks"></div>
 
-  <h2>Thống kê theo ngày</h2>
+  <h2>Thống kê theo đợt</h2>
   <div id="daily"></div>
 
   <h2>Lịch sử đã làm</h2>
@@ -81,15 +81,12 @@ async function load(){
       :'<div class="empty">Chưa có công việc nào đang chạy. Khi có đợt đơn mới, việc sẽ hiện ở đây.</div>';
     const byDay={};
     d.history.forEach(x=>{
-      const k=x.date;
+      const k=x.batch||x.date;
       byDay[k]=byDay[k]||{lots:0,parcels:0,cod:0,fee:0,feeKnown:0};
       byDay[k].lots++; byDay[k].parcels+=x.parcels||0; byDay[k].cod+=x.cod||0;
       if(x.fee!=null){byDay[k].fee+=x.fee; byDay[k].feeKnown++;}
     });
-    const days=Object.keys(byDay).sort((a,b)=>{
-      const pa=a.split("/").reverse().join(""), pb=b.split("/").reverse().join("");
-      return pb.localeCompare(pa);
-    });
+    const days=Object.keys(byDay);
     document.getElementById("daily").innerHTML=days.length?days.map(k=>{
       const v=byDay[k];
       return `<div class="item"><div class="t">${esc(k)}</div>
