@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiếng Anh cùng Milo — Học và chơi</title>
+<style>
+  :root{
+    --bg:#fff7e8; --card:#ffffff; --ink:#263238; --muted:#607d8b;
+    --orange:#ff8f3d; --orange-dark:#e66f1d; --teal:#12a594; --teal-dark:#0b7c6f;
+    --blue:#3d9bff; --pink:#ff6b9d; --yellow:#ffc93d; --green:#43b581;
+    --red-soft:#ff8a80; --border:#f0ddba; --shadow:0 10px 28px rgba(120,72,20,.14);
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(circle at 8% 0%, #ffe3ae 0 180px, transparent 181px),
+      radial-gradient(circle at 96% 12%, #cdeffd 0 220px, transparent 221px),
+      radial-gradient(circle at 90% 96%, #ffd9e8 0 200px, transparent 201px),
+      var(--bg);
+    color:var(--ink); min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:1280px;margin:0 auto;padding:18px 22px 30px}
+  header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .logo{font-size:34px;font-weight:900;letter-spacing:.2px}
+  .logo .en{color:var(--orange-dark)}
+  .version{background:var(--ink);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+  .total-stars{margin-left:auto;background:var(--card);border:3px solid var(--yellow);border-radius:999px;
+    padding:8px 20px;font-size:22px;font-weight:900;box-shadow:var(--shadow)}
+  .subtitle{color:var(--muted);font-size:18px;margin:0 0 16px}
+
+  /* ---------- Layout: Milo + main ---------- */
+  .stage{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
+  .milo-col{position:sticky;top:16px;text-align:center}
+  .bubble{background:var(--card);border:3px solid var(--border);border-radius:22px;box-shadow:var(--shadow);
+    padding:16px 18px;font-size:21px;line-height:1.45;min-height:96px;position:relative;margin-bottom:8px}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+    border:9px solid transparent;border-top:12px solid var(--card)}
+  .bubble .say-en{font-weight:900;color:var(--teal-dark);font-size:24px}
+  .bubble .say-vi{color:var(--muted);font-size:17px}
+  .milo-btn{background:none;border:none;padding:0;width:290px;max-width:88vw}
+  .milo-wrap{transition:transform .35s ease}
+  .milo-wrap.thinking{transform:rotate(-4deg)}
+  .milo-wrap.happy{animation:bounce .55s ease 2}
+  @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px)}70%{transform:translateY(-8px)}}
+  .milo-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 14px rgba(120,72,20,.18))}
+  .eye{transform-origin:center;transform-box:fill-box;animation:blink 4.2s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  #mouth{transform-origin:center;transform-box:fill-box}
+  .speaking #mouth{animation:talk .28s ease-in-out infinite alternate}
+  @keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+  .arm{transform-origin:20% 15%;transform-box:fill-box}
+  .happy .arm-l{animation:clapL .3s ease-in-out 4 alternate}
+  .happy .arm-r{animation:clapR .3s ease-in-out 4 alternate}
+  @keyframes clapL{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
+  @keyframes clapR{from{transform:rotate(0)}to{transform:rotate(38deg)}}
+  .waving .arm-r{animation:wave .32s ease-in-out 5 alternate}
+  @keyframes wave{from{transform:rotate(0)}to{transform:rotate(55deg)}}
+  .milo-hint{color:var(--muted);font-size:15px;margin-top:2px}
+
+  .panel{background:var(--card);border:3px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px 26px;min-height:520px}
+  .panel h2{margin:0 0 6px;font-size:30px}
+  .panel .lead{color:var(--muted);font-size:18px;margin:0 0 18px;line-height:1.5}
+
+  /* ---------- Home topics ---------- */
+  .topics{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .topic-card{border:4px solid var(--border);border-radius:22px;padding:20px;text-align:left;background:#fffdf7;
+    display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s;min-height:190px}
+  .topic-card:hover{transform:translateY(-4px);border-color:var(--orange)}
+  .topic-card .t-icon{font-size:56px;line-height:1}
+  .topic-card .t-name{font-size:27px;font-weight:900}
+  .topic-card .t-desc{color:var(--muted);font-size:16px;line-height:1.45;flex:1}
+  .topic-card .t-meta{font-size:17px;font-weight:800;color:var(--orange-dark)}
+  .topic-card .t-done{color:var(--green)}
+
+  /* ---------- Settings ---------- */
+  .settings{margin-top:22px;background:#fffdf7;border:3px dashed var(--border);border-radius:var(--radius);padding:20px 24px}
+  .settings h3{margin:0 0 12px;font-size:21px}
+  .set-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 0;font-size:18px}
+  .set-row label{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:700}
+  .set-row input[type=checkbox]{width:30px;height:30px;accent-color:var(--teal);cursor:pointer;flex:none}
+  .set-note{color:var(--muted);font-size:15px;line-height:1.5}
+  .voice-notice{display:none;background:#fff3cd;border:2px solid var(--yellow);border-radius:14px;
+    padding:10px 14px;font-size:16px;line-height:1.5}
+  .voice-notice.show{display:block}
+
+  /* ---------- Buttons ---------- */
+  .btn{border:none;border-radius:999px;padding:15px 30px;font-size:20px;font-weight:900;
+    background:var(--orange);color:#fff;box-shadow:0 6px 0 var(--orange-dark);transition:transform .1s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--orange-dark)}
+  .btn.teal{background:var(--teal);box-shadow:0 6px 0 var(--teal-dark)}
+  .btn.teal:active{box-shadow:0 2px 0 var(--teal-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);border:3px solid var(--border);box-shadow:none}
+  .btn.small{padding:10px 20px;font-size:17px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:20px}
+  .btn-row .spacer{flex:1}
+
+  /* ---------- Lesson ---------- */
+  .lesson-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .lesson-head h2{margin:0}
+  .round-stars{margin-left:auto;font-size:21px;font-weight:900;color:var(--orange-dark);
+    background:#fff6e5;border:3px solid var(--yellow);border-radius:999px;padding:6px 18px}
+  .progress{height:18px;background:#f3e7cf;border-radius:999px;overflow:hidden;margin:10px 0 20px}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));
+    border-radius:999px;transition:width .4s ease;width:0}
+  .step-label{font-size:17px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.6px}
+  .big-visual{font-size:150px;line-height:1.15;text-align:center;padding:8px 0 0}
+  .big-word{font-size:64px;font-weight:900;text-align:center;color:var(--teal-dark);line-height:1.15;word-break:break-word}
+  .big-meaning{font-size:28px;text-align:center;color:var(--muted);font-weight:700;margin-top:2px}
+  .example{text-align:center;font-size:26px;margin-top:16px;line-height:1.5}
+  .example .ex-en{font-weight:800}
+  .example .ex-vi{color:var(--muted);font-size:19px;display:block}
+  .dots{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;max-width:340px;margin:12px auto 0}
+  .dots span{font-size:34px;line-height:1}
+  .numeral{font-size:110px;font-weight:900;text-align:center;color:var(--orange-dark);line-height:1.1}
+  .listen-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+  .dots-progress{display:flex;justify-content:center;gap:9px;margin-top:22px}
+  .dots-progress span{width:16px;height:16px;border-radius:50%;background:#ecd9b4}
+  .dots-progress span.on{background:var(--orange)}
+  .dots-progress span.done{background:var(--green)}
+
+  .options{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  .option{background:#fffdf7;border:4px solid var(--border);border-radius:22px;padding:18px 10px 14px;
+    text-align:center;transition:transform .15s,border-color .15s;position:relative;min-height:210px}
+  .option:hover:not(:disabled){transform:translateY(-4px);border-color:var(--blue)}
+  .option .o-visual{font-size:92px;line-height:1.2}
+  .option .o-numeral{font-size:76px;font-weight:900;color:var(--orange-dark);line-height:1.2}
+  .option .o-word{font-size:27px;font-weight:900;color:var(--teal-dark)}
+  .option .o-key{position:absolute;top:10px;left:12px;background:var(--ink);color:#fff;border-radius:9px;
+    width:30px;height:30px;line-height:30px;font-size:16px;font-weight:900}
+  .option.correct{border-color:var(--green);background:#e9f9f0}
+  .option.wrong{border-color:var(--red-soft);background:#fff0ef;opacity:.55;animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .phrase-options{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+  .phrase-option{background:#fffdf7;border:4px solid var(--border);border-radius:20px;padding:20px 22px;
+    font-size:27px;font-weight:800;text-align:left;display:flex;gap:16px;align-items:center}
+  .phrase-option:hover:not(:disabled){border-color:var(--blue)}
+  .phrase-option.correct{border-color:var(--green);background:#e9f9f0}
+  .phrase-option.wrong{border-color:var(--red-soft);background:#fff0ef;opacity:.55;animation:shake .4s ease}
+  .phrase-option .o-key{background:var(--ink);color:#fff;border-radius:9px;width:32px;height:32px;flex:none;
+    line-height:32px;text-align:center;font-size:17px;font-weight:900}
+  .feedback{min-height:44px;text-align:center;font-size:24px;font-weight:900;margin-top:18px}
+  .feedback.good{color:var(--green)}
+  .feedback.try{color:var(--orange-dark)}
+  .star-pop{position:fixed;font-size:54px;pointer-events:none;z-index:50;animation:starpop 1s ease forwards}
+  @keyframes starpop{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}
+    100%{transform:translateY(-130px) scale(1.35) rotate(24deg);opacity:0}}
+
+  /* ---------- Mic / complete ---------- */
+  .mic-box{text-align:center;padding:10px 0}
+  .mic-btn{width:150px;height:150px;border-radius:50%;border:none;background:var(--pink);color:#fff;
+    font-size:64px;box-shadow:0 8px 0 #d94f7e}
+  .mic-btn.listening{animation:pulse 1s ease-in-out infinite;background:#e63950}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  .heard{font-size:22px;color:var(--muted);min-height:34px;margin-top:14px}
+  .complete-stars{font-size:64px;text-align:center;letter-spacing:8px}
+  .review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+  .review-item{background:#fffdf7;border:3px solid var(--border);border-radius:18px;padding:14px 8px;text-align:center}
+  .review-item:hover{border-color:var(--teal)}
+  .review-item .r-visual{font-size:52px;line-height:1.2}
+  .review-item .r-word{font-size:21px;font-weight:900;color:var(--teal-dark)}
+  .review-item .r-meaning{font-size:15px;color:var(--muted)}
+  .rest{background:#eef7ff;border:3px solid #bcdfff;border-radius:18px;padding:14px 18px;
+    font-size:19px;text-align:center;margin-top:20px;line-height:1.55}
+  .kbd-hint{color:var(--muted);font-size:15px;text-align:center;margin-top:16px}
+  kbd{background:#fff;border:2px solid var(--border);border-bottom-width:4px;border-radius:7px;
+    padding:1px 8px;font-family:inherit;font-weight:800}
+
+  @media (max-width:980px){
+    .stage{grid-template-columns:1fr}
+    .milo-col{position:static}
+    .milo-btn{width:210px}
+    .panel{min-height:0}
+  }
+  .mic-modes{display:flex;gap:10px;flex-wrap:wrap}
+  .mic-modes label{background:#fff;border:3px solid var(--border);border-radius:999px;
+    padding:10px 18px;font-size:17px}
+  .mic-modes input[type=radio]{width:24px;height:24px;accent-color:var(--teal);cursor:pointer;flex:none}
+  .mic-status{font-size:17px;font-weight:800;color:var(--teal-dark);line-height:1.5}
+  @media (max-width:640px){
+    .wrap{padding:12px 12px 24px}
+    .logo{font-size:25px}
+    .total-stars{font-size:18px;padding:6px 14px}
+    .subtitle{font-size:16px}
+    .stage{gap:14px}
+    .milo-col{display:grid;grid-template-columns:1fr 138px;gap:10px;align-items:center;text-align:center}
+    .bubble{font-size:17px;min-height:0;margin:0;padding:12px 14px}
+    .bubble::after{display:none}
+    .bubble .say-en{font-size:20px}
+    .bubble .say-vi{font-size:15px}
+    .milo-btn{width:138px}
+    .milo-hint{grid-column:1/-1;font-size:14px}
+    .topics{grid-template-columns:1fr}
+    .topic-card{min-height:0;padding:16px}
+    .topic-card .t-icon{font-size:44px}
+    .topic-card .t-name{font-size:24px}
+    .options{grid-template-columns:repeat(3,1fr);gap:10px}
+    .option{min-height:150px;padding:14px 4px 10px;border-width:3px}
+    .option .o-visual{font-size:54px}
+    .option .o-numeral{font-size:52px}
+    .option .o-word{font-size:17px;word-break:break-word}
+    .option .o-key{width:24px;height:24px;line-height:24px;font-size:14px;top:6px;left:6px}
+    .phrase-option{font-size:21px;padding:16px}
+    .big-visual{font-size:104px}
+    .numeral{font-size:84px}
+    .big-word{font-size:42px}
+    .big-meaning{font-size:23px}
+    .example{font-size:22px}
+    .panel{padding:18px 16px}
+    .panel h2{font-size:25px}
+    .btn{padding:14px 22px;font-size:18px}
+    .btn-row .btn{flex:1 1 auto}
+    .mic-btn{width:128px;height:128px;font-size:54px}
+    .review-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+    .settings{padding:16px}
+    .set-row{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🎈 Tiếng Anh cùng <span class="en">Milo</span></div>
+    <span class="version">v0.1</span>
+    <div class="total-stars" id="totalStars" title="Tổng số sao">⭐ 0</div>
+  </header>
+  <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe Milo nói, chạm đúng hình, nhận sao thưởng!</p>
+
+  <div class="stage">
+    <div class="milo-col">
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+      <button class="milo-btn" id="miloBtn" aria-label="Chạm vào Milo để chào">
+        <div class="milo-wrap" id="miloWrap">
+          <svg class="milo-svg" viewBox="0 0 300 300" role="img" aria-label="Milo mèo">
+            <!-- tail -->
+            <path d="M232 238 q58 -6 52 -58 q-3 -26 -24 -30" fill="none" stroke="#f59a3d" stroke-width="22" stroke-linecap="round"/>
+            <path d="M258 152 q10 2 14 12" fill="none" stroke="#d9761f" stroke-width="10" stroke-linecap="round"/>
+            <!-- body -->
+            <ellipse cx="150" cy="238" rx="76" ry="52" fill="#ffb35c"/>
+            <ellipse cx="150" cy="250" rx="44" ry="36" fill="#fff1dc"/>
+            <!-- feet -->
+            <ellipse cx="104" cy="284" rx="30" ry="13" fill="#f59a3d"/>
+            <ellipse cx="196" cy="284" rx="30" ry="13" fill="#f59a3d"/>
+            <!-- arms -->
+            <ellipse class="arm arm-l" cx="72" cy="222" rx="17" ry="40" fill="#f59a3d" transform="rotate(24 72 222)"/>
+            <ellipse class="arm arm-r" cx="228" cy="222" rx="17" ry="40" fill="#f59a3d" transform="rotate(-24 228 222)"/>
+            <!-- ears -->
+            <polygon points="66,86 84,26 126,62" fill="#ffb35c"/>
+            <polygon points="234,86 216,26 174,62" fill="#ffb35c"/>
+            <polygon points="80,76 90,44 112,62" fill="#ff9db1"/>
+            <polygon points="220,76 210,44 188,62" fill="#ff9db1"/>
+            <!-- head -->
+            <circle cx="150" cy="128" r="86" fill="#ffb35c"/>
+            <!-- stripes -->
+            <path d="M126 52 q4 16 0 28 M150 46 q0 16 0 30 M174 52 q-4 16 0 28" stroke="#e07f24" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <!-- muzzle -->
+            <ellipse cx="150" cy="166" rx="46" ry="34" fill="#fff1dc"/>
+            <!-- eyes -->
+            <g class="eye"><circle cx="112" cy="122" r="13" fill="#263238"/><circle cx="116" cy="117" r="4.5" fill="#fff"/></g>
+            <g class="eye"><circle cx="188" cy="122" r="13" fill="#263238"/><circle cx="192" cy="117" r="4.5" fill="#fff"/></g>
+            <!-- cheeks -->
+            <ellipse cx="84" cy="158" rx="15" ry="9" fill="#ff9db1" opacity=".75"/>
+            <ellipse cx="216" cy="158" rx="15" ry="9" fill="#ff9db1" opacity=".75"/>
+            <!-- nose + mouth -->
+            <path d="M140 150 q10 -7 20 0 q-3 11 -10 12 q-7 -1 -10 -12" fill="#ff6b9d"/>
+            <ellipse id="mouth" cx="150" cy="180" rx="15" ry="10" fill="#8d4a2f"/>
+            <ellipse cx="150" cy="184" rx="8" ry="4.5" fill="#ff9db1"/>
+            <!-- whiskers -->
+            <path d="M52 148 l42 6 M56 172 l40 -4 M248 148 l-42 6 M244 172 l-40 -4" stroke="#d9761f" stroke-width="4" stroke-linecap="round"/>
+            <!-- collar + bell -->
+            <path d="M102 202 q48 26 96 0 l-4 16 q-44 20 -88 0 z" fill="#12a594"/>
+            <circle cx="150" cy="224" r="13" fill="#ffc93d" stroke="#e0a81c" stroke-width="3"/>
+          </svg>
+        </div>
+      </button>
+      <div class="milo-hint">Chạm vào Milo để chào bạn ấy nhé! 🐱</div>
+    </div>
+
+    <main class="panel" id="panel"></main>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Dữ liệu bài học ================= */
+var TOPICS = [
+  {
+    id:"chao-hoi", icon:"👋", name:"Chào hỏi",
+    desc:"Chào buổi sáng, cảm ơn, xin lỗi… những câu bé dùng mỗi ngày.",
+    items:[
+      {en:"hello", vi:"xin chào", emoji:"👋", ex:"Hello! What's your name?", exVi:"Xin chào! Bạn tên là gì?"},
+      {en:"hi", vi:"chào bạn", emoji:"🙋", ex:"Hi! I'm Milo.", exVi:"Chào bạn! Mình là Milo."},
+      {en:"good morning", vi:"chào buổi sáng", emoji:"🌅", ex:"Good morning, Mom!", exVi:"Chào buổi sáng, mẹ ơi!"},
+      {en:"good afternoon", vi:"chào buổi chiều", emoji:"🌤️", ex:"Good afternoon, teacher!", exVi:"Chào buổi chiều, cô giáo!"},
+      {en:"good night", vi:"chúc ngủ ngon", emoji:"🌙", ex:"Good night! Sleep well.", exVi:"Chúc ngủ ngon! Ngủ thật ngon nhé."},
+      {en:"goodbye", vi:"tạm biệt", emoji:"🖐️", ex:"Goodbye! See you soon.", exVi:"Tạm biệt! Hẹn sớm gặp lại."},
+      {en:"please", vi:"làm ơn", emoji:"🙏", ex:"Water, please.", exVi:"Cho con nước, làm ơn."},
+      {en:"thank you", vi:"cảm ơn", emoji:"💐", ex:"Thank you very much!", exVi:"Cảm ơn bạn rất nhiều!"},
+      {en:"sorry", vi:"xin lỗi", emoji:"🥺", ex:"I am sorry.", exVi:"Con xin lỗi."},
+      {en:"yes", vi:"vâng / đúng rồi", emoji:"✅", ex:"Yes, please!", exVi:"Vâng, con muốn ạ!"},
+      {en:"no", vi:"không", emoji:"❌", ex:"No, thank you.", exVi:"Không, con cảm ơn."}
+    ]
+  },
+  {
+    id:"gia-dinh", icon:"🏠", name:"Gia đình",
+    desc:"Ông, bà, cha, mẹ và cả nhà thân yêu của bé.",
+    items:[
+      {en:"grandfather", vi:"ông", emoji:"👴", ex:"This is my grandfather.", exVi:"Đây là ông của con."},
+      {en:"grandmother", vi:"bà", emoji:"👵", ex:"This is my grandmother.", exVi:"Đây là bà của con."},
+      {en:"father", vi:"cha / bố", emoji:"👨", ex:"This is my father.", exVi:"Đây là bố của con."},
+      {en:"mother", vi:"mẹ", emoji:"👩", ex:"This is my mother.", exVi:"Đây là mẹ của con."},
+      {en:"brother", vi:"anh / em trai", emoji:"👦", ex:"I love my brother.", exVi:"Con yêu anh/em trai của con."},
+      {en:"sister", vi:"chị / em gái", emoji:"👧", ex:"I love my sister.", exVi:"Con yêu chị/em gái của con."},
+      {en:"baby", vi:"em bé", emoji:"👶", ex:"The baby is happy.", exVi:"Em bé đang vui."},
+      {en:"family", vi:"gia đình", emoji:"👨‍👩‍👧‍👦", ex:"I love my family.", exVi:"Con yêu gia đình của con."}
+    ]
+  },
+  {
+    id:"so-dem", icon:"🔢", name:"Số đếm",
+    desc:"Đếm từ một đến mười cùng Milo: one, two, three…",
+    items:[
+      {en:"one", vi:"một", num:1, emoji:"⭐", ex:"I see one star.", exVi:"Con thấy một ngôi sao."},
+      {en:"two", vi:"hai", num:2, emoji:"⭐", ex:"I see two stars.", exVi:"Con thấy hai ngôi sao."},
+      {en:"three", vi:"ba", num:3, emoji:"⭐", ex:"I see three stars.", exVi:"Con thấy ba ngôi sao."},
+      {en:"four", vi:"bốn", num:4, emoji:"⭐", ex:"I see four stars.", exVi:"Con thấy bốn ngôi sao."},
+      {en:"five", vi:"năm", num:5, emoji:"⭐", ex:"I see five stars.", exVi:"Con thấy năm ngôi sao."},
+      {en:"six", vi:"sáu", num:6, emoji:"⭐", ex:"How many? Six!", exVi:"Có bao nhiêu? Sáu!"},
+      {en:"seven", vi:"bảy", num:7, emoji:"⭐", ex:"How many? Seven!", exVi:"Có bao nhiêu? Bảy!"},
+      {en:"eight", vi:"tám", num:8, emoji:"⭐", ex:"How many? Eight!", exVi:"Có bao nhiêu? Tám!"},
+      {en:"nine", vi:"chín", num:9, emoji:"⭐", ex:"How many? Nine!", exVi:"Có bao nhiêu? Chín!"},
+      {en:"ten", vi:"mười", num:10, emoji:"⭐", ex:"How many? Ten!", exVi:"Có bao nhiêu? Mười!"}
+    ]
+  },
+  {
+    id:"do-vat", icon:"🧸", name:"Đồ vật hằng ngày",
+    desc:"Sách, bút, cặp, ghế, bàn… những đồ vật quanh bé mỗi ngày.",
+    items:[
+      {en:"book", vi:"quyển sách", emoji:"📖", ex:"This is a book.", exVi:"Đây là một quyển sách."},
+      {en:"pen", vi:"cây bút", emoji:"🖊️", ex:"This is a pen.", exVi:"Đây là một cây bút."},
+      {en:"bag", vi:"cái cặp / túi", emoji:"🎒", ex:"This is my bag.", exVi:"Đây là cặp của con."},
+      {en:"chair", vi:"cái ghế", emoji:"🪑", ex:"This is a chair.", exVi:"Đây là một cái ghế."},
+      {en:"table", vi:"cái bàn", emoji:"🍽️", ex:"This is a table.", exVi:"Đây là một cái bàn."},
+      {en:"door", vi:"cánh cửa", emoji:"🚪", ex:"Open the door, please.", exVi:"Làm ơn mở cửa."},
+      {en:"cup", vi:"cái cốc", emoji:"☕", ex:"This is a cup.", exVi:"Đây là một cái cốc."},
+      {en:"spoon", vi:"cái thìa", emoji:"🥄", ex:"This is a spoon.", exVi:"Đây là một cái thìa."},
+      {en:"ball", vi:"quả bóng", emoji:"⚽", ex:"Where is the ball?", exVi:"Quả bóng ở đâu?"},
+      {en:"toy", vi:"đồ chơi", emoji:"🧸", ex:"I like my toy.", exVi:"Con thích đồ chơi của con."}
+    ]
+  }
+];
+
+/* ================= Trạng thái & lưu trữ ================= */
+var LS_SETTINGS = "tieng-anh-milo-settings-v1";
+var LS_PROGRESS = "tieng-anh-milo-progress-v1";
+var settings = { micMode:"auto", sound:true }; /* micMode: auto | on | off */
+var progress = {}; /* topicId -> {stars: số sao cao nhất, done:true} */
+try{
+  var s = JSON.parse(localStorage.getItem(LS_SETTINGS) || "null");
+  if(s && typeof s === "object"){
+    if(s.micMode === "auto" || s.micMode === "on" || s.micMode === "off") settings.micMode = s.micMode;
+    else if(typeof s.mic === "boolean") settings.micMode = s.mic ? "on" : "auto"; /* bản cũ */
+    settings.sound = s.sound !== false;
+  }
+  var p = JSON.parse(localStorage.getItem(LS_PROGRESS) || "null");
+  if(p && typeof p === "object") progress = p;
+}catch(e){}
+function saveSettings(){ try{ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }catch(e){} }
+/* Điện thoại: màn hình cảm ứng nhỏ hoặc trình duyệt di động.
+   Máy tính (kể cả màn hình cảm ứng lớn) không tính là điện thoại. */
+function isPhoneDevice(){
+  var ua = (navigator.userAgent || "");
+  if(/Android|iPhone|iPod|Windows Phone|Mobile/i.test(ua) && !/iPad|Tablet/i.test(ua)) return true;
+  var coarse = false;
+  try{ coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }catch(e){}
+  var smallSide = Math.min(window.innerWidth || 9999, window.innerHeight || 9999);
+  return coarse && smallSide <= 600;
+}
+function micEnabled(){
+  if(settings.micMode === "on") return true;
+  if(settings.micMode === "off") return false;
+  return isPhoneDevice(); /* Tự động: điện thoại bật, máy tính tắt */
+}
+function micStatusText(){
+  var phone = isPhoneDevice();
+  if(micEnabled()){
+    return "🎤 Phần nói ở cuối bài: ĐANG BẬT trên máy này" +
+      (settings.micMode === "auto" ? " (máy điện thoại thường có micro)." : " (bố mẹ đã chọn Luôn bật).");
+  }
+  return "🎤 Phần nói ở cuối bài: ĐANG TẮT trên máy này" +
+    (settings.micMode === "auto"
+      ? " (máy tính thường chưa có micro; nếu máy có micro, bố mẹ chọn “Luôn bật”)."
+      : " (bố mẹ đã chọn Tắt).") +
+    (phone ? "" : "");
+}
+function saveProgress(){ try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(progress)); }catch(e){} }
+function totalStars(){
+  var t = 0;
+  for(var k in progress){ if(progress[k] && progress[k].stars) t += progress[k].stars; }
+  return t;
+}
+function refreshTotal(){ document.getElementById("totalStars").textContent = "⭐ " + totalStars(); }
+
+/* ================= Âm thanh ================= */
+var audioCtx = null;
+function ensureAudio(){
+  if(!settings.sound) return null;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, start, dur, type, vol){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  var t = ctx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function sndCorrect(){ tone(659,0,.16,"sine",.18); tone(880,.12,.22,"sine",.18); tone(1318,.24,.3,"sine",.14); }
+function sndWrong(){ tone(330,0,.22,"sine",.10); tone(262,.16,.3,"sine",.10); }
+function sndClick(){ tone(740,0,.08,"triangle",.08); }
+function sndFinish(){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,i*.13,.32,"sine",.16); }); }
+
+/* ================= Giọng nói ================= */
+var enVoice = null, viVoice = null, voicesReady = false;
+function pickVoices(){
+  if(!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices() || [];
+  if(!vs.length) return;
+  voicesReady = true;
+  enVoice = null; viVoice = null;
+  vs.forEach(function(v){
+    var lang = (v.lang || "").toLowerCase().replace("_","-");
+    if(!viVoice && lang.indexOf("vi") === 0) viVoice = v;
+    if(lang === "en-us" && (!enVoice || /google/i.test(v.name))) enVoice = v;
+    else if(!enVoice && lang.indexOf("en") === 0) enVoice = v;
+  });
+  var notice = document.getElementById("voiceNotice");
+  if(notice) notice.classList.toggle("show", !viVoice);
+}
+if("speechSynthesis" in window){
+  pickVoices();
+  speechSynthesis.onvoiceschanged = pickVoices;
+}
+var miloWrap = document.getElementById("miloWrap");
+var speakTimer = null;
+function miloTalking(on){
+  miloWrap.classList.toggle("speaking", !!on);
+  if(speakTimer){ clearTimeout(speakTimer); speakTimer = null; }
+  if(on) speakTimer = setTimeout(function(){ miloWrap.classList.remove("speaking"); }, 9000);
+}
+function speak(text, lang){
+  if(!settings.sound || !("speechSynthesis" in window) || !text) return;
+  pickVoices();
+  if(lang === "vi" && !viVoice) return; /* không bao giờ đọc tiếng Việt bằng giọng nước ngoài */
+  try{
+    var u = new SpeechSynthesisUtterance(text);
+    if(lang === "vi"){ u.voice = viVoice; u.lang = "vi-VN"; u.rate = 0.95; u.pitch = 1.1; }
+    else { if(enVoice) u.voice = enVoice; u.lang = "en-US"; u.rate = 0.82; u.pitch = 1.05; }
+    u.onstart = function(){ miloTalking(true); };
+    u.onend = function(){ miloTalking(false); };
+    u.onerror = function(){ miloTalking(false); };
+    miloTalking(true);
+    speechSynthesis.speak(u);
+  }catch(e){ miloTalking(false); }
+}
+function speakEn(text){ speak(text, "en"); }
+function speakVi(text){ speak(text, "vi"); }
+function stopSpeech(){ if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} } miloTalking(false); }
+
+/* ================= Milo & bong bóng thoại ================= */
+var bubble = document.getElementById("bubble");
+function say(enText, viText){
+  var html = "";
+  if(enText) html += '<div class="say-en">' + esc(enText) + "</div>";
+  if(viText) html += '<div class="say-vi">' + esc(viText) + "</div>";
+  bubble.innerHTML = html;
+}
+function react(kind){
+  miloWrap.classList.remove("happy","thinking","waving");
+  void miloWrap.offsetWidth;
+  if(kind) miloWrap.classList.add(kind);
+  if(kind === "happy" || kind === "waving"){
+    setTimeout(function(){ miloWrap.classList.remove(kind); }, 1300);
+  }
+}
+document.getElementById("miloBtn").addEventListener("click", function(){
+  ensureAudio(); sndClick(); react("waving");
+  say("Hello! I am Milo.", "Xin chào! Mình là Milo. Chạm vào một mục để học cùng mình nhé!");
+  stopSpeech(); speakEn("Hello! I am Milo."); speakVi("Xin chào! Mình là Milo.");
+});
+
+/* ================= Tiện ích ================= */
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+/* 3 lựa chọn, đúng 1 đáp án đúng */
+function makeOptions(topic, target){
+  var others = shuffle(topic.items.filter(function(it){ return it.en !== target.en; })).slice(0, 2);
+  return shuffle(others.concat([target]));
+}
+function visualHtml(item, cls){
+  if(item.num) return '<div class="' + (cls || "numeral") + '">' + item.num + "</div>";
+  return '<div class="' + (cls || "big-visual") + '">' + item.emoji + "</div>";
+}
+function dotsHtml(item){
+  if(!item.num) return "";
+  var d = "";
+  for(var i = 0; i < item.num; i++) d += "<span>⭐</span>";
+  return '<div class="dots" aria-label="' + item.num + ' ngôi sao">' + d + "</div>";
+}
+function starPop(){
+  var el = document.createElement("div");
+  el.className = "star-pop"; el.textContent = "⭐";
+  el.style.left = (window.innerWidth/2 - 27 + (Math.random()*160 - 80)) + "px";
+  el.style.top = (window.innerHeight/2) + "px";
+  document.body.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 1050);
+}
+var PRAISE = ["Giỏi lắm!", "Đúng rồi, tuyệt vời!", "Hay quá, bé làm đúng rồi!", "Chính xác! Milo rất vui!"];
+function praise(){ return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+
+var panel = document.getElementById("panel");
+var L = null; /* trạng thái bài học hiện tại */
+
+/* ================= Màn hình chính ================= */
+function renderHome(){
+  L = null; stopSpeech(); refreshTotal();
+  say("Hello! Let's learn English!", "Xin chào! Mình cùng học tiếng Anh nhé! Bé chọn một mục bên dưới.");
+  var cards = TOPICS.map(function(t, i){
+    var pr = progress[t.id];
+    var meta = pr && pr.done
+      ? '<span class="t-done">✓ Đã học xong</span> · ⭐ ' + (pr.stars || 0) + " sao"
+      : t.items.length + " từ mới";
+    return '<button class="topic-card" data-topic="' + i + '">' +
+      '<div class="t-icon">' + t.icon + "</div>" +
+      '<div class="t-name">' + (i + 1) + ". " + esc(t.name) + "</div>" +
+      '<div class="t-desc">' + esc(t.desc) + "</div>" +
+      '<div class="t-meta">' + meta + "</div></button>";
+  }).join("");
+  panel.innerHTML =
+    "<h2>📚 Bé muốn học mục nào?</h2>" +
+    '<p class="lead">Học theo thứ tự từ mục 1 đến mục 4 là tốt nhất. Mỗi mục chỉ vài phút thôi!</p>' +
+    '<div class="topics">' + cards + "</div>" +
+    '<div class="settings">' +
+      "<h3>⚙️ Cài đặt (dành cho bố mẹ)</h3>" +
+      '<div class="set-row"><span style="font-weight:700">🎤 Phần nói ở cuối bài:</span>' +
+        '<span class="mic-modes">' +
+        '<label><input type="radio" name="micMode" value="auto"' + (settings.micMode === "auto" ? " checked" : "") + "> Tự động</label>" +
+        '<label><input type="radio" name="micMode" value="on"' + (settings.micMode === "on" ? " checked" : "") + "> Luôn bật</label>" +
+        '<label><input type="radio" name="micMode" value="off"' + (settings.micMode === "off" ? " checked" : "") + "> Tắt</label>" +
+        "</span></div>" +
+      '<div class="mic-status" id="micStatus">' + esc(micStatusText()) + "</div>" +
+      '<div class="set-note">Để “Tự động” thì mở trên điện thoại phần nói sẽ bật sẵn (điện thoại thường có micro), ' +
+        "còn trên máy tính sẽ tắt (nhiều máy tính chưa có micro). Phần nói luôn ở cuối bài, bỏ qua được " +
+        "và không ảnh hưởng sao của bé.</div>" +
+      '<div class="set-row"><label><input type="checkbox" id="soundChk"' + (settings.sound ? " checked" : "") + ">" +
+        "🔊 Bật âm thanh và giọng đọc</label>" +
+        '<button class="btn ghost small" id="voiceTest">▶ Nghe thử giọng Milo</button></div>' +
+      '<div class="voice-notice" id="voiceNotice">⚠️ Máy này chưa có giọng đọc tiếng Việt nên Milo sẽ ' +
+        "chỉ hiện chữ tiếng Việt và đọc phần tiếng Anh. Bố mẹ có thể cài thêm giọng tiếng Việt trong cài đặt của máy/trình duyệt.</div>" +
+      '<div class="set-row"><button class="btn ghost small" id="resetBtn">🗑️ Xóa tiến trình và sao (bố mẹ)</button></div>' +
+    "</div>" +
+    '<p class="kbd-hint">Mẹo dùng bàn phím: bấm <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> để chọn đáp án, ' +
+    "<kbd>Enter</kbd> để đi tiếp, <kbd>R</kbd> để nghe lại.</p>";
+
+  panel.querySelectorAll(".topic-card").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      ensureAudio(); sndClick();
+      startTopic(TOPICS[Number(btn.getAttribute("data-topic"))]);
+    });
+  });
+  panel.querySelectorAll('input[name="micMode"]').forEach(function(radio){
+    radio.addEventListener("change", function(){
+      settings.micMode = radio.value; saveSettings();
+      document.getElementById("micStatus").textContent = micStatusText();
+    });
+  });
+  document.getElementById("soundChk").addEventListener("change", function(e){
+    settings.sound = e.target.checked; saveSettings();
+    if(!settings.sound) stopSpeech();
+  });
+  document.getElementById("voiceTest").addEventListener("click", function(){
+    ensureAudio(); react("waving");
+    say("Hello! I am Milo.", "Xin chào! Mình là Milo, mình sẽ học tiếng Anh cùng bé.");
+    stopSpeech(); speakEn("Hello! I am Milo."); speakVi("Xin chào! Mình là Milo, mình sẽ học tiếng Anh cùng bé.");
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(confirm("Bố mẹ có chắc muốn xóa toàn bộ sao và tiến trình học không?")){
+      progress = {}; saveProgress(); renderHome();
+    }
+  });
+  pickVoices();
+}
+
+/* ================= Bài học ================= */
+function startTopic(topic){
+  var batches = [];
+  for(var i = 0; i < topic.items.length; i += 5) batches.push(topic.items.slice(i, i + 5));
+  L = {
+    topic: topic, batches: batches, batch: 0, earned: 0,
+    learnIdx: 0, queue: [], qIdx: 0, attempts: 0, answered: false,
+    stage: "learn", totalSteps: 0, doneSteps: 0
+  };
+  /* ước lượng tổng bước để vẽ thanh tiến trình */
+  L.totalSteps = topic.items.length /* học */ + topic.items.length /* đố hình */
+    + batches.length * 2 /* chọn câu */ + Math.min(6, topic.items.length) /* ôn tập */;
+  say("Let's start!", "Bắt đầu mục “" + topic.name + "” nhé! Milo sẽ dạy từng từ trước.");
+  renderLearn();
+}
+function lessonHead(stepLabel){
+  var pct = L.totalSteps ? Math.min(100, Math.round(L.doneSteps / L.totalSteps * 100)) : 0;
+  return '<div class="lesson-head"><h2>' + L.topic.icon + " " + esc(L.topic.name) + "</h2>" +
+    '<div class="round-stars">⭐ ' + L.earned + "</div></div>" +
+    '<div class="progress"><div style="width:' + pct + '%"></div></div>' +
+    '<div class="step-label">' + esc(stepLabel) + "</div>";
+}
+function homeBtnHtml(){
+  return '<button class="btn ghost small" id="homeBtn">🏠 Về trang chính</button>';
+}
+function bindHome(){
+  var b = document.getElementById("homeBtn");
+  if(b) b.addEventListener("click", function(){ stopSpeech(); renderHome(); });
+}
+function batchDots(total, current){
+  var d = "";
+  for(var i = 0; i < total; i++){
+    d += '<span class="' + (i < current ? "done" : i === current ? "on" : "") + '"></span>';
+  }
+  return '<div class="dots-progress">' + d + "</div>";
+}
+
+/* ----- Học từ mới (dạy trước) ----- */
+function renderLearn(){
+  L.stage = "learn";
+  var batch = L.batches[L.batch];
+  var item = batch[L.learnIdx];
+  say(item.en, item.vi + " — " + item.exVi);
+  panel.innerHTML = lessonHead("👀 Nghe và nhìn — từ " + (L.learnIdx + 1) + "/" + batch.length +
+      " (nhóm " + (L.batch + 1) + "/" + L.batches.length + ")") +
+    visualHtml(item) + dotsHtml(item) +
+    '<div class="big-word">' + esc(item.en) + "</div>" +
+    '<div class="big-meaning">' + esc(item.vi) + "</div>" +
+    '<div class="example"><span class="ex-en">“' + esc(item.ex) + '”</span>' +
+      '<span class="ex-vi">' + esc(item.exVi) + "</span></div>" +
+    '<div class="listen-row">' +
+      '<button class="btn teal" id="hearWord">🔊 Nghe từ</button>' +
+      '<button class="btn ghost" id="hearEx">🔊 Nghe câu ví dụ</button>' +
+    "</div>" +
+    batchDots(batch.length, L.learnIdx) +
+    '<div class="btn-row">' + homeBtnHtml() + '<div class="spacer"></div>' +
+      '<button class="btn" id="nextBtn">' +
+        (L.learnIdx < batch.length - 1 ? "Từ tiếp theo ▶" : "Chơi trò nghe và chọn hình 🎮") +
+      "</button></div>";
+  bindHome();
+  document.getElementById("hearWord").addEventListener("click", function(){
+    ensureAudio(); stopSpeech(); speakEn(item.en);
+  });
+  document.getElementById("hearEx").addEventListener("click", function(){
+    ensureAudio(); stopSpeech(); speakEn(item.ex);
+  });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick(); L.doneSteps++;
+    if(L.learnIdx < batch.length - 1){ L.learnIdx++; renderLearn(); }
+    else {
+      L.queue = shuffle(batch); L.qIdx = 0;
+      renderQuiz("batch");
+    }
+  });
+  /* tự đọc chậm: từ rồi câu ví dụ */
+  stopSpeech(); speakEn(item.en); speakEn(item.ex);
+}
+
+/* ----- Nghe và chọn hình ----- */
+function renderQuiz(mode){
+  L.stage = mode === "review" ? "review" : "quiz";
+  L.attempts = 0; L.answered = false;
+  var item = L.queue[L.qIdx];
+  var opts = makeOptions(L.topic, item);
+  var title = mode === "review"
+    ? "🏆 Trò chơi ôn tập — câu " + (L.qIdx + 1) + "/" + L.queue.length
+    : "🎮 Nghe Milo nói, chạm đúng hình — câu " + (L.qIdx + 1) + "/" + L.queue.length;
+  say("Listen! " + item.en, "Nghe kỹ nhé! Milo vừa nói từ nào?");
+  panel.innerHTML = lessonHead(title) +
+    '<div class="listen-row"><button class="btn teal" id="replayBtn">🔊 Nghe lại</button></div>' +
+    '<div class="options">' + opts.map(function(o, i){
+      var vis = o.num
+        ? '<div class="o-numeral">' + o.num + "</div>"
+        : '<div class="o-visual">' + o.emoji + "</div>";
+      return '<button class="option" data-en="' + esc(o.en) + '">' +
+        '<span class="o-key">' + (i + 1) + "</span>" + vis +
+        '<div class="o-word">' + esc(o.en) + "</div></button>";
+    }).join("") + "</div>" +
+    '<div class="feedback" id="feedback"></div>' +
+    '<div class="btn-row">' + homeBtnHtml() + '<div class="spacer"></div>' +
+      '<button class="btn" id="nextBtn" style="display:none">Tiếp theo ▶</button></div>' +
+    '<p class="kbd-hint">Bấm phím <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> để chọn, <kbd>R</kbd> để nghe lại.</p>';
+  bindHome();
+  function replay(){ ensureAudio(); stopSpeech(); speakEn(item.en); }
+  document.getElementById("replayBtn").addEventListener("click", replay);
+  L.replay = replay;
+
+  panel.querySelectorAll(".option").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(L.answered || btn.disabled) return;
+      ensureAudio();
+      var fb = document.getElementById("feedback");
+      if(btn.getAttribute("data-en") === item.en){
+        L.answered = true;
+        btn.classList.add("correct");
+        panel.querySelectorAll(".option").forEach(function(b){ b.disabled = true; });
+        var gain = L.attempts === 0 ? 2 : 1;
+        L.earned += gain;
+        sndCorrect(); react("happy"); starPop();
+        var p = praise();
+        fb.className = "feedback good";
+        fb.textContent = "⭐ " + p + " +" + gain + " sao";
+        say(item.en + " — " + item.vi, p);
+        stopSpeech(); speakEn(item.en); speakVi(p);
+        document.querySelector(".round-stars").textContent = "⭐ " + L.earned;
+        var nb = document.getElementById("nextBtn");
+        nb.style.display = ""; nb.focus();
+      } else {
+        L.attempts++;
+        btn.classList.add("wrong"); btn.disabled = true;
+        sndWrong(); react("thinking");
+        fb.className = "feedback try";
+        fb.textContent = "Chưa đúng rồi, bé nghe lại và thử nữa nhé! 💪";
+        say("Try again!", "Chưa đúng rồi, thử lại nhé! Milo đọc lại đây.");
+        stopSpeech(); speakEn(item.en);
+      }
+    });
+  });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick(); L.doneSteps++;
+    if(L.qIdx < L.queue.length - 1){ L.qIdx++; renderQuiz(mode); }
+    else if(mode === "batch"){
+      L.queue = shuffle(L.batches[L.batch]).slice(0, 2); L.qIdx = 0;
+      renderPhrase();
+    } else {
+      afterReview();
+    }
+  });
+  stopSpeech(); speakEn(item.en);
+}
+
+/* ----- Chọn câu ngắn (không bắt buộc) ----- */
+function renderPhrase(){
+  L.stage = "phrase"; L.attempts = 0; L.answered = false;
+  var item = L.queue[L.qIdx];
+  var opts = makeOptions(L.topic, item);
+  say("Which sentence?", "Câu tiếng Anh nào đúng với hình này? Bé có thể bỏ qua nếu chưa muốn làm.");
+  panel.innerHTML = lessonHead("💬 Chọn câu đúng (thử thách thêm) — câu " + (L.qIdx + 1) + "/" + L.queue.length) +
+    visualHtml(item) + dotsHtml(item) +
+    '<div class="big-meaning">' + esc(item.vi) + "</div>" +
+    '<div class="phrase-options">' + opts.map(function(o, i){
+      return '<button class="phrase-option" data-en="' + esc(o.en) + '">' +
+        '<span class="o-key">' + (i + 1) + "</span><span>" + esc(o.ex) + "</span></button>";
+    }).join("") + "</div>" +
+    '<div class="feedback" id="feedback"></div>' +
+    '<div class="btn-row">' + homeBtnHtml() +
+      '<button class="btn ghost" id="skipBtn">Bỏ qua phần này ⏭️</button>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn" id="nextBtn" style="display:none">Tiếp theo ▶</button></div>';
+  bindHome();
+  L.replay = function(){ ensureAudio(); stopSpeech(); speakEn(item.ex); };
+
+  function advance(){
+    L.doneSteps++;
+    if(L.qIdx < L.queue.length - 1){ L.qIdx++; renderPhrase(); }
+    else if(L.batch < L.batches.length - 1){
+      L.batch++; L.learnIdx = 0; renderLearn();
+    } else {
+      L.queue = shuffle(L.topic.items).slice(0, Math.min(6, L.topic.items.length));
+      L.qIdx = 0; renderQuiz("review");
+    }
+  }
+  document.getElementById("skipBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    L.doneSteps += (L.queue.length - L.qIdx);
+    L.qIdx = L.queue.length - 1;
+    advance();
+  });
+  panel.querySelectorAll(".phrase-option").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(L.answered || btn.disabled) return;
+      ensureAudio();
+      var fb = document.getElementById("feedback");
+      if(btn.getAttribute("data-en") === item.en){
+        L.answered = true;
+        btn.classList.add("correct");
+        panel.querySelectorAll(".phrase-option").forEach(function(b){ b.disabled = true; });
+        L.earned += 2;
+        sndCorrect(); react("happy"); starPop();
+        var p = praise();
+        fb.className = "feedback good";
+        fb.textContent = "⭐ " + p + " +2 sao";
+        say(item.ex, item.exVi);
+        stopSpeech(); speakEn(item.ex); speakVi(p);
+        document.querySelector(".round-stars").textContent = "⭐ " + L.earned;
+        var nb = document.getElementById("nextBtn");
+        nb.style.display = ""; nb.focus();
+      } else {
+        L.attempts++;
+        btn.classList.add("wrong"); btn.disabled = true;
+        sndWrong(); react("thinking");
+        fb.className = "feedback try";
+        fb.textContent = "Chưa đúng rồi, bé thử câu khác nhé! 💪";
+      }
+    });
+  });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick(); advance();
+  });
+}
+
+/* ----- Sau ôn tập: micro (nếu bật) hoặc hoàn thành ----- */
+function afterReview(){
+  if(micEnabled()){
+    L.queue = shuffle(L.topic.items).slice(0, 3);
+    L.qIdx = 0;
+    renderMic();
+  } else {
+    renderComplete();
+  }
+}
+function normalizeSpeech(s){
+  return String(s || "").toLowerCase().replace(/[^a-z0-9\s']/g, " ").replace(/\s+/g, " ").trim();
+}
+function editDistance(a, b){
+  var m = a.length, n = b.length, dp = [], i, j;
+  for(i = 0; i <= m; i++){ dp[i] = [i]; }
+  for(j = 0; j <= n; j++){ dp[0][j] = j; }
+  for(i = 1; i <= m; i++) for(j = 1; j <= n; j++){
+    dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1,
+      dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  }
+  return dp[m][n];
+}
+function nearMatch(heard, target){
+  var h = normalizeSpeech(heard), t = normalizeSpeech(target);
+  if(!h || !t) return false;
+  if(h === t || h.indexOf(t) !== -1 || t.indexOf(h) !== -1) return true;
+  var tol = t.length <= 4 ? 1 : t.length <= 8 ? 2 : 3;
+  if(editDistance(h, t) <= tol) return true;
+  /* so từng từ: bé nói được từ chính là đạt */
+  var tw = t.split(" "), hw = h.split(" ");
+  return tw.some(function(w){
+    return w.length >= 3 && hw.some(function(x){ return editDistance(x, w) <= 1; });
+  });
+}
+function renderMic(){
+  L.stage = "mic"; L.answered = false;
+  var item = L.queue[L.qIdx];
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  say("Your turn to speak!", "Đến lượt bé nói! Phần này là sao thưởng thêm, bỏ qua cũng không sao.");
+  var inner;
+  if(!Rec){
+    inner = '<div class="mic-box"><div class="big-visual">🎤</div>' +
+      '<p class="lead" style="text-align:center">Trình duyệt này chưa hỗ trợ nghe giọng nói, ' +
+      "nên Milo bỏ qua phần nói lần này. Bé vẫn nhận đủ sao của bài nhé!</p></div>";
+  } else {
+    inner = '<div class="mic-box">' + visualHtml(item) +
+      '<div class="big-word">' + esc(item.en) + "</div>" +
+      '<div class="big-meaning">' + esc(item.vi) + " — bé bấm micro rồi nói theo Milo nhé</div>" +
+      '<div class="listen-row"><button class="btn teal" id="hearBtn">🔊 Nghe Milo nói mẫu</button></div>' +
+      '<div style="margin-top:22px"><button class="mic-btn" id="micBtn" aria-label="Bấm để nói">🎤</button></div>' +
+      '<div class="heard" id="heard"></div>' +
+      '<p class="set-note" style="text-align:center">Lần đầu bấm micro, trình duyệt có thể hỏi xin phép dùng micro — ' +
+      "bố mẹ bấm “Cho phép” giúp bé nhé. Không cho phép cũng không sao, bé bấm Bỏ qua là học tiếp được.</p></div>";
+  }
+  panel.innerHTML = lessonHead("🎤 Bé nói tiếng Anh (sao thưởng thêm) — từ " + (L.qIdx + 1) + "/" + L.queue.length) +
+    inner +
+    '<div class="feedback" id="feedback"></div>' +
+    '<div class="btn-row">' + homeBtnHtml() +
+      '<button class="btn ghost" id="skipBtn">Bỏ qua ⏭️</button>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn" id="nextBtn" style="display:none">' +
+        (L.qIdx < L.queue.length - 1 ? "Từ tiếp theo ▶" : "Xem kết quả 🏆") + "</button></div>";
+  bindHome();
+  function advance(){
+    if(L.qIdx < L.queue.length - 1){ L.qIdx++; renderMic(); }
+    else renderComplete();
+  }
+  document.getElementById("skipBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick(); stopSpeech(); advance();
+  });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick(); advance();
+  });
+  if(!Rec){
+    var nb = document.getElementById("nextBtn");
+    nb.style.display = ""; nb.textContent = "Xem kết quả 🏆";
+    document.getElementById("skipBtn").style.display = "none";
+    L.qIdx = L.queue.length - 1;
+    return;
+  }
+  L.replay = function(){ ensureAudio(); stopSpeech(); speakEn(item.en); };
+  document.getElementById("hearBtn").addEventListener("click", L.replay);
+  stopSpeech(); speakEn(item.en);
+  document.getElementById("micBtn").addEventListener("click", function(){
+    if(L.answered) return;
+    ensureAudio(); stopSpeech();
+    var btn = this, heard = document.getElementById("heard"), fb = document.getElementById("feedback");
+    var rec;
+    try{ rec = new Rec(); }catch(e){
+      heard.textContent = "Máy chưa mở được micro, bé bấm Bỏ qua nhé!";
+      return;
+    }
+    rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 3;
+    btn.classList.add("listening");
+    heard.textContent = "Milo đang nghe… bé nói đi nào! 🎧";
+    rec.onresult = function(ev){
+      btn.classList.remove("listening");
+      var alts = [];
+      for(var i = 0; i < ev.results[0].length; i++) alts.push(ev.results[0][i].transcript);
+      heard.textContent = "Milo nghe được: “" + alts[0] + "”";
+      var ok = alts.some(function(a){ return nearMatch(a, item.en) || nearMatch(a, item.ex); });
+      if(ok){
+        L.answered = true;
+        L.earned += 3;
+        sndCorrect(); react("happy"); starPop();
+        fb.className = "feedback good";
+        fb.textContent = "⭐ Bé nói hay lắm! +3 sao thưởng";
+        say(item.en, "Bé nói đúng rồi, giỏi lắm!");
+        speakVi("Bé nói đúng rồi, giỏi lắm!");
+        document.querySelector(".round-stars").textContent = "⭐ " + L.earned;
+        var nb2 = document.getElementById("nextBtn");
+        nb2.style.display = ""; nb2.focus();
+      } else {
+        sndWrong(); react("thinking");
+        fb.className = "feedback try";
+        fb.textContent = "Gần được rồi! Bé nghe mẫu rồi thử nói lại, hoặc bấm Bỏ qua nhé.";
+        stopSpeech(); speakEn(item.en);
+      }
+    };
+    rec.onerror = function(ev){
+      btn.classList.remove("listening");
+      var err = ev && ev.error;
+      if(err === "not-allowed" || err === "service-not-allowed"){
+        heard.textContent = "Máy chưa cho phép dùng micro nên Milo bỏ qua phần nói lần này. " +
+          "Bé vẫn nhận đủ sao của bài, bấm Tiếp theo nhé!";
+        var nb3 = document.getElementById("nextBtn");
+        nb3.style.display = ""; nb3.focus();
+      } else {
+        heard.textContent = "Milo chưa nghe rõ. Bé thử lại, hoặc bấm Bỏ qua cũng không sao nhé!";
+      }
+    };
+    rec.onend = function(){ btn.classList.remove("listening"); };
+    try{ rec.start(); }catch(e){
+      btn.classList.remove("listening");
+      heard.textContent = "Máy chưa mở được micro, bé bấm Bỏ qua nhé!";
+    }
+  });
+}
+
+/* ----- Hoàn thành ----- */
+function renderComplete(){
+  L.stage = "complete";
+  var topic = L.topic;
+  var prev = progress[topic.id] && progress[topic.id].stars ? progress[topic.id].stars : 0;
+  var best = Math.max(prev, L.earned);
+  progress[topic.id] = { stars: best, done: true };
+  saveProgress(); refreshTotal();
+  sndFinish(); react("happy");
+  say("Great job! You did it!", "Bé đã học xong mục “" + topic.name + "” rồi, giỏi lắm!");
+  stopSpeech(); speakEn("Great job!"); speakVi("Bé học xong rồi, giỏi lắm!");
+  var idx = TOPICS.indexOf(topic);
+  var nextTopic = idx < TOPICS.length - 1 ? TOPICS[idx + 1] : null;
+  panel.innerHTML = lessonHead("🏆 Hoàn thành mục " + topic.name + "!") +
+    '<div class="complete-stars">⭐⭐⭐</div>' +
+    '<p class="lead" style="text-align:center;font-size:23px">Bé nhận được <b>' + L.earned +
+      " sao</b> ở lượt này" + (best > L.earned ? " (kỷ lục của mục: " + best + " sao)" : "") +
+      ".<br>Tổng sao của bé: <b>⭐ " + totalStars() + "</b></p>" +
+    '<div class="rest">🌿 Bé học rất chăm rồi! Mình nghỉ mắt một chút, uống nước, ' +
+      "rồi khi nào muốn thì học tiếp nhé.</div>" +
+    "<h3 style='margin:24px 0 4px;font-size:22px'>📖 Ôn lại các từ đã học (chạm để nghe)</h3>" +
+    '<div class="review-grid">' + topic.items.map(function(it){
+      var vis = it.num ? '<div class="r-visual">' + it.num + "</div>"
+                       : '<div class="r-visual">' + it.emoji + "</div>";
+      return '<button class="review-item" data-en="' + esc(it.en) + '">' + vis +
+        '<div class="r-word">' + esc(it.en) + '</div><div class="r-meaning">' + esc(it.vi) + "</div></button>";
+    }).join("") + "</div>" +
+    '<div class="btn-row">' + homeBtnHtml() +
+      '<button class="btn ghost" id="againBtn">🔁 Học lại mục này</button>' +
+      '<div class="spacer"></div>' +
+      (nextTopic ? '<button class="btn" id="nextTopicBtn">Học mục tiếp: ' + esc(nextTopic.name) + " ▶</button>" : "") +
+    "</div>";
+  bindHome();
+  panel.querySelectorAll(".review-item").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      ensureAudio(); stopSpeech();
+      var en = btn.getAttribute("data-en");
+      var it = topic.items.filter(function(x){ return x.en === en; })[0];
+      say(it.en, it.vi + " — " + it.exVi);
+      speakEn(it.en); speakEn(it.ex);
+    });
+  });
+  document.getElementById("againBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick(); startTopic(topic);
+  });
+  var ntb = document.getElementById("nextTopicBtn");
+  if(ntb) ntb.addEventListener("click", function(){
+    ensureAudio(); sndClick(); startTopic(nextTopic);
+  });
+}
+
+/* ================= Bàn phím ================= */
+document.addEventListener("keydown", function(e){
+  var tag = (e.target && e.target.tagName) || "";
+  if(tag === "INPUT" || tag === "TEXTAREA") return;
+  if(e.key >= "1" && e.key <= "4"){
+    var opts = panel.querySelectorAll(".option:not(:disabled), .phrase-option:not(:disabled)");
+    var all = panel.querySelectorAll(".option, .phrase-option");
+    var target = all[Number(e.key) - 1];
+    if(target && !target.disabled){ e.preventDefault(); target.click(); }
+  } else if(e.key === "Enter" || e.key === " "){
+    if(tag === "BUTTON") return; /* để nút đang chọn tự xử lý, tránh bấm hai lần */
+    var nb = document.getElementById("nextBtn");
+    if(nb && nb.style.display !== "none"){ e.preventDefault(); nb.click(); }
+  } else if(e.key === "r" || e.key === "R"){
+    if(L && L.replay){ e.preventDefault(); L.replay(); }
+  }
+});
+
+/* móc kiểm tra tự động (không ảnh hưởng khi chơi) */
+window.__TA2B_TEST__ = { TOPICS: TOPICS, makeOptions: makeOptions, nearMatch: nearMatch,
+  isPhoneDevice: isPhoneDevice, micEnabled: micEnabled, settings: settings };
+
+refreshTotal();
+renderHome();
+</script>
+</body>
+</html>
