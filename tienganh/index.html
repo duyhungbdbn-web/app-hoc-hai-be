@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tiếng Anh cùng Milo — Học và chơi</title>
+<title>Tiếng Anh cùng cô Mai — Học và chơi</title>
+<link rel="preload" as="image" href="assets/teacher-wave.webp">
+<link rel="preload" as="image" href="assets/teacher-point.webp">
+<link rel="preload" as="image" href="assets/teacher-run.webp">
+<link rel="preload" as="image" href="assets/teacher-clap.webp">
+<link rel="preload" as="image" href="assets/teacher-think.webp">
 <style>
   :root{
     --bg:#fff7e8; --card:#ffffff; --ink:#263238; --muted:#607d8b;
@@ -34,34 +39,40 @@
     padding:8px 20px;font-size:22px;font-weight:900;box-shadow:var(--shadow)}
   .subtitle{color:var(--muted);font-size:18px;margin:0 0 16px}
 
-  /* ---------- Layout: Milo + main ---------- */
+  /* ---------- Layout: cô Mai + main ---------- */
+  body{overflow-x:hidden}
   .stage{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
-  .milo-col{position:sticky;top:16px;text-align:center}
+  .teacher-col{position:sticky;top:16px;text-align:center}
   .bubble{background:var(--card);border:3px solid var(--border);border-radius:22px;box-shadow:var(--shadow);
-    padding:16px 18px;font-size:21px;line-height:1.45;min-height:96px;position:relative;margin-bottom:8px}
+    padding:16px 18px;font-size:21px;line-height:1.45;min-height:96px;position:relative;margin-bottom:8px;z-index:2}
   .bubble::after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
     border:9px solid transparent;border-top:12px solid var(--card)}
   .bubble .say-en{font-weight:900;color:var(--teal-dark);font-size:24px}
   .bubble .say-vi{color:var(--muted);font-size:17px}
-  .milo-btn{background:none;border:none;padding:0;width:290px;max-width:88vw}
-  .milo-wrap{transition:transform .35s ease}
-  .milo-wrap.thinking{transform:rotate(-4deg)}
-  .milo-wrap.happy{animation:bounce .55s ease 2}
-  @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px)}70%{transform:translateY(-8px)}}
-  .milo-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 14px rgba(120,72,20,.18))}
-  .eye{transform-origin:center;transform-box:fill-box;animation:blink 4.2s infinite}
-  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-  #mouth{transform-origin:center;transform-box:fill-box}
-  .speaking #mouth{animation:talk .28s ease-in-out infinite alternate}
-  @keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
-  .arm{transform-origin:20% 15%;transform-box:fill-box}
-  .happy .arm-l{animation:clapL .3s ease-in-out 4 alternate}
-  .happy .arm-r{animation:clapR .3s ease-in-out 4 alternate}
-  @keyframes clapL{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
-  @keyframes clapR{from{transform:rotate(0)}to{transform:rotate(38deg)}}
-  .waving .arm-r{animation:wave .32s ease-in-out 5 alternate}
-  @keyframes wave{from{transform:rotate(0)}to{transform:rotate(55deg)}}
-  .milo-hint{color:var(--muted);font-size:15px;margin-top:2px}
+  .teacher-stage{position:relative;height:420px;pointer-events:none;display:flex;align-items:flex-end;justify-content:center}
+  .teacher-btn{background:none;border:none;padding:0;pointer-events:auto}
+  .teacher-wrap{display:block;--tx:0px;--flip:1;transform:translateX(var(--tx));
+    transition:transform .75s cubic-bezier(.45,.05,.35,1)}
+  .teacher-wrap.no-trans{transition:none}
+  .teacher-wrap.flip{--flip:-1}
+  .teacher-img{height:410px;width:auto;max-width:280px;object-fit:contain;display:block;
+    filter:drop-shadow(0 14px 14px rgba(120,72,20,.20));transform:scaleX(var(--flip));pointer-events:none}
+  .teacher-wrap.speaking .teacher-img{animation:teacherBob .45s ease-in-out infinite alternate}
+  @keyframes teacherBob{from{transform:translateY(0) scaleX(var(--flip))}
+    to{transform:translateY(-6px) scaleX(var(--flip))}}
+  .teacher-wrap.running .teacher-img{animation:teacherRun .17s ease-in-out infinite alternate}
+  @keyframes teacherRun{from{transform:translateY(0) rotate(-1.6deg) scaleX(var(--flip))}
+    to{transform:translateY(-13px) rotate(1.6deg) scaleX(var(--flip))}}
+  .teacher-wrap.happy .teacher-img{animation:teacherBounce .55s ease 2}
+  @keyframes teacherBounce{0%,100%{transform:translateY(0) scaleX(var(--flip))}
+    40%{transform:translateY(-24px) scaleX(var(--flip))}70%{transform:translateY(-7px) scaleX(var(--flip))}}
+  .teacher-wrap.thinking .teacher-img{transform:rotate(-3deg) scaleX(var(--flip))}
+  .teacher-hint{color:var(--muted);font-size:15px;margin-top:2px}
+  @media (prefers-reduced-motion: reduce){
+    .teacher-wrap{transition:none}
+    .teacher-wrap.speaking .teacher-img,.teacher-wrap.running .teacher-img,
+    .teacher-wrap.happy .teacher-img{animation:none}
+  }
 
   .panel{background:var(--card);border:3px solid var(--border);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:24px 26px;min-height:520px}
@@ -176,8 +187,9 @@
 
   @media (max-width:980px){
     .stage{grid-template-columns:1fr}
-    .milo-col{position:static}
-    .milo-btn{width:210px}
+    .teacher-col{position:static}
+    .teacher-stage{height:348px}
+    .teacher-img{height:338px;max-width:270px}
     .panel{min-height:0}
   }
   .mic-modes{display:flex;gap:10px;flex-wrap:wrap}
@@ -191,13 +203,14 @@
     .total-stars{font-size:18px;padding:6px 14px}
     .subtitle{font-size:16px}
     .stage{gap:14px}
-    .milo-col{display:grid;grid-template-columns:1fr 138px;gap:10px;align-items:center;text-align:center}
+    .teacher-col{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;text-align:center}
     .bubble{font-size:17px;min-height:0;margin:0;padding:12px 14px}
     .bubble::after{display:none}
     .bubble .say-en{font-size:20px}
     .bubble .say-vi{font-size:15px}
-    .milo-btn{width:138px}
-    .milo-hint{grid-column:1/-1;font-size:14px}
+    .teacher-stage{height:232px}
+    .teacher-img{height:226px;max-width:152px}
+    .teacher-hint{grid-column:1/-1;font-size:14px}
     .topics{grid-template-columns:1fr}
     .topic-card{min-height:0;padding:16px}
     .topic-card .t-icon{font-size:44px}
@@ -228,60 +241,24 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">🎈 Tiếng Anh cùng <span class="en">Milo</span></div>
-    <span class="version">v0.1</span>
+    <div class="logo">🎈 Tiếng Anh cùng <span class="en">cô Mai</span></div>
+    <span class="version">v0.2</span>
     <div class="total-stars" id="totalStars" title="Tổng số sao">⭐ 0</div>
   </header>
-  <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe Milo nói, chạm đúng hình, nhận sao thưởng!</p>
+  <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe cô Mai nói, chạm đúng hình, nhận sao thưởng!</p>
 
   <div class="stage">
-    <div class="milo-col">
+    <div class="teacher-col">
       <div class="bubble" id="bubble" aria-live="polite"></div>
-      <button class="milo-btn" id="miloBtn" aria-label="Chạm vào Milo để chào">
-        <div class="milo-wrap" id="miloWrap">
-          <svg class="milo-svg" viewBox="0 0 300 300" role="img" aria-label="Milo mèo">
-            <!-- tail -->
-            <path d="M232 238 q58 -6 52 -58 q-3 -26 -24 -30" fill="none" stroke="#f59a3d" stroke-width="22" stroke-linecap="round"/>
-            <path d="M258 152 q10 2 14 12" fill="none" stroke="#d9761f" stroke-width="10" stroke-linecap="round"/>
-            <!-- body -->
-            <ellipse cx="150" cy="238" rx="76" ry="52" fill="#ffb35c"/>
-            <ellipse cx="150" cy="250" rx="44" ry="36" fill="#fff1dc"/>
-            <!-- feet -->
-            <ellipse cx="104" cy="284" rx="30" ry="13" fill="#f59a3d"/>
-            <ellipse cx="196" cy="284" rx="30" ry="13" fill="#f59a3d"/>
-            <!-- arms -->
-            <ellipse class="arm arm-l" cx="72" cy="222" rx="17" ry="40" fill="#f59a3d" transform="rotate(24 72 222)"/>
-            <ellipse class="arm arm-r" cx="228" cy="222" rx="17" ry="40" fill="#f59a3d" transform="rotate(-24 228 222)"/>
-            <!-- ears -->
-            <polygon points="66,86 84,26 126,62" fill="#ffb35c"/>
-            <polygon points="234,86 216,26 174,62" fill="#ffb35c"/>
-            <polygon points="80,76 90,44 112,62" fill="#ff9db1"/>
-            <polygon points="220,76 210,44 188,62" fill="#ff9db1"/>
-            <!-- head -->
-            <circle cx="150" cy="128" r="86" fill="#ffb35c"/>
-            <!-- stripes -->
-            <path d="M126 52 q4 16 0 28 M150 46 q0 16 0 30 M174 52 q-4 16 0 28" stroke="#e07f24" stroke-width="9" fill="none" stroke-linecap="round"/>
-            <!-- muzzle -->
-            <ellipse cx="150" cy="166" rx="46" ry="34" fill="#fff1dc"/>
-            <!-- eyes -->
-            <g class="eye"><circle cx="112" cy="122" r="13" fill="#263238"/><circle cx="116" cy="117" r="4.5" fill="#fff"/></g>
-            <g class="eye"><circle cx="188" cy="122" r="13" fill="#263238"/><circle cx="192" cy="117" r="4.5" fill="#fff"/></g>
-            <!-- cheeks -->
-            <ellipse cx="84" cy="158" rx="15" ry="9" fill="#ff9db1" opacity=".75"/>
-            <ellipse cx="216" cy="158" rx="15" ry="9" fill="#ff9db1" opacity=".75"/>
-            <!-- nose + mouth -->
-            <path d="M140 150 q10 -7 20 0 q-3 11 -10 12 q-7 -1 -10 -12" fill="#ff6b9d"/>
-            <ellipse id="mouth" cx="150" cy="180" rx="15" ry="10" fill="#8d4a2f"/>
-            <ellipse cx="150" cy="184" rx="8" ry="4.5" fill="#ff9db1"/>
-            <!-- whiskers -->
-            <path d="M52 148 l42 6 M56 172 l40 -4 M248 148 l-42 6 M244 172 l-40 -4" stroke="#d9761f" stroke-width="4" stroke-linecap="round"/>
-            <!-- collar + bell -->
-            <path d="M102 202 q48 26 96 0 l-4 16 q-44 20 -88 0 z" fill="#12a594"/>
-            <circle cx="150" cy="224" r="13" fill="#ffc93d" stroke="#e0a81c" stroke-width="3"/>
-          </svg>
-        </div>
-      </button>
-      <div class="milo-hint">Chạm vào Milo để chào bạn ấy nhé! 🐱</div>
+      <div class="teacher-stage">
+        <button class="teacher-btn" id="teacherBtn" aria-label="Chạm vào cô Mai để chào">
+          <span class="teacher-wrap" id="teacherWrap">
+            <img class="teacher-img" id="teacherImg" src="assets/teacher-wave.webp"
+                 alt="Cô Mai, giáo viên tiếng Anh">
+          </span>
+        </button>
+      </div>
+      <div class="teacher-hint">Chạm vào cô Mai để chào cô nhé! 👩‍🏫</div>
     </div>
 
     <main class="panel" id="panel"></main>
@@ -297,7 +274,7 @@ var TOPICS = [
     desc:"Chào buổi sáng, cảm ơn, xin lỗi… những câu bé dùng mỗi ngày.",
     items:[
       {en:"hello", vi:"xin chào", emoji:"👋", ex:"Hello! What's your name?", exVi:"Xin chào! Bạn tên là gì?"},
-      {en:"hi", vi:"chào bạn", emoji:"🙋", ex:"Hi! I'm Milo.", exVi:"Chào bạn! Mình là Milo."},
+      {en:"hi", vi:"chào bạn", emoji:"🙋", ex:"Hi! I'm Mai.", exVi:"Chào bạn! Cô tên là Mai."},
       {en:"good morning", vi:"chào buổi sáng", emoji:"🌅", ex:"Good morning, Mom!", exVi:"Chào buổi sáng, mẹ ơi!"},
       {en:"good afternoon", vi:"chào buổi chiều", emoji:"🌤️", ex:"Good afternoon, teacher!", exVi:"Chào buổi chiều, cô giáo!"},
       {en:"good night", vi:"chúc ngủ ngon", emoji:"🌙", ex:"Good night! Sleep well.", exVi:"Chúc ngủ ngon! Ngủ thật ngon nhé."},
@@ -325,7 +302,7 @@ var TOPICS = [
   },
   {
     id:"so-dem", icon:"🔢", name:"Số đếm",
-    desc:"Đếm từ một đến mười cùng Milo: one, two, three…",
+    desc:"Đếm từ một đến mười cùng cô Mai: one, two, three…",
     items:[
       {en:"one", vi:"một", num:1, emoji:"⭐", ex:"I see one star.", exVi:"Con thấy một ngôi sao."},
       {en:"two", vi:"hai", num:2, emoji:"⭐", ex:"I see two stars.", exVi:"Con thấy hai ngôi sao."},
@@ -358,18 +335,21 @@ var TOPICS = [
 ];
 
 /* ================= Trạng thái & lưu trữ ================= */
-var LS_SETTINGS = "tieng-anh-milo-settings-v1";
-var LS_PROGRESS = "tieng-anh-milo-progress-v1";
+var LS_SETTINGS = "tieng-anh-co-mai-settings-v1";
+var LS_PROGRESS = "tieng-anh-co-mai-progress-v1";
+/* khóa của bản cũ (trước v0.2) để giữ nguyên sao và cài đặt của bé */
+var LS_OLD_SETTINGS = "tieng-anh-" + "mi" + "lo-settings-v1";
+var LS_OLD_PROGRESS = "tieng-anh-" + "mi" + "lo-progress-v1";
 var settings = { micMode:"auto", sound:true }; /* micMode: auto | on | off */
 var progress = {}; /* topicId -> {stars: số sao cao nhất, done:true} */
 try{
-  var s = JSON.parse(localStorage.getItem(LS_SETTINGS) || "null");
+  var s = JSON.parse(localStorage.getItem(LS_SETTINGS) || localStorage.getItem(LS_OLD_SETTINGS) || "null");
   if(s && typeof s === "object"){
     if(s.micMode === "auto" || s.micMode === "on" || s.micMode === "off") settings.micMode = s.micMode;
     else if(typeof s.mic === "boolean") settings.micMode = s.mic ? "on" : "auto"; /* bản cũ */
     settings.sound = s.sound !== false;
   }
-  var p = JSON.parse(localStorage.getItem(LS_PROGRESS) || "null");
+  var p = JSON.parse(localStorage.getItem(LS_PROGRESS) || localStorage.getItem(LS_OLD_PROGRESS) || "null");
   if(p && typeof p === "object") progress = p;
 }catch(e){}
 function saveSettings(){ try{ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }catch(e){} }
@@ -455,12 +435,13 @@ if("speechSynthesis" in window){
   pickVoices();
   speechSynthesis.onvoiceschanged = pickVoices;
 }
-var miloWrap = document.getElementById("miloWrap");
+var teacherWrap = document.getElementById("teacherWrap");
+var teacherImg = document.getElementById("teacherImg");
 var speakTimer = null;
-function miloTalking(on){
-  miloWrap.classList.toggle("speaking", !!on);
+function teacherTalking(on){
+  teacherWrap.classList.toggle("speaking", !!on);
   if(speakTimer){ clearTimeout(speakTimer); speakTimer = null; }
-  if(on) speakTimer = setTimeout(function(){ miloWrap.classList.remove("speaking"); }, 9000);
+  if(on) speakTimer = setTimeout(function(){ teacherWrap.classList.remove("speaking"); }, 9000);
 }
 function speak(text, lang){
   if(!settings.sound || !("speechSynthesis" in window) || !text) return;
@@ -470,18 +451,18 @@ function speak(text, lang){
     var u = new SpeechSynthesisUtterance(text);
     if(lang === "vi"){ u.voice = viVoice; u.lang = "vi-VN"; u.rate = 0.95; u.pitch = 1.1; }
     else { if(enVoice) u.voice = enVoice; u.lang = "en-US"; u.rate = 0.82; u.pitch = 1.05; }
-    u.onstart = function(){ miloTalking(true); };
-    u.onend = function(){ miloTalking(false); };
-    u.onerror = function(){ miloTalking(false); };
-    miloTalking(true);
+    u.onstart = function(){ teacherTalking(true); };
+    u.onend = function(){ teacherTalking(false); };
+    u.onerror = function(){ teacherTalking(false); };
+    teacherTalking(true);
     speechSynthesis.speak(u);
-  }catch(e){ miloTalking(false); }
+  }catch(e){ teacherTalking(false); }
 }
 function speakEn(text){ speak(text, "en"); }
 function speakVi(text){ speak(text, "vi"); }
-function stopSpeech(){ if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} } miloTalking(false); }
+function stopSpeech(){ if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} } teacherTalking(false); }
 
-/* ================= Milo & bong bóng thoại ================= */
+/* ================= Cô Mai & bong bóng thoại ================= */
 var bubble = document.getElementById("bubble");
 function say(enText, viText){
   var html = "";
@@ -489,18 +470,72 @@ function say(enText, viText){
   if(viText) html += '<div class="say-vi">' + esc(viText) + "</div>";
   bubble.innerHTML = html;
 }
-function react(kind){
-  miloWrap.classList.remove("happy","thinking","waving");
-  void miloWrap.offsetWidth;
-  if(kind) miloWrap.classList.add(kind);
-  if(kind === "happy" || kind === "waving"){
-    setTimeout(function(){ miloWrap.classList.remove(kind); }, 1300);
-  }
+/* Tư thế của cô Mai: wave (vẫy tay) / point (chỉ vào thẻ) / run (chạy) /
+   clap (vỗ tay) / think (suy nghĩ, đang nghe). Ảnh gốc "point" chỉ sang trái
+   nên lật ngang để cô chỉ về phía thẻ bài ở bên phải. */
+var POSES = {
+  wave:"assets/teacher-wave.webp", point:"assets/teacher-point.webp",
+  run:"assets/teacher-run.webp", clap:"assets/teacher-clap.webp",
+  think:"assets/teacher-think.webp"
+};
+Object.keys(POSES).forEach(function(k){ var im = new Image(); im.src = POSES[k]; });
+var basePose = "wave";   /* tư thế nền của bước hiện tại */
+var baseX = 0, baseFlip = false;
+var poseTimer = null;
+function reducedMotion(){
+  try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  catch(e){ return false; }
 }
-document.getElementById("miloBtn").addEventListener("click", function(){
-  ensureAudio(); sndClick(); react("waving");
-  say("Hello! I am Milo.", "Xin chào! Mình là Milo. Chạm vào một mục để học cùng mình nhé!");
-  stopSpeech(); speakEn("Hello! I am Milo."); speakVi("Xin chào! Mình là Milo.");
+function teacherSideX(){ return window.innerWidth <= 640 ? 8 : 40; } /* vị trí sát phía thẻ bài */
+function pointFlip(){ return window.innerWidth > 640; }
+function applyPose(name, x, flip){
+  if(poseTimer){ clearTimeout(poseTimer); poseTimer = null; }
+  teacherWrap.classList.remove("running","happy","thinking","waving");
+  teacherWrap.classList.toggle("flip", !!flip);
+  teacherWrap.style.setProperty("--tx", x + "px");
+  if(teacherImg.getAttribute("src") !== POSES[name]) teacherImg.setAttribute("src", POSES[name]);
+}
+/* Đặt tư thế nền cho bước hiện tại (cô đứng yên ở đó). */
+function setPose(name, x, flip){
+  basePose = name; baseX = x; baseFlip = !!flip;
+  applyPose(name, x, flip);
+}
+/* Cô chạy từ phía trái tới vị trí x rồi dừng ở tư thế endPose, chỉ vào thẻ. */
+function teacherRunTo(x, endPose, flip, fromOffset){
+  basePose = endPose; baseX = x; baseFlip = !!flip;
+  if(reducedMotion()){ applyPose(endPose, x, flip); return; }
+  if(poseTimer){ clearTimeout(poseTimer); poseTimer = null; }
+  teacherWrap.classList.remove("happy","thinking","waving");
+  teacherWrap.classList.toggle("flip", false); /* ảnh chạy hướng sang phải */
+  teacherWrap.classList.add("no-trans");
+  teacherWrap.style.setProperty("--tx", (x - fromOffset) + "px");
+  if(teacherImg.getAttribute("src") !== POSES.run) teacherImg.setAttribute("src", POSES.run);
+  void teacherWrap.offsetWidth; /* chốt vị trí xuất phát trước khi chạy */
+  teacherWrap.classList.remove("no-trans");
+  teacherWrap.classList.add("running");
+  teacherWrap.style.setProperty("--tx", x + "px");
+  poseTimer = setTimeout(function(){
+    poseTimer = null;
+    applyPose(endPose, x, flip);
+  }, 780);
+}
+/* Phản ứng ngắn (đúng/sai/vẫy tay) rồi quay về tư thế nền. */
+function react(kind){
+  var pose = kind === "happy" ? "clap" : kind === "thinking" ? "think" : "wave";
+  var x = kind === "waving" ? 0 : baseX;
+  applyPose(pose, x, kind === "waving" ? false : baseFlip);
+  if(kind === "happy") teacherWrap.classList.add("happy");
+  if(kind === "thinking") teacherWrap.classList.add("thinking");
+  poseTimer = setTimeout(function(){
+    poseTimer = null;
+    applyPose(basePose, baseX, baseFlip);
+  }, kind === "thinking" ? 1700 : 1500);
+}
+document.getElementById("teacherBtn").addEventListener("click", function(){
+  ensureAudio(); sndClick();
+  setPose("wave", 0, false); react("waving");
+  say("Hello! I am Mai.", "Xin chào! Cô tên là Mai. Bé chạm vào một mục để học cùng cô nhé!");
+  stopSpeech(); speakEn("Hello! I am Mai."); speakVi("Xin chào! Cô tên là Mai.");
 });
 
 /* ================= Tiện ích ================= */
@@ -539,7 +574,7 @@ function starPop(){
   document.body.appendChild(el);
   setTimeout(function(){ el.remove(); }, 1050);
 }
-var PRAISE = ["Giỏi lắm!", "Đúng rồi, tuyệt vời!", "Hay quá, bé làm đúng rồi!", "Chính xác! Milo rất vui!"];
+var PRAISE = ["Giỏi lắm!", "Đúng rồi, tuyệt vời!", "Hay quá, bé làm đúng rồi!", "Chính xác! Cô Mai rất vui!"];
 function praise(){ return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
 
 var panel = document.getElementById("panel");
@@ -548,6 +583,7 @@ var L = null; /* trạng thái bài học hiện tại */
 /* ================= Màn hình chính ================= */
 function renderHome(){
   L = null; stopSpeech(); refreshTotal();
+  setPose("wave", 0, false);
   say("Hello! Let's learn English!", "Xin chào! Mình cùng học tiếng Anh nhé! Bé chọn một mục bên dưới.");
   var cards = TOPICS.map(function(t, i){
     var pr = progress[t.id];
@@ -578,8 +614,8 @@ function renderHome(){
         "và không ảnh hưởng sao của bé.</div>" +
       '<div class="set-row"><label><input type="checkbox" id="soundChk"' + (settings.sound ? " checked" : "") + ">" +
         "🔊 Bật âm thanh và giọng đọc</label>" +
-        '<button class="btn ghost small" id="voiceTest">▶ Nghe thử giọng Milo</button></div>' +
-      '<div class="voice-notice" id="voiceNotice">⚠️ Máy này chưa có giọng đọc tiếng Việt nên Milo sẽ ' +
+        '<button class="btn ghost small" id="voiceTest">▶ Nghe thử giọng cô Mai</button></div>' +
+      '<div class="voice-notice" id="voiceNotice">⚠️ Máy này chưa có giọng đọc tiếng Việt nên cô Mai sẽ ' +
         "chỉ hiện chữ tiếng Việt và đọc phần tiếng Anh. Bố mẹ có thể cài thêm giọng tiếng Việt trong cài đặt của máy/trình duyệt.</div>" +
       '<div class="set-row"><button class="btn ghost small" id="resetBtn">🗑️ Xóa tiến trình và sao (bố mẹ)</button></div>' +
     "</div>" +
@@ -604,8 +640,8 @@ function renderHome(){
   });
   document.getElementById("voiceTest").addEventListener("click", function(){
     ensureAudio(); react("waving");
-    say("Hello! I am Milo.", "Xin chào! Mình là Milo, mình sẽ học tiếng Anh cùng bé.");
-    stopSpeech(); speakEn("Hello! I am Milo."); speakVi("Xin chào! Mình là Milo, mình sẽ học tiếng Anh cùng bé.");
+    say("Hello! I am Mai.", "Xin chào! Cô tên là Mai, cô sẽ học tiếng Anh cùng bé.");
+    stopSpeech(); speakEn("Hello! I am Mai."); speakVi("Xin chào! Cô tên là Mai, cô sẽ học tiếng Anh cùng bé.");
   });
   document.getElementById("resetBtn").addEventListener("click", function(){
     if(confirm("Bố mẹ có chắc muốn xóa toàn bộ sao và tiến trình học không?")){
@@ -627,7 +663,7 @@ function startTopic(topic){
   /* ước lượng tổng bước để vẽ thanh tiến trình */
   L.totalSteps = topic.items.length /* học */ + topic.items.length /* đố hình */
     + batches.length * 2 /* chọn câu */ + Math.min(6, topic.items.length) /* ôn tập */;
-  say("Let's start!", "Bắt đầu mục “" + topic.name + "” nhé! Milo sẽ dạy từng từ trước.");
+  say("Let's start!", "Bắt đầu mục “" + topic.name + "” nhé! cô Mai sẽ dạy từng từ trước.");
   renderLearn();
 }
 function lessonHead(stepLabel){
@@ -658,6 +694,8 @@ function renderLearn(){
   var batch = L.batches[L.batch];
   var item = batch[L.learnIdx];
   say(item.en, item.vi + " — " + item.exVi);
+  /* cô chạy vào, dừng cạnh thẻ từ và chỉ vào từ bé cần đọc */
+  teacherRunTo(teacherSideX(), "point", pointFlip(), window.innerWidth <= 640 ? 72 : 128);
   panel.innerHTML = lessonHead("👀 Nghe và nhìn — từ " + (L.learnIdx + 1) + "/" + batch.length +
       " (nhóm " + (L.batch + 1) + "/" + L.batches.length + ")") +
     visualHtml(item) + dotsHtml(item) +
@@ -701,8 +739,9 @@ function renderQuiz(mode){
   var opts = makeOptions(L.topic, item);
   var title = mode === "review"
     ? "🏆 Trò chơi ôn tập — câu " + (L.qIdx + 1) + "/" + L.queue.length
-    : "🎮 Nghe Milo nói, chạm đúng hình — câu " + (L.qIdx + 1) + "/" + L.queue.length;
-  say("Listen! " + item.en, "Nghe kỹ nhé! Milo vừa nói từ nào?");
+    : "🎮 Nghe cô Mai nói, chạm đúng hình — câu " + (L.qIdx + 1) + "/" + L.queue.length;
+  say("Listen! " + item.en, "Nghe kỹ nhé! Cô Mai vừa nói từ nào?");
+  teacherRunTo(teacherSideX(), "point", pointFlip(), window.innerWidth <= 640 ? 46 : 74);
   panel.innerHTML = lessonHead(title) +
     '<div class="listen-row"><button class="btn teal" id="replayBtn">🔊 Nghe lại</button></div>' +
     '<div class="options">' + opts.map(function(o, i){
@@ -748,7 +787,7 @@ function renderQuiz(mode){
         sndWrong(); react("thinking");
         fb.className = "feedback try";
         fb.textContent = "Chưa đúng rồi, bé nghe lại và thử nữa nhé! 💪";
-        say("Try again!", "Chưa đúng rồi, thử lại nhé! Milo đọc lại đây.");
+        say("Try again!", "Chưa đúng rồi, thử lại nhé! Cô Mai đọc lại đây.");
         stopSpeech(); speakEn(item.en);
       }
     });
@@ -772,6 +811,7 @@ function renderPhrase(){
   var item = L.queue[L.qIdx];
   var opts = makeOptions(L.topic, item);
   say("Which sentence?", "Câu tiếng Anh nào đúng với hình này? Bé có thể bỏ qua nếu chưa muốn làm.");
+  setPose("point", teacherSideX(), pointFlip());
   panel.innerHTML = lessonHead("💬 Chọn câu đúng (thử thách thêm) — câu " + (L.qIdx + 1) + "/" + L.queue.length) +
     visualHtml(item) + dotsHtml(item) +
     '<div class="big-meaning">' + esc(item.vi) + "</div>" +
@@ -876,16 +916,17 @@ function renderMic(){
   var item = L.queue[L.qIdx];
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   say("Your turn to speak!", "Đến lượt bé nói! Phần này là sao thưởng thêm, bỏ qua cũng không sao.");
+  setPose("point", teacherSideX(), pointFlip());
   var inner;
   if(!Rec){
     inner = '<div class="mic-box"><div class="big-visual">🎤</div>' +
       '<p class="lead" style="text-align:center">Trình duyệt này chưa hỗ trợ nghe giọng nói, ' +
-      "nên Milo bỏ qua phần nói lần này. Bé vẫn nhận đủ sao của bài nhé!</p></div>";
+      "nên cô Mai bỏ qua phần nói lần này. Bé vẫn nhận đủ sao của bài nhé!</p></div>";
   } else {
     inner = '<div class="mic-box">' + visualHtml(item) +
       '<div class="big-word">' + esc(item.en) + "</div>" +
-      '<div class="big-meaning">' + esc(item.vi) + " — bé bấm micro rồi nói theo Milo nhé</div>" +
-      '<div class="listen-row"><button class="btn teal" id="hearBtn">🔊 Nghe Milo nói mẫu</button></div>' +
+      '<div class="big-meaning">' + esc(item.vi) + " — bé bấm micro rồi nói theo cô Mai nhé</div>" +
+      '<div class="listen-row"><button class="btn teal" id="hearBtn">🔊 Nghe cô Mai nói mẫu</button></div>' +
       '<div style="margin-top:22px"><button class="mic-btn" id="micBtn" aria-label="Bấm để nói">🎤</button></div>' +
       '<div class="heard" id="heard"></div>' +
       '<p class="set-note" style="text-align:center">Lần đầu bấm micro, trình duyệt có thể hỏi xin phép dùng micro — ' +
@@ -931,12 +972,14 @@ function renderMic(){
     }
     rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 3;
     btn.classList.add("listening");
-    heard.textContent = "Milo đang nghe… bé nói đi nào! 🎧";
+    setPose("think", teacherSideX(), false);
+    heard.textContent = "Cô Mai đang nghe… bé nói đi nào! 🎧";
     rec.onresult = function(ev){
       btn.classList.remove("listening");
       var alts = [];
       for(var i = 0; i < ev.results[0].length; i++) alts.push(ev.results[0][i].transcript);
-      heard.textContent = "Milo nghe được: “" + alts[0] + "”";
+      heard.textContent = "Cô Mai nghe được: “" + alts[0] + "”";
+      basePose = "point"; baseFlip = pointFlip();
       var ok = alts.some(function(a){ return nearMatch(a, item.en) || nearMatch(a, item.ex); });
       if(ok){
         L.answered = true;
@@ -958,14 +1001,15 @@ function renderMic(){
     };
     rec.onerror = function(ev){
       btn.classList.remove("listening");
+      basePose = "point"; baseFlip = pointFlip();
       var err = ev && ev.error;
       if(err === "not-allowed" || err === "service-not-allowed"){
-        heard.textContent = "Máy chưa cho phép dùng micro nên Milo bỏ qua phần nói lần này. " +
+        heard.textContent = "Máy chưa cho phép dùng micro nên cô Mai bỏ qua phần nói lần này. " +
           "Bé vẫn nhận đủ sao của bài, bấm Tiếp theo nhé!";
         var nb3 = document.getElementById("nextBtn");
         nb3.style.display = ""; nb3.focus();
       } else {
-        heard.textContent = "Milo chưa nghe rõ. Bé thử lại, hoặc bấm Bỏ qua cũng không sao nhé!";
+        heard.textContent = "Cô Mai chưa nghe rõ. Bé thử lại, hoặc bấm Bỏ qua cũng không sao nhé!";
       }
     };
     rec.onend = function(){ btn.classList.remove("listening"); };
@@ -984,7 +1028,7 @@ function renderComplete(){
   var best = Math.max(prev, L.earned);
   progress[topic.id] = { stars: best, done: true };
   saveProgress(); refreshTotal();
-  sndFinish(); react("happy");
+  sndFinish(); setPose("clap", teacherSideX(), false); react("happy");
   say("Great job! You did it!", "Bé đã học xong mục “" + topic.name + "” rồi, giỏi lắm!");
   stopSpeech(); speakEn("Great job!"); speakVi("Bé học xong rồi, giỏi lắm!");
   var idx = TOPICS.indexOf(topic);
@@ -1015,6 +1059,7 @@ function renderComplete(){
       var en = btn.getAttribute("data-en");
       var it = topic.items.filter(function(x){ return x.en === en; })[0];
       say(it.en, it.vi + " — " + it.exVi);
+      setPose("point", teacherSideX(), pointFlip());
       speakEn(it.en); speakEn(it.ex);
     });
   });
