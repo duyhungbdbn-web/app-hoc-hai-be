@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nhà xưa 3D · v0.1</title>
+<meta name="description" content="Mô hình 3D ngôi nhà thời xưa dựng từ phác thảo trí nhớ, để kể lại cho con cháu.">
+<style>
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:#bfe3f2;color:#263238}
+  #scene{position:fixed;inset:0} canvas{display:block}
+  .panel{position:fixed;z-index:5;background:rgba(255,252,244,.92);border:1px solid rgba(96,72,40,.18);border-radius:16px;box-shadow:0 10px 30px rgba(54,40,20,.18);backdrop-filter:blur(8px)}
+  #title{top:12px;left:12px;padding:12px 14px;max-width:min(430px,calc(100vw - 24px))}
+  #title h1{margin:0;font-size:clamp(20px,3.4vw,30px);letter-spacing:.2px;color:#4e342e}
+  #title p{margin:5px 0 0;font-size:14px;line-height:1.45;color:#5d4a36}
+  .badge{display:inline-block;background:#6d4c41;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;vertical-align:2px;margin-left:6px}
+  #toolbar{top:12px;right:12px;padding:10px;display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;max-width:min(560px,calc(100vw - 24px))}
+  button{appearance:none;border:1px solid #c8b299;background:#fff8ec;color:#4e342e;border-radius:999px;padding:8px 11px;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 2px 8px rgba(78,52,46,.08)}
+  button:hover{background:#ffefcf} button.active{background:#6d4c41;color:#fff;border-color:#6d4c41}
+  #info{left:12px;bottom:12px;width:min(430px,calc(100vw - 24px));padding:13px 15px}
+  #info h2{margin:0 0 5px;font-size:19px;color:#4e342e} #info p{margin:0;font-size:14px;line-height:1.5;color:#514235}
+  #info .story{margin-top:8px;padding-top:8px;border-top:1px dashed #c8b299;color:#6d4c41;font-style:italic}
+  #hint{right:12px;bottom:12px;padding:9px 12px;font-size:13px;color:#5d4a36;max-width:min(360px,calc(100vw - 24px))}
+  .label{position:fixed;z-index:4;transform:translate(-50%,-100%);background:rgba(62,39,35,.88);color:#fff7e6;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);user-select:none}
+  .label:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:rgba(62,39,35,.88);border-bottom:0}
+  .label:hover{background:#6d4c41}
+  #sketchModal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(38,28,20,.72);padding:16px}
+  #sketchModal.open{display:flex} #sketchCard{background:#fffdf7;border-radius:18px;padding:14px;max-width:min(920px,96vw);max-height:94vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  #sketchCard h2{margin:2px 0 10px;color:#4e342e} #sketchCard img{width:100%;height:auto;border:1px solid #ddd;border-radius:10px}
+  #closeSketch{float:right}
+  #loading{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:linear-gradient(#bfe3f2,#f7ead2);font-size:18px;font-weight:700;color:#4e342e;text-align:center;padding:24px}
+  @media(max-width:760px){
+    #title{padding:10px 12px} #title p{display:none}
+    #toolbar{top:auto;bottom:118px;right:8px;left:8px;justify-content:flex-start;max-width:none;padding:8px;overflow-x:auto;flex-wrap:nowrap}
+    #toolbar button{flex:0 0 auto;padding:8px 10px}
+    #info{left:8px;right:8px;bottom:8px;width:auto;padding:10px 12px;max-height:104px;overflow:auto}
+    #info h2{font-size:16px} #info p{font-size:13px} #hint{display:none}
+    .label{font-size:11px;padding:3px 7px}
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="loading">Đang dựng lại ngôi nhà xưa…</div>
+
+<section class="panel" id="title">
+  <h1>Nhà xưa 3D <span class="badge">v0.1</span></h1>
+  <p>Dựng từ phác thảo trí nhớ: nhà chính đổ trần, sân gạch, giếng nước, cây doi to, dãy nhà phụ bên trái và vườn ổi, xoài. Bấm vào từng nơi để xem và kể lại kỷ niệm.</p>
+</section>
+
+<nav class="panel" id="toolbar" aria-label="Điều khiển xem nhà">
+  <button data-view="overview" class="active">Toàn cảnh</button>
+  <button data-view="gate">Từ cổng chính</button>
+  <button data-view="yard">Đứng ở sân gạch</button>
+  <button data-view="main">Trước nhà chính</button>
+  <button data-view="top">Nhìn từ trên</button>
+  <button id="toggleLabels" class="active">Nhãn</button>
+  <button id="toggleRoofs" class="active">Mái nhà</button>
+  <button id="toggleDusk">Hoàng hôn</button>
+  <button id="openSketch">Xem phác thảo gốc</button>
+</nav>
+
+<aside class="panel" id="info">
+  <h2 id="infoTitle">Ngôi nhà thời xưa</h2>
+  <p id="infoText">Kéo để xoay quanh nhà, cuộn chuột hoặc chụm hai ngón để phóng to. Bấm vào nhãn hoặc từng khu nhà để xem chi tiết.</p>
+  <p class="story" id="infoStory">Chỗ này sau này sẽ gắn câu chuyện của bố để kể cho Duy Đạt và Duy Đăng nghe.</p>
+</aside>
+
+<div class="panel" id="hint">Kéo: xoay · Cuộn/chụm: phóng to · Kéo chuột phải: dịch chuyển</div>
+
+<div id="sketchModal" role="dialog" aria-modal="true" aria-label="Phác thảo gốc">
+  <div id="sketchCard">
+    <button id="closeSketch">Đóng</button>
+    <h2>Phác thảo gốc từ trí nhớ</h2>
+    <img src="phac-thao.png" alt="Phác thảo mặt bằng ngôi nhà xưa">
+    <p>Bản 3D v0.1 giữ nguyên vị trí tương đối trong phác thảo. Chiều cao, màu tường và một số mái chưa được ghi nên tạm dựng theo kiểu nhà quê xưa để bạn nhìn và sửa.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const container = document.getElementById('scene');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe3f2);
+scene.fog = new THREE.Fog(0xbfe3f2, 70, 145);
+
+const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, .1, 300);
+camera.position.set(27, 24, 34);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.2, 0);
+controls.enableDamping = true;
+controls.dampingFactor = .06;
+controls.maxPolarAngle = Math.PI * .495;
+controls.minDistance = 5;
+controls.maxDistance = 85;
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a5a, 2.15);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1cf, 3.1);
+sun.position.set(28, 38, 20);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left=-35; sun.shadow.camera.right=35; sun.shadow.camera.top=35; sun.shadow.camera.bottom=-35;
+sun.shadow.camera.far=100; sun.shadow.bias=-0.0004;
+scene.add(sun);
+
+// ---------- procedural textures ----------
+function canvasTexture(draw, w=256, h=256, rx=4, ry=4){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'), w, h);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  return t;
+}
+const brickTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#a85f45'; g.fillRect(0,0,w,h);
+  const bh=22,bw=58;
+  for(let y=0;y<h/bh;y++) for(let x=-1;x<w/bw+1;x++){
+    const ox=(y%2)*bw/2, hue=12+Math.random()*10;
+    g.fillStyle=`hsl(${hue},42%,${38+Math.random()*13}%)`;
+    g.fillRect(x*bw+ox+2,y*bh+2,bw-4,bh-4);
+    g.fillStyle='rgba(255,255,255,.08)'; g.fillRect(x*bw+ox+4,y*bh+4,bw-10,3);
+  }
+},256,256,10,7);
+const grassTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#7fa653'; g.fillRect(0,0,w,h);
+  for(let i=0;i<5200;i++){ g.strokeStyle=`hsl(${82+Math.random()*35},42%,${28+Math.random()*24}%)`; const x=Math.random()*w,y=Math.random()*h; g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*5,y-4-Math.random()*7);g.stroke(); }
+  for(let i=0;i<260;i++){g.fillStyle='rgba(112,82,48,.18)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,2+Math.random()*8,0,7);g.fill();}
+},256,256,12,9);
+const dirtTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#9a7a52';g.fillRect(0,0,w,h);
+  for(let i=0;i<1800;i++){g.fillStyle=`rgba(${80+Math.random()*80},${58+Math.random()*55},${30+Math.random()*35},.35)`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*4,0,7);g.fill();}
+},256,256,7,5);
+const plasterTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#e8d9b8';g.fillRect(0,0,w,h);
+  for(let i=0;i<1500;i++){g.fillStyle=`rgba(150,118,78,${Math.random()*.13})`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*8,1+Math.random()*4);}
+  for(let i=0;i<26;i++){g.fillStyle='rgba(112,88,58,.12)';g.fillRect(Math.random()*w,h*.65+Math.random()*h*.35,18+Math.random()*45,3+Math.random()*9);}
+},256,256,3,1.4);
+const fibroTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#9aa0a0';g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=18){const gr=g.createLinearGradient(x,0,x+18,0);gr.addColorStop(0,'#777f80');gr.addColorStop(.45,'#c2c7c5');gr.addColorStop(1,'#747c7d');g.fillStyle=gr;g.fillRect(x,0,18,h);}
+  for(let i=0;i<500;i++){g.fillStyle=`rgba(80,74,60,${Math.random()*.2})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+},256,256,5,2);
+const tileTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#8d4b36';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=24) for(let x=0;x<w;x+=28){
+    g.fillStyle=`hsl(${13+Math.random()*12},44%,${31+Math.random()*13}%)`;
+    g.beginPath();g.arc(x+14,y+25,15,Math.PI,0);g.fill();
+    g.strokeStyle='rgba(70,32,22,.45)';g.stroke();
+  }
+},256,256,6,3);
+const concreteTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#b9b4aa';g.fillRect(0,0,w,h);
+  for(let i=0;i<2200;i++){g.fillStyle=`rgba(90,86,78,${Math.random()*.22})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+  g.strokeStyle='rgba(90,86,78,.35)';g.strokeRect(4,4,w-8,h-8);
+},256,256,4,2);
+const woodTex = canvasTexture((g,w,h)=>{
+  g.fillStyle='#7a5233';g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=32){g.fillStyle=`hsl(27,42%,${25+Math.random()*12}%)`;g.fillRect(x+1,0,30,h);g.fillStyle='rgba(45,26,14,.5)';g.fillRect(x,0,2,h);}
+  for(let i=0;i<90;i++){g.strokeStyle='rgba(58,34,18,.28)';const x=Math.random()*w;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+5,h*.3,x-5,h*.7,x,h);g.stroke();}
+},256,256,1,1);
+
+const MAT = {
+  grass:new THREE.MeshStandardMaterial({map:grassTex,roughness:1}),
+  dirt:new THREE.MeshStandardMaterial({map:dirtTex,roughness:1}),
+  brickYard:new THREE.MeshStandardMaterial({map:brickTex,roughness:.95}),
+  plaster:new THREE.MeshStandardMaterial({map:plasterTex,roughness:.95}),
+  plasterWhite:new THREE.MeshStandardMaterial({color:0xf1e6cb,roughness:.95}),
+  oldWall:new THREE.MeshStandardMaterial({color:0xd8c39a,roughness:1}),
+  fibro:new THREE.MeshStandardMaterial({map:fibroTex,roughness:.82,metalness:.05}),
+  tile:new THREE.MeshStandardMaterial({map:tileTex,roughness:.95}),
+  concrete:new THREE.MeshStandardMaterial({map:concreteTex,roughness:.95}),
+  wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.9}),
+  darkWood:new THREE.MeshStandardMaterial({color:0x5d3d26,roughness:.9}),
+  door:new THREE.MeshStandardMaterial({color:0x65452c,roughness:.88}),
+  window:new THREE.MeshStandardMaterial({color:0x86b8c9,roughness:.25,metalness:.08,emissive:0x000000}),
+  stone:new THREE.MeshStandardMaterial({color:0x8d8a80,roughness:1}),
+  water:new THREE.MeshStandardMaterial({color:0x3d7f96,roughness:.18,metalness:.05,transparent:true,opacity:.9}),
+  straw:new THREE.MeshStandardMaterial({color:0xd7b45f,roughness:1}),
+  leaf:new THREE.MeshStandardMaterial({color:0x4f7d35,roughness:1}),
+  leaf2:new THREE.MeshStandardMaterial({color:0x679747,roughness:1}),
+  trunk:new THREE.MeshStandardMaterial({color:0x6b4a30,roughness:1}),
+  red:new THREE.MeshStandardMaterial({color:0xa34a38,roughness:.9}),
+  metal:new THREE.MeshStandardMaterial({color:0x596264,roughness:.55,metalness:.45}),
+};
+
+const world = new THREE.Group(); scene.add(world);
+const roofs=[]; const clickables=[]; const labels=[];
+const infos={
+  overview:['Ngôi nhà thời xưa','Bản v0.1 dựng đúng vị trí tương đối trong phác thảo. Chiều cao, màu tường và mái của dãy nhà phụ là phần tạm giả định để bạn nhìn rồi sửa.','Sau này mỗi góc nhà sẽ gắn một câu chuyện của bố để kể cho Duy Đạt và Duy Đăng nghe.'],
+  main:['Nhà chính · đổ trần','Nhà chính nằm phía trên sân gạch, mặt trước có cửa sổ, cửa chính ở giữa rồi cửa sổ. Mái là trần bê tông phẳng như ghi trong phác thảo.','Bố sẽ kể ở đây ngày xưa cả nhà sinh hoạt, tiếp khách và ngủ nghỉ thế nào.'],
+  bedroom:['Buồng','Buồng ở đầu phải của nhà chính, lợp bờ lô xi măng và có cửa thông phòng sang nhà chính.','Một góc riêng của gia đình ngày xưa.'],
+  fibroHouse:['Nhà lợp bờ lô xi măng','Ngôi nhà phụ nằm bên trái nhà chính, tách riêng một khoảng, mái bờ lô xi măng màu xám.','Bạn nhớ nhà này ngày xưa dùng để ở hay chứa đồ, mình sẽ sửa lại đúng công năng.'],
+  doi:['Cây doi to','Cây lớn ở góc trên bên trái, cạnh khu chứa rơm dạ và nhà lợp bờ lô xi măng. Tạm dựng tán rộng, xanh đậm.','Chắc dưới gốc cây này có nhiều kỷ niệm mùa quả chín.'],
+  straw:['Khu chứa rơm dạ','Khu chứa rơm dạ ở góc trên cùng bên trái. Tạm dựng mái che và các đống rơm vàng.','Mùi rơm khô và những ngày mùa sẽ được kể lại ở đây.'],
+  store:['Nhà kho','Nhà kho nằm dưới khu rơm dạ, dọc dãy nhà phụ bên trái sân.','Nơi cất nông cụ, thóc lúa và đồ dùng của gia đình.'],
+  kitchen:['Nhà bếp','Nhà bếp nằm giữa dãy bên trái, dưới nhà kho và trên chuồng lợn. Có ống khói tạm dựng để gợi bếp củi ngày xưa.','Khói bếp, nồi cơm và những bữa ăn cả nhà sẽ ở góc này.'],
+  pig:['Chuồng lợn','Chuồng lợn ở phía dưới nhà bếp, dọc bờ trái của sân.','Một phần rất quen thuộc của nhà quê thời xưa.'],
+  wc:['Nhà vệ sinh','Nhà vệ sinh ở góc dưới bên trái, gần cổng chính.','Vị trí giữ đúng theo phác thảo.'],
+  gate:['Cổng chính','Cổng chính ở phía dưới, cạnh nhà vệ sinh, mở vào sân gạch.','Lối đi quen thuộc mỗi ngày đi học, đi làm đồng và trở về nhà.'],
+  yard:['Sân gạch','Sân gạch rộng ở giữa, nối nhà chính với dãy nhà phụ, giếng nước và cổng.','Nơi phơi thóc, chơi đùa và cả nhà ngồi hóng mát.'],
+  well:['Giếng nước','Giếng nước nằm phía dưới sân, gần nhà tắm ngoài trời và lối sang vườn. Có thành giếng, cần kéo, dây và gầu tạm dựng.','Ngày xưa xách từng gầu nước từ đây về dùng.'],
+  bath:['Nhà tắm ngoài trời · không có mái','Nhà tắm ngoài trời ở phía dưới, gần cổng và giếng nước, bốn phía có tường thấp và không lợp mái đúng như phác thảo.','Một chi tiết rất đặc trưng của nhà xưa.'],
+  garden:['Vườn · cây ổi, cây xoài','Khu vườn ở góc dưới bên phải, ngăn với sân bằng tường chữ L, có cây ổi và cây xoài.','Mùa ổi, mùa xoài và những buổi trèo cây hái quả sẽ kể ở đây.']
+};
+
+function box(w,h,d,mat,x=0,y=0,z=0,parent=world){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+}
+function plane(w,d,mat,x,y,z,parent=world){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);
+  m.rotation.x=-Math.PI/2; m.position.set(x,y,z); m.receiveShadow=true; parent.add(m); return m;
+}
+function register(obj,key){ obj.traverse(o=>{if(o.isMesh){o.userData.infoKey=key;clickables.push(o);}}); }
+function addLabel(text,x,y,z,key){
+  const el=document.createElement('div'); el.className='label'; el.textContent=text;
+  el.addEventListener('click',()=>showInfo(key)); document.body.appendChild(el);
+  labels.push({el,pos:new THREE.Vector3(x,y,z)});
+}
+function showInfo(key){
+  const info=infos[key]||infos.overview;
+  document.getElementById('infoTitle').textContent=info[0];
+  document.getElementById('infoText').textContent=info[1];
+  document.getElementById('infoStory').textContent=info[2];
+}
+function gableRoof(w,d,h,mat,x,y,z,parent,key,ridgeAlongX=true){
+  const g=new THREE.Group(); g.position.set(x,y,z); parent.add(g); roofs.push(g);
+  const shape=new THREE.Shape();
+  if(ridgeAlongX){
+    shape.moveTo(-d/2-.35,0); shape.lineTo(d/2+.35,0); shape.lineTo(0,h); shape.closePath();
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:w+.7,bevelEnabled:false});
+    geo.translate(0,0,-(w+.7)/2); geo.rotateY(Math.PI/2);
+    const m=new THREE.Mesh(geo,mat); m.castShadow=m.receiveShadow=true; g.add(m);
+  }else{
+    shape.moveTo(-w/2-.35,0); shape.lineTo(w/2+.35,0); shape.lineTo(0,h); shape.closePath();
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:d+.7,bevelEnabled:false});
+    geo.translate(0,0,-(d+.7)/2);
+    const m=new THREE.Mesh(geo,mat); m.castShadow=m.receiveShadow=true; g.add(m);
+  }
+  if(key) register(g,key);
+  return g;
+}
+function door(parent,x,y,z,w=1.05,h=2.15,rotY=0){
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rotY; parent.add(g);
+  box(w+.16,h+.14,.12,MAT.darkWood,0,0,0,g);
+  box(w,h,.16,MAT.door,0,0,.025,g);
+  box(.07,.07,.08,MAT.metal,w*.34,0,.13,g);
+  return g;
+}
+function windowUnit(parent,x,y,z,w=1.15,h=1.15,rotY=0){
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rotY; parent.add(g);
+  box(w+.16,h+.16,.12,MAT.darkWood,0,0,0,g);
+  box(w,h,.15,MAT.window,0,0,.025,g);
+  box(.055,h,.18,MAT.darkWood,0,0,.04,g);
+  box(w,.055,.18,MAT.darkWood,0,0,.04,g);
+  return g;
+}
+function building({key,x,z,w,d,h,wall=MAT.plaster,roof='tile',roofH=1.25,ridgeAlongX=true}){
+  const g=new THREE.Group(); g.position.set(x,0,z); world.add(g);
+  box(w,h,d,wall,0,h/2,0,g);
+  box(w+.25,.28,d+.25,MAT.stone,0,.14,0,g);
+  if(roof==='flat'){
+    const rg=new THREE.Group(); rg.position.y=h; g.add(rg); roofs.push(rg);
+    box(w+.55,.32,d+.55,MAT.concrete,0,.16,0,rg);
+    box(w+.55,.42,.18,MAT.oldWall,0,.48,d/2+.18,rg);
+    box(w+.55,.42,.18,MAT.oldWall,0,.48,-d/2-.18,rg);
+    box(.18,.42,d+.55,MAT.oldWall,w/2+.18,.48,0,rg);
+    box(.18,.42,d+.55,MAT.oldWall,-w/2-.18,.48,0,rg);
+  }else if(roof){
+    gableRoof(w,d,roofH,roof==='fibro'?MAT.fibro:MAT.tile,0,h,0,g,key,ridgeAlongX);
+  }
+  register(g,key); return g;
+}
+function tree(x,z,scale=1,fruitColor=null,key=null){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(scale); world.add(g);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.7,8),MAT.trunk);
+  trunk.position.y=1.35; trunk.castShadow=true; g.add(trunk);
+  const blobs=[[0,3.7,0,1.75],[1.15,3.25,.25,1.25],[-1.1,3.35,-.15,1.3],[.25,4.45,-.35,1.25],[-.35,3.15,.85,1.1]];
+  blobs.forEach((b,i)=>{
+    const s=new THREE.Mesh(new THREE.IcosahedronGeometry(b[3],2),i%2?MAT.leaf2:MAT.leaf);
+    s.position.set(b[0],b[1],b[2]); s.scale.y=.78; s.castShadow=s.receiveShadow=true; g.add(s);
+  });
+  if(fruitColor){
+    const fm=new THREE.MeshStandardMaterial({color:fruitColor,roughness:.65});
+    for(let i=0;i<26;i++){
+      const a=Math.random()*Math.PI*2, r=1.15+Math.random()*.95;
+      const f=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),fm);
+      f.position.set(Math.cos(a)*r,2.75+Math.random()*1.55,Math.sin(a)*r); f.castShadow=true; g.add(f);
+    }
+  }
+  if(key) register(g,key);
+  return g;
+}
+function fenceRun(x1,z1,x2,z2,h=1.05,mat=MAT.oldWall){
+  const len=Math.hypot(x2-x1,z2-z1), ang=Math.atan2(z2-z1,x2-x1);
+  const m=box(len,h,.18,mat,(x1+x2)/2,h/2,(z1+z2)/2);
+  m.rotation.y=-ang; return m;
+}
+
+// ---------- ground / yard / garden ----------
+plane(90,70,MAT.grass,0,-.04,0);
+plane(37.4,25.4,MAT.dirt,0,-.015,0);
+const yard=plane(25.8,14.6,MAT.brickYard,.7,.025,-.2); register(yard,'yard');
+plane(13.2,7.6,new THREE.MeshStandardMaterial({map:grassTex,color:0xd8e6b8,roughness:1}),11.2,.035,8.1);
+plane(3.2,5.2,MAT.dirt,-9.8,.04,9.4);
+plane(7.5,2.2,MAT.dirt,-5.5,.04,6.9);
+
+// perimeter low walls, gate gap at bottom x -11.4..-8.2
+fenceRun(-18.4,-12.4,18.4,-12.4,1.0);
+fenceRun(-18.4,-12.4,-18.4,12.4,1.0);
+fenceRun(18.4,-12.4,18.4,12.4,1.0);
+fenceRun(-18.4,12.4,-11.5,12.4,1.0);
+fenceRun(-8.1,12.4,18.4,12.4,1.0);
+// L-shaped wall between yard and garden, as in sketch
+const wallA=fenceRun(13.8,-5.2,13.8,5.6,1.45,MAT.plaster); register(wallA,'garden');
+const wallB=fenceRun(4.9,5.6,13.8,5.6,1.45,MAT.plaster); register(wallB,'garden');
+
+// ---------- main house + bedroom ----------
+const main=building({key:'main',x:7.4,z:-9.5,w:11,d:5,h:3.65,wall:MAT.plaster,roof:'flat'});
+windowUnit(main,-3.7,2.05,2.56,1.25,1.25);
+door(main,0,1.22,2.56,1.25,2.35);
+windowUnit(main,3.7,2.05,2.56,1.25,1.25);
+box(4.6,.12,1.15,MAT.concrete,0,.08,3.05,main);
+// simple interior visible when roof is hidden
+box(10.4,.08,4.4,new THREE.MeshStandardMaterial({color:0xcbb58d,roughness:1}),0,.08,0,main);
+box(2.5,.55,1.15,MAT.wood,-3.3,.38,-1.25,main);
+box(1.7,.75,.9,MAT.darkWood,1.8,.48,-1.25,main);
+box(1.15,1.55,.45,MAT.wood,4.45,.86,-1.55,main);
+register(main,'main');
+
+const bedroom=building({key:'bedroom',x:15.45,z:-9.5,w:4.9,d:5,h:3.15,wall:MAT.plasterWhite,roof:'fibro',roofH:1.15});
+windowUnit(bedroom,.55,1.95,2.56,1.05,1.1);
+door(bedroom,-2.48,1.15,1.35,.9,2.05,-Math.PI/2); // cửa thông phòng
+box(2.4,.55,1.25,MAT.wood,.45,.38,-1.2,bedroom);
+box(2.25,.18,1.1,new THREE.MeshStandardMaterial({color:0x9db8a4,roughness:1}),.45,.72,-1.2,bedroom);
+register(bedroom,'bedroom');
+
+// separate fibro-roof house
+const fibroHouse=building({key:'fibroHouse',x:-.8,z:-9.65,w:4.7,d:4.7,h:3.05,wall:MAT.plaster,roof:'fibro',roofH:1.2});
+door(fibroHouse,0,1.12,2.38,1.05,2.15);
+windowUnit(fibroHouse,-1.45,1.95,2.38,.9,1.0);
+windowUnit(fibroHouse,1.45,1.95,2.38,.9,1.0);
+register(fibroHouse,'fibroHouse');
+
+// ---------- left row ----------
+const straw=new THREE.Group(); straw.position.set(-15.25,0,-10); world.add(straw);
+box(5.3,.18,4.3,MAT.dirt,0,.09,0,straw);
+[[-2.45,-1.95],[2.45,-1.95],[-2.45,1.95],[2.45,1.95]].forEach(p=>box(.18,2.65,.18,MAT.darkWood,p[0],1.32,p[1],straw));
+gableRoof(5.3,4.3,1.05,MAT.tile,0,2.65,0,straw,'straw',false);
+[[-1.25,.25,1.05],[1.15,-.35,.9],[.05,1.05,.78]].forEach(p=>{
+  const hay=new THREE.Mesh(new THREE.ConeGeometry(p[2],1.85,12),MAT.straw);
+  hay.position.set(p[0],.95,p[1]); hay.castShadow=hay.receiveShadow=true; straw.add(hay);
+});
+register(straw,'straw');
+
+const store=building({key:'store',x:-15.25,z:-6,w:5.3,d:4,h:3.0,wall:MAT.oldWall,roof:'tile',roofH:1.15,ridgeAlongX:false});
+door(store,2.68,1.12,0,1.05,2.15,Math.PI/2);
+windowUnit(store,2.68,2.0,-1.25,.8,.85,Math.PI/2);
+register(store,'store');
+
+const kitchen=building({key:'kitchen',x:-15.25,z:-1.8,w:5.3,d:4.4,h:3.0,wall:MAT.plaster,roof:'tile',roofH:1.2,ridgeAlongX:false});
+door(kitchen,2.68,1.12,.55,1.05,2.15,Math.PI/2);
+windowUnit(kitchen,2.68,2.0,-1.25,.85,.9,Math.PI/2);
+box(.55,1.7,.55,MAT.red,-1.55,4.25,-1.15,kitchen);
+const smokeMat=new THREE.MeshStandardMaterial({color:0xf4f4f4,transparent:true,opacity:.55,roughness:1});
+for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.34+i*.12,10,8),smokeMat);s.position.set(-1.55+i*.22,5.25+i*.48,-1.15-i*.08);kitchen.add(s);}
+register(kitchen,'kitchen');
+
+const pig=new THREE.Group(); pig.position.set(-15.25,0,4); world.add(pig);
+box(5.3,.16,6.5,MAT.dirt,0,.08,0,pig);
+box(.22,1.25,6.5,MAT.oldWall,-2.55,.62,0,pig);
+box(.22,1.05,6.5,MAT.oldWall,2.55,.52,0,pig);
+box(5.3,1.15,.22,MAT.oldWall,0,.57,-3.15,pig);
+box(5.3,1.15,.22,MAT.oldWall,0,.57,3.15,pig);
+[[-2.45,-3.05],[2.45,-3.05],[-2.45,3.05],[2.45,3.05]].forEach(p=>box(.18,2.35,.18,MAT.darkWood,p[0],1.17,p[1],pig));
+gableRoof(5.3,6.5,1.0,MAT.fibro,0,2.35,0,pig,'pig',false);
+box(1.5,.38,.75,MAT.stone,1.25,.3,1.7,pig);
+register(pig,'pig');
+
+const wc=building({key:'wc',x:-15.15,z:9.75,w:5.6,d:4.3,h:2.65,wall:MAT.plasterWhite,roof:'fibro',roofH:.95,ridgeAlongX:false});
+door(wc,2.83,1.05,0,.9,2.0,Math.PI/2);
+windowUnit(wc,2.83,1.95,-1.25,.65,.65,Math.PI/2);
+register(wc,'wc');
+
+// ---------- gate ----------
+const gate=new THREE.Group(); gate.position.set(-9.8,0,12.4); world.add(gate);
+box(.55,2.5,.55,MAT.red,-1.85,1.25,0,gate); box(.55,2.5,.55,MAT.red,1.85,1.25,0,gate);
+box(.75,.28,.75,MAT.concrete,-1.85,2.62,0,gate); box(.75,.28,.75,MAT.concrete,1.85,2.62,0,gate);
+function gateLeaf(side){
+  const g=new THREE.Group(); g.position.set(side*1.55,0,0); g.rotation.y=side*-.48; gate.add(g);
+  for(let i=0;i<5;i++) box(.09,1.75,.09,MAT.metal,side*(.22+i*.34),.95,0,g);
+  box(1.55,.1,.1,MAT.metal,side*.82,1.72,0,g); box(1.55,.1,.1,MAT.metal,side*.82,.28,0,g);
+}
+gateLeaf(-1); gateLeaf(1); register(gate,'gate');
+
+// ---------- outdoor bath, no roof ----------
+const bath=new THREE.Group(); bath.position.set(-3.6,0,10); world.add(bath);
+box(5.2,.14,4.2,MAT.concrete,0,.07,0,bath);
+box(5.2,1.75,.22,MAT.plasterWhite,0,.88,2.0,bath);
+box(.22,1.75,4.2,MAT.plasterWhite,-2.5,.88,0,bath);
+box(.22,1.75,4.2,MAT.plasterWhite,2.5,.88,0,bath);
+box(1.85,1.75,.22,MAT.plasterWhite,-1.68,.88,-2.0,bath);
+box(1.85,1.75,.22,MAT.plasterWhite,1.68,.88,-2.0,bath);
+const bucket=new THREE.Mesh(new THREE.CylinderGeometry(.38,.3,.55,14),MAT.metal);
+bucket.position.set(.85,.42,.55); bucket.castShadow=true; bath.add(bucket);
+const bathWater=new THREE.Mesh(new THREE.CircleGeometry(.34,18),MAT.water);
+bathWater.rotation.x=-Math.PI/2; bathWater.position.set(.85,.69,.55); bath.add(bathWater);
+register(bath,'bath');
+
+// ---------- well ----------
+const well=new THREE.Group(); well.position.set(.6,0,5.9); world.add(well);
+const ring=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.12,.95,24,1,true),MAT.stone);
+ring.position.y=.48; ring.castShadow=ring.receiveShadow=true; well.add(ring);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(1.05,.13,10,28),MAT.concrete);
+rim.rotation.x=Math.PI/2; rim.position.y=.98; rim.castShadow=true; well.add(rim);
+const water=new THREE.Mesh(new THREE.CircleGeometry(.94,28),MAT.water);
+water.rotation.x=-Math.PI/2; water.position.y=.72; well.add(water);
+box(.16,2.35,.16,MAT.darkWood,-1.15,1.17,0,well); box(.16,2.35,.16,MAT.darkWood,1.15,1.17,0,well);
+const bar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.55,10),MAT.wood);
+bar.rotation.z=Math.PI/2; bar.position.y=2.28; bar.castShadow=true; well.add(bar);
+const rope=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.15,6),MAT.darkWood);
+rope.position.y=1.72; well.add(rope);
+const gau=new THREE.Mesh(new THREE.CylinderGeometry(.34,.27,.48,14),MAT.metal);
+gau.position.y=1.08; gau.castShadow=true; well.add(gau);
+register(well,'well');
+
+// ---------- trees / garden details ----------
+tree(-8.2,-9.7,1.35,0xb7d977,'doi');
+tree(10.2,9.2,1.0,0xa9c46b,'garden');
+tree(15.6,8.7,1.18,0xe0a83e,'garden');
+tree(6.6,10.2,.72,0xa9c46b,'garden');
+tree(-11.2,-11.2,.65,null,null);
+// shrubs / flower pots along main house
+for(let i=0;i<9;i++){
+  const x=2.6+i*1.25, z=-6.45;
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.24,.18,.36,10),MAT.red);
+  pot.position.set(x,.18,z); pot.castShadow=true; world.add(pot);
+  const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,1),i%2?MAT.leaf:MAT.leaf2);
+  bush.position.set(x,.58,z); bush.castShadow=true; world.add(bush);
+}
+// a few courtyard objects: thúng / chum / xe đạp gợi ý nhẹ
+const chum=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),new THREE.MeshStandardMaterial({color:0x7b4a32,roughness:.85}));
+chum.scale.y=1.12; chum.position.set(4.2,.66,-5.9); chum.castShadow=true; world.add(chum);
+const thung=new THREE.Mesh(new THREE.CylinderGeometry(.72,.48,.28,18,1,true),MAT.straw);
+thung.position.set(-5.8,.22,1.8); thung.castShadow=true; world.add(thung);
+
+// labels
+addLabel('Khu chứa rơm dạ',-15.25,4.35,-10,'straw');
+addLabel('Cây doi to',-8.2,6.25,-9.7,'doi');
+addLabel('Nhà lợp bờ lô xi măng',-.8,4.85,-9.65,'fibroHouse');
+addLabel('Nhà chính · đổ trần',7.4,4.75,-9.5,'main');
+addLabel('Buồng',15.45,4.85,-9.5,'bedroom');
+addLabel('Nhà kho',-15.25,4.75,-6,'store');
+addLabel('Nhà bếp',-15.25,4.85,-1.8,'kitchen');
+addLabel('Chuồng lợn',-15.25,3.95,4,'pig');
+addLabel('Nhà vệ sinh',-15.15,4.2,9.75,'wc');
+addLabel('Cổng chính',-9.8,3.25,12.4,'gate');
+addLabel('Sân gạch',-.5,1.15,-1.2,'yard');
+addLabel('Giếng nước',.6,3.05,5.9,'well');
+addLabel('Nhà tắm ngoài trời',-3.6,2.45,10,'bath');
+addLabel('Vườn ổi, xoài',12.2,4.4,9.2,'garden');
+
+// ---------- interaction ----------
+const raycaster=new THREE.Raycaster(); const pointer=new THREE.Vector2();
+let downAt=0;
+renderer.domElement.addEventListener('pointerdown',()=>downAt=performance.now());
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(performance.now()-downAt>260) return;
+  pointer.x=(e.clientX/innerWidth)*2-1; pointer.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hit=raycaster.intersectObjects(clickables,false)[0];
+  if(hit?.object.userData.infoKey) showInfo(hit.object.userData.infoKey);
+});
+
+let camAnim=null;
+function flyTo(pos,target,key){
+  camAnim={t:0,fromP:camera.position.clone(),toP:new THREE.Vector3(...pos),fromT:controls.target.clone(),toT:new THREE.Vector3(...target)};
+  if(key) showInfo(key);
+}
+const views={
+  overview:[[27,24,34],[0,1.2,0],'overview'],
+  gate:[[-9.8,2.2,23],[-1,2.2,-5],'gate'],
+  yard:[[8.5,2.6,9.5],[-6,2.2,-5],'yard'],
+  main:[[7.4,2.7,2.8],[7.4,2.1,-9.5],'main'],
+  top:[[0,46,1.2],[0,0,0],'overview']
+};
+document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const v=views[btn.dataset.view]; flyTo(v[0],v[1],v[2]);
+}));
+
+let labelsOn=true;
+const labelBtn=document.getElementById('toggleLabels');
+labelBtn.onclick=()=>{labelsOn=!labelsOn;labelBtn.classList.toggle('active',labelsOn);labels.forEach(l=>l.el.style.display=labelsOn?'block':'none');};
+let roofsOn=true;
+const roofBtn=document.getElementById('toggleRoofs');
+roofBtn.onclick=()=>{roofsOn=!roofsOn;roofBtn.classList.toggle('active',roofsOn);roofs.forEach(r=>r.visible=roofsOn);};
+let dusk=false;
+const duskBtn=document.getElementById('toggleDusk');
+duskBtn.onclick=()=>{
+  dusk=!dusk; duskBtn.classList.toggle('active',dusk);
+  scene.background.set(dusk?0x35506e:0xbfe3f2); scene.fog.color.copy(scene.background);
+  sun.color.set(dusk?0xffb36b:0xfff1cf); sun.intensity=dusk?1.55:3.1; sun.position.set(dusk?-30:28,dusk?17:38,20);
+  hemi.intensity=dusk?.85:2.15;
+  MAT.window.emissive.set(dusk?0xffb84d:0x000000); MAT.window.emissiveIntensity=dusk?1.6:0;
+};
+const modal=document.getElementById('sketchModal');
+document.getElementById('openSketch').onclick=()=>modal.classList.add('open');
+document.getElementById('closeSketch').onclick=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+
+function updateLabels(){
+  if(!labelsOn) return;
+  const v=new THREE.Vector3();
+  for(const l of labels){
+    v.copy(l.pos).project(camera);
+    const visible=v.z<1 && v.x>-1.05 && v.x<1.05 && v.y>-1.05 && v.y<1.05;
+    l.el.style.display=visible?'block':'none';
+    if(visible){l.el.style.left=((v.x*.5+.5)*innerWidth)+'px';l.el.style.top=((-v.y*.5+.5)*innerHeight)+'px';}
+  }
+}
+function animate(){
+  requestAnimationFrame(animate);
+  if(camAnim){
+    camAnim.t=Math.min(1,camAnim.t+.018);
+    const e=1-Math.pow(1-camAnim.t,3);
+    camera.position.lerpVectors(camAnim.fromP,camAnim.toP,e);
+    controls.target.lerpVectors(camAnim.fromT,camAnim.toT,e);
+    if(camAnim.t>=1) camAnim=null;
+  }
+  controls.update(); renderer.render(scene,camera); updateLabels();
+}
+animate();
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+document.getElementById('loading').style.display='none';
+</script>
+</body>
+</html>
