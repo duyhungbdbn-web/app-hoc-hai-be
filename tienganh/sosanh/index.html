@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>So sánh cô Vân: 6 khung và 24 khung</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#bfe6ff 0%,#e8f7ff 45%,#fff3d6 100%);min-height:100vh;color:#274156;padding:18px 14px 30px}
+  h1{text-align:center;font-size:clamp(22px,4vw,34px);color:#1d5c8a;margin-bottom:6px}
+  .sub{text-align:center;font-size:clamp(14px,2.4vw,17px);color:#4a6b80;margin-bottom:16px}
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  button{font-size:16px;font-weight:600;border:2px solid #1d5c8a;background:#fff;color:#1d5c8a;border-radius:999px;padding:9px 20px;cursor:pointer;min-height:46px}
+  button.active{background:#1d5c8a;color:#fff}
+  button:active{transform:scale(.97)}
+  .panels{display:flex;gap:18px;justify-content:center;align-items:stretch;max-width:980px;margin:0 auto}
+  .panel{flex:1;background:linear-gradient(180deg,#fdf6e3 0%,#fdf6e3 72%,#e8c890 72%,#dcb878 100%);border:3px solid #d9b26a;border-radius:20px;padding:14px 10px 10px;text-align:center;box-shadow:0 8px 24px rgba(90,60,10,.15);position:relative;overflow:hidden}
+  .panel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 12%,rgba(255,214,90,.55),transparent 34%);pointer-events:none}
+  .panel h2{font-size:clamp(18px,3vw,24px);margin-bottom:2px;position:relative}
+  .panel .note{font-size:14px;color:#7a6a45;margin-bottom:6px;position:relative}
+  .stage{position:relative;height:min(58vh,520px);display:flex;align-items:flex-end;justify-content:center}
+  .stage img{height:100%;max-width:92%;object-fit:contain;position:relative;z-index:1}
+  .shadow{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:46%;height:18px;background:radial-gradient(ellipse,rgba(90,60,20,.35),transparent 70%);border-radius:50%}
+  .word{position:absolute;top:8%;left:6%;background:#fff;border:3px solid #ffb340;border-radius:14px;padding:6px 16px;font-size:clamp(20px,3.4vw,30px);font-weight:800;color:#e07b00;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+  .counter{font-size:15px;font-weight:600;color:#5a7a8f;padding:8px 0 4px;position:relative}
+  .foot{text-align:center;margin-top:18px;font-size:15px;color:#4a6b80}
+  .foot a{color:#1d5c8a;font-weight:700}
+  @media(max-width:640px){.panels{flex-direction:column}.stage{height:46vh}}
+</style>
+</head>
+<body>
+<h1>🌼 Cô Vân chỉ tay: 6 khung hay 24 khung?</h1>
+<p class="sub">Hai bên chạy cùng một vòng lặp, cùng tốc độ, bắt đầu cùng lúc để bạn so sánh độ mượt.</p>
+<div class="controls">
+  <button id="btnPlay" type="button">⏸ Tạm dừng</button>
+  <button id="btnSlow" type="button">🐢 Chậm</button>
+  <button id="btnNormal" type="button" class="active">▶ Bình thường</button>
+  <button id="btnRestart" type="button">↺ Chạy lại từ đầu</button>
+</div>
+<div class="panels">
+  <section class="panel">
+    <h2>6 khung (hiện tại)</h2>
+    <div class="note">Bản đang dùng trong web học v0.5</div>
+    <div class="stage"><div class="word">hello</div><div class="shadow"></div><img id="img6" alt="Cô Vân chỉ tay 6 khung"></div>
+    <div class="counter" id="count6">Khung 1 / 6</div>
+  </section>
+  <section class="panel">
+    <h2>24 khung (thử nghiệm)</h2>
+    <div class="note">Tăng gấp 4 lần số khung cho cùng hành động</div>
+    <div class="stage"><div class="word">hello</div><div class="shadow"></div><img id="img24" alt="Cô Vân chỉ tay 24 khung"></div>
+    <div class="counter" id="count24">Khung 1 / 24</div>
+  </section>
+</div>
+<p class="foot">Xem xong bạn quay lại nhắn mình cảm nhận nhé. <a href="../">← Về web học tiếng Anh cùng cô Vân</a></p>
+<script>
+(function(){
+  var frames6=[],frames24=[],i;
+  for(i=1;i<=6;i++)frames6.push("../assets/van-point-"+i+".webp");
+  for(i=1;i<=24;i++)frames24.push("../assets/van-point24-"+i+".webp");
+  frames6.concat(frames24).forEach(function(src){var im=new Image();im.src=src;});
+  var img6=document.getElementById("img6"),img24=document.getElementById("img24");
+  var count6=document.getElementById("count6"),count24=document.getElementById("count24");
+  var LOOP_MS=2400; // one full loop, same for both panels
+  var playing=true,speed=1,start=performance.now(),pausedAt=0;
+  function render(now){
+    if(playing){
+      var t=((now-start)*speed)%LOOP_MS;
+      var f24=Math.floor(t/LOOP_MS*24);
+      var f6=Math.floor(t/LOOP_MS*6);
+      img24.src=frames24[f24];img6.src=frames6[f6];
+      count24.textContent="Khung "+(f24+1)+" / 24";
+      count6.textContent="Khung "+(f6+1)+" / 6";
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+  var btnPlay=document.getElementById("btnPlay");
+  btnPlay.addEventListener("click",function(){
+    if(playing){playing=false;pausedAt=performance.now();btnPlay.textContent="▶ Chạy tiếp";}
+    else{playing=true;start+=performance.now()-pausedAt;btnPlay.textContent="⏸ Tạm dừng";}
+  });
+  var btnSlow=document.getElementById("btnSlow"),btnNormal=document.getElementById("btnNormal");
+  function setSpeed(s){
+    var now=performance.now();
+    var elapsed=(playing?now:pausedAt)-start;
+    start=(playing?now:pausedAt)-elapsed*speed/s;
+    speed=s;
+    btnSlow.classList.toggle("active",s<1);
+    btnNormal.classList.toggle("active",s>=1);
+  }
+  btnSlow.addEventListener("click",function(){setSpeed(0.35);});
+  btnNormal.addEventListener("click",function(){setSpeed(1);});
+  document.getElementById("btnRestart").addEventListener("click",function(){
+    start=performance.now();pausedAt=start;
+    if(!playing){playing=true;btnPlay.textContent="⏸ Tạm dừng";}
+  });
+})();
+</script>
+</body>
+</html>
