@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tiếng Anh cùng cô Vân — Học và chơi</title>
-<link rel="preload" as="image" href="assets/van-wave-1.webp">
-<link rel="preload" as="image" href="assets/van-walk-1.webp">
-<link rel="preload" as="image" href="assets/van-point-2.webp">
-<link rel="preload" as="image" href="assets/van-book-1.webp">
-<link rel="preload" as="image" href="assets/van-book-5.webp">
+<link rel="preload" as="image" href="assets/van-wave12-1.webp">
+<link rel="preload" as="image" href="assets/van-walk12-1.webp">
+<link rel="preload" as="image" href="assets/van-point12-5.webp">
+<link rel="preload" as="image" href="assets/van-book12-1.webp">
+<link rel="preload" as="image" href="assets/van-book12-11.webp">
 <style>
   :root{
     --bg:#fff7e8; --card:#ffffff; --ink:#263238; --muted:#607d8b;
@@ -39,7 +39,7 @@
     padding:8px 20px;font-size:22px;font-weight:900;box-shadow:var(--shadow)}
   .subtitle{color:var(--muted);font-size:18px;margin:0 0 16px}
 
-  /* ---------- Layout v0.5: hoạt cảnh toàn màn hình, cô Vân đi khắp nơi ---------- */
+  /* ---------- Layout v0.6: hoạt cảnh toàn màn hình, cô Vân đi khắp nơi ---------- */
   body{overflow-x:hidden}
   .scene-backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
     background:linear-gradient(180deg,#dff3ff 0 74%,#f7dcb2 74% 100%);transition:background .6s}
@@ -91,6 +91,11 @@
     transform:translateX(-50%) scaleX(var(--flip,1));pointer-events:none;opacity:0;
     transition:opacity .16s ease;filter:drop-shadow(0 8px 10px rgba(120,72,20,.18))}
   .teacher-img.on{opacity:1}
+  .burst{position:fixed;z-index:42;pointer-events:none;font-size:24px;
+    transform:translate(-50%,-50%);animation:burstFly 1.15s ease-out forwards}
+  @keyframes burstFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+    18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--bx,0px)),calc(-50% - 92px)) scale(1.25) rotate(var(--br,0deg))}}
+  @media (prefers-reduced-motion: reduce){.burst{animation:none;opacity:0}}
   .teacher-hint{color:var(--muted);font-size:15px;margin-top:10px;text-align:center;
     background:rgba(255,255,255,.75);border-radius:999px;padding:6px 14px}
   @media (prefers-reduced-motion: reduce){
@@ -267,7 +272,7 @@
 <div class="wrap">
   <header class="top">
     <div class="logo">🎈 Tiếng Anh cùng <span class="en">cô Vân</span></div>
-    <span class="version">v0.5</span>
+    <span class="version">v0.6</span>
     <div class="total-stars" id="totalStars" title="Tổng số sao">⭐ 0</div>
   </header>
   <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe cô Vân nói, chạm đúng hình, nhận sao thưởng!</p>
@@ -279,8 +284,8 @@
   <div class="bubble" id="bubble" aria-live="polite"></div>
   <button class="teacher-wrap" id="teacherBtn" aria-label="Chạm vào cô Vân để chào">
     <span class="teacher-shadow" id="teacherShadow"></span>
-    <img class="teacher-img on" id="teacherImgA" src="assets/van-wave-1.webp" alt="Cô Vân, giáo viên tiếng Anh">
-    <img class="teacher-img" id="teacherImgB" src="assets/van-wave-1.webp" alt="" aria-hidden="true">
+    <img class="teacher-img on" id="teacherImgA" src="assets/van-wave12-1.webp" alt="Cô Vân, giáo viên tiếng Anh">
+    <img class="teacher-img" id="teacherImgB" src="assets/van-wave12-1.webp" alt="" aria-hidden="true">
   </button>
 </div>
 
@@ -493,43 +498,61 @@ function say(enText, viText){
 }
 /* ===== Hoạt hình cô Vân: máy trạng thái + khung hình + chạy êm =====
    Trạng thái: idle / wave / talk / point / run / clap / think / listen.
-   Khung hình thật (6 khung/chuỗi) chạy bằng requestAnimationFrame,
+   Khung hình thật (12 khung/hành động) chạy bằng requestAnimationFrame,
    di chuyển có tăng tốc/chậm dần, bóng đổ dưới chân, bong bóng thoại đi theo cô. */
-function animSrc(name, i){ return "assets/van-" + name + "-" + i + ".webp"; }
-/* Cô Vân áo dài vàng: đi khoan thai thay vì chạy, có dáng xem sách và mỉm cười.
+function animSrc(name, i){ return "assets/van-" + name + "12-" + i + ".webp"; }
+/* v0.6: cả 5 hành động đều 12 khung thật (đi/chỉ tay/xem sách/vẫy tay/vỗ tay),
+   tốc độ khung tăng tương ứng để nhịp chuyển động vẫn tự nhiên như người thật.
    Khung point chỉ sang trái của người xem; lật hình khi cần chỉ sang phải. */
+var F12 = [1,2,3,4,5,6,7,8,9,10,11,12];
 var ANIM = {
-  walk:  { frames:[1,2,3,4,5,6], fps:7.5, name:"walk" },
-  wave:  { frames:[1,2,3,4,5,6], fps:5,   name:"wave" },
-  talk:  { frames:[6,1,5,1],     fps:3,   name:"point" },
-  clap:  { frames:[1,2,3,4,5,6], fps:7,   name:"clap" },
-  point: { frames:[2,3,4,3],     fps:4,   name:"point" },
-  book:  { frames:[1,2,3,4,2,1], fps:2.2, name:"book" },
-  smile: { frames:[5,5,6,5],     fps:2,   name:"book" },
-  idle:  { frames:[1,5],         fps:0.5, name:"point" },
-  think: { frames:[1,2],         fps:1.2, name:"book" },
-  listen:{ frames:[5,1],         fps:1.2, name:"point" }
+  walk:  { frames:F12, fps:12,  name:"walk" },
+  wave:  { frames:F12, fps:8,   name:"wave" },
+  talk:  { frames:[10,11,10,9], fps:3.5, name:"point" },
+  clap:  { frames:F12, fps:11,  name:"clap" },
+  point: { frames:[4,5,6,7,8,9,10,9,8,7,6,5], fps:7, name:"point" },
+  book:  { frames:F12, fps:4.5, name:"book" },
+  smile: { frames:[10,11,12,11], fps:2.5, name:"book" },
+  idle:  { frames:[1,12,1,12], fps:0.5, name:"point" },
+  think: { frames:[9,10,9,8], fps:1.6, name:"book" },
+  listen:{ frames:[10,9,10,11], fps:1.6, name:"point" }
 };
 function frameSrc(state, idx){
   var a = ANIM[state] || ANIM.idle;
   var f = a.frames[idx % a.frames.length];
   return animSrc(a.name, f);
 }
-Object.keys(ANIM).forEach(function(k){
-  ANIM[k].frames.forEach(function(f){ var im = new Image(); im.src = animSrc(ANIM[k].name, f); });
-});
+/* Tải khung đầu ngay, các khung còn lại tải dần lúc rảnh để máy yếu mở nhanh */
+(function preloadFrames(){
+  var seen = {}, queue = [];
+  Object.keys(ANIM).forEach(function(k){
+    ANIM[k].frames.forEach(function(f){
+      var src = animSrc(ANIM[k].name, f);
+      if(!seen[src]){ seen[src] = 1; queue.push(src); }
+    });
+  });
+  queue.slice(0, 10).forEach(function(src){ var im = new Image(); im.src = src; });
+  var rest = queue.slice(10), i = 0;
+  function step(){
+    var end = Math.min(rest.length, i + 6);
+    for(; i < end; i++){ var im = new Image(); im.src = rest[i]; }
+    if(i < rest.length) setTimeout(step, 350);
+  }
+  if(window.requestIdleCallback) requestIdleCallback(step, { timeout: 2500 });
+  else setTimeout(step, 900);
+})();
 var sceneEl = document.getElementById("scene");
 var sceneProps = document.getElementById("sceneProps");
 var teacherBtn = document.getElementById("teacherBtn");
 var teacherShadow = document.getElementById("teacherShadow");
 var imgLayers = [document.getElementById("teacherImgA"), document.getElementById("teacherImgB")];
-/* v0.5: cô Vân KHÔNG bị cố định trong khung — cô sống trên lớp phủ toàn màn hình,
+/* v0.6: cô Vân KHÔNG bị cố định trong khung — cô sống trên lớp phủ toàn màn hình,
    đi lại 2D tới đứng sát đúng từ/nút bé cần đọc, xa thì nhỏ, gần thì to (chiều sâu). */
 var T = {
   state:"idle", baseState:"idle", frame:0, frameAt:0,
   cx:null, feetY:null, fromX:0, fromY:0, toX:0, toY:0, moveAt:0, moveDur:0,
   moving:false, afterMove:null, flip:1, faceFlip:1, layer:0,
-  curSrc:"assets/van-wave-1.webp", reactUntil:0, freeUntil:0,
+  curSrc:"assets/van-wave12-1.webp", reactUntil:0, freeUntil:0,
   anchor:null, tourTimer:null, tourIdx:0, ambientHoldUntil:0
 };
 function reducedMotion(){
@@ -700,7 +723,7 @@ function teacherRunTo(){
 }
 /* Phản ứng ngắn tại chỗ rồi quay về trạng thái nền. */
 function react(kind){
-  var st = kind === "happy" ? "clap" : kind === "thinking" ? "think" : "wave";
+  var st = kind === "happy" ? "clap" : kind === "thinking" ? "think" : kind === "smile" ? "smile" : "wave";
   T.reactUntil = performance.now() + (kind === "thinking" ? 1700 : 1600);
   setState(st);
 }
@@ -718,6 +741,63 @@ function reactBeside(el, kind){
       T.reactUntil = performance.now() + 1700;
     }, pos.flip);
   }); });
+}
+/* ===== Lớp tương tác ấm áp: cô Vân chủ động gần gũi với bé ===== */
+var correctStreak = 0;
+var lastTapIdx = -1;
+function burstHearts(n, icons){
+  if(reducedMotion()) return;
+  ensurePos();
+  var base = teacherBase(), scale = scaleForFeet(T.feetY, vh());
+  var cx = T.cx, cy = T.feetY - base.h * scale * 0.72;
+  icons = icons || ["💛","⭐","💖","✨"];
+  for(var i = 0; i < (n || 7); i++){
+    var el = document.createElement("span");
+    el.className = "burst";
+    el.textContent = icons[i % icons.length];
+    el.style.left = (cx + (Math.random() * 90 - 45)) + "px";
+    el.style.top = (cy + (Math.random() * 30 - 15)) + "px";
+    el.style.setProperty("--bx", Math.round(Math.random() * 110 - 55) + "px");
+    el.style.setProperty("--br", Math.round(Math.random() * 50 - 25) + "deg");
+    el.style.animationDelay = (i * 70) + "ms";
+    document.body.appendChild(el);
+    setTimeout(function(e){ return function(){ e.remove(); }; }(el), 1600 + i * 70);
+  }
+}
+var TAP_REACTIONS = [
+  { kind:"waving", en:"Hello, my dear!", vi:"Hello con yêu! Cô ở đây với con nè 💛" },
+  { kind:"happy", en:"Great to see you!", vi:"Thấy con là cô vui lắm! Mình đọc cùng nhau nhé!" },
+  { kind:"smile", en:"I love learning with you!", vi:"Cô thích học cùng con lắm. Con chọn một mục nhé!" },
+  { kind:"waving", en:"You are doing great!", vi:"Con đang làm rất tốt đó! Cố lên nào 🌼" },
+  { kind:"smile", en:"Let's read together!", vi:"Mình cùng đọc to một từ nhé, con yêu!" },
+  { kind:"happy", en:"High five!", vi:"Đập tay với cô nào! Con giỏi lắm ⭐" }
+];
+function tapTeacherReaction(){
+  var i;
+  do { i = Math.floor(Math.random() * TAP_REACTIONS.length); } while(i === lastTapIdx);
+  lastTapIdx = i;
+  var r = TAP_REACTIONS[i];
+  react(r.kind);
+  burstHearts(7);
+  say(r.en, r.vi);
+  stopSpeech(); speakEn(r.en); speakVi(r.vi);
+}
+/* Đúng liên tiếp: tới mốc 3, 6, 9... cô ăn mừng lớn hơn */
+function noteCorrect(el){
+  correctStreak++;
+  if(correctStreak >= 3 && correctStreak % 3 === 0){
+    burstHearts(14, ["⭐","🎉","💛","✨","🏆"]);
+    var msg = "Tuyệt vời! Con đúng " + correctStreak + " câu liên tiếp rồi! Cô tự hào về con lắm!";
+    setTimeout(function(){
+      say("Amazing streak!", msg);
+      speakVi(msg);
+      react("happy");
+      T.reactUntil = performance.now() + 2400;
+    }, 1100);
+  }
+}
+function noteWrong(){
+  correctStreak = 0;
 }
 function teacherTick(now){
   requestAnimationFrame(teacherTick);
@@ -746,11 +826,12 @@ function teacherTick(now){
       showFrame(frameSrc(eff, T.frame), false);
     }
   }
-  var bob = 0, sway = 0, breathe = 1;
+  pointerLean += (pointerLeanTarget - pointerLean) * 0.04; /* nghiêng nhẹ về phía con trỏ, không giật */
+  var bob = 0, sway = pointerLean, breathe = 1;
   if(!reducedMotion()){
     if(T.state === "walk" && T.moving) bob = -Math.abs(Math.sin(now / 150)) * 3.5;
     else if(teacherTalkingFlag) bob = Math.sin(now / 160) * 2.5;
-    else { bob = Math.sin(now / 900) * 2; sway = Math.sin(now / 1400) * .7; breathe = 1 + Math.sin(now / 900) * .008; }
+    else { bob = Math.sin(now / 900) * 2; sway += Math.sin(now / 1400) * .7; breathe = 1 + Math.sin(now / 900) * .008; }
     if(T.state === "clap") bob = -Math.abs(Math.sin(now / 190)) * 6;
   }
   var base = teacherBase();
@@ -782,6 +863,12 @@ function teacherTick(now){
 }
 requestAnimationFrame(teacherTick);
 /* Cuộn trang / đổi khổ màn hình: cô bám theo đúng chỗ đang dạy */
+var pointerLean = 0, pointerLeanTarget = 0;
+document.addEventListener("pointermove", function(ev){
+  if(reducedMotion() || T.cx === null){ pointerLeanTarget = 0; return; }
+  var dx = ev.clientX - T.cx;
+  pointerLeanTarget = Math.max(-1.6, Math.min(1.6, dx / 260));
+}, { passive: true });
 var followQueued = false;
 function followAnchor(){
   if(followQueued) return;
@@ -798,9 +885,20 @@ window.addEventListener("scroll", followAnchor, { passive: true });
 teacherBtn.addEventListener("click", function(ev){
   ev.stopPropagation();
   ensureAudio(); sndClick();
-  react("waving");
-  say("Hello! I am Van.", "Xin chào! Cô tên là Vân. Bé chạm vào một mục để học cùng cô nhé!");
-  stopSpeech(); speakEn("Hello! I am Van."); speakVi("Xin chào! Cô tên là Vân.");
+  idle.reset();
+  tapTeacherReaction();
+});
+/* Quay lại tab sau khi đi vắng: cô vẫy tay chào đón */
+var hiddenAt = 0;
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(hiddenAt && Date.now() - hiddenAt > 20000){
+    react("waving");
+    burstHearts(6);
+    say("Welcome back!", "Con quay lại rồi! Mình học tiếp nhé 💛");
+    if(settings.autoRemind){ stopSpeech(); speakVi("Con quay lại rồi! Mình học tiếp nhé"); }
+  }
+  hiddenAt = 0;
 });
 /* Chạm vào khoảng trống bất kỳ: cô đi tới đúng chỗ đó, vẫy tay, rồi về chỗ dạy.
    Chạm nút/thẻ/ô nhập thì hoạt động bình thường, không coi là chạm sàn. */
@@ -978,7 +1076,7 @@ function idleStageBody(ctx, stage){
       say("Hello! Choose a topic!", "Xin chào! Bé chọn một mục để học cùng cô nhé! 👋");
       stopSpeech(); speakVi("Xin chào! Bé chọn một mục để học cùng cô nhé");
     } else {
-      say("Hello!", "Cô Vân đang chờ bé chọn mục học nhé 🌿");
+      say("Hello!", "Cô Vân đang chờ bé chọn mục học nhé 🌿 Chạm vào cô cũng được nè!");
     }
   }
 }
@@ -1393,7 +1491,7 @@ function renderQuiz(mode){
         panel.querySelectorAll(".option").forEach(function(b){ b.disabled = true; });
         var gain = L.attempts === 0 ? 2 : 1;
         L.earned += gain;
-        sndCorrect(); reactBeside(btn, "happy"); starPop(); idle.stop();
+        sndCorrect(); reactBeside(btn, "happy"); starPop(); idle.stop(); noteCorrect(btn); noteCorrect(btn);
         var p = praise();
         fb.className = "feedback good";
         fb.textContent = "⭐ " + p + " +" + gain + " sao";
@@ -1405,11 +1503,11 @@ function renderQuiz(mode){
       } else {
         L.attempts++;
         btn.classList.add("wrong"); btn.disabled = true;
-        sndWrong(); reactBeside(document.getElementById("replayBtn"), "thinking");
+        sndWrong(); noteWrong(); reactBeside(document.getElementById("replayBtn"), "thinking");
         armIdle({ kind: "quiz", item: item });
         fb.className = "feedback try";
-        fb.textContent = "Chưa đúng rồi, bé nghe lại và thử nữa nhé! 💪";
-        say("Try again!", "Chưa đúng rồi, thử lại nhé! Cô Vân đọc lại đây.");
+        fb.textContent = "Không sao đâu, mình nghe lại cùng cô nhé! 💪";
+        say("Try again!", "Không sao, mình nghe lại cùng cô nhé 🌿");
         stopSpeech(); speakEn(item.en);
       }
     });
@@ -1476,7 +1574,7 @@ function renderPhrase(){
         btn.classList.add("correct");
         panel.querySelectorAll(".phrase-option").forEach(function(b){ b.disabled = true; });
         L.earned += 2;
-        sndCorrect(); reactBeside(btn, "happy"); starPop(); idle.stop();
+        sndCorrect(); reactBeside(btn, "happy"); starPop(); idle.stop(); noteCorrect(btn);
         var p = praise();
         fb.className = "feedback good";
         fb.textContent = "⭐ " + p + " +2 sao";
@@ -1488,10 +1586,12 @@ function renderPhrase(){
       } else {
         L.attempts++;
         btn.classList.add("wrong"); btn.disabled = true;
-        sndWrong(); reactBeside(document.getElementById("targetPhrase"), "thinking");
+        sndWrong(); noteWrong(); reactBeside(document.getElementById("targetPhrase"), "thinking");
         armIdle({ kind: "phrase", item: item });
         fb.className = "feedback try";
-        fb.textContent = "Chưa đúng rồi, bé thử câu khác nhé! 💪";
+        fb.textContent = "Không sao, mình thử lại cùng cô nhé! 💪";
+        say("Try again!", "Không sao, mình đọc lại câu cùng cô nhé 🌿");
+        if(settings.autoRemind) speakVi("Không sao, mình thử lại cùng cô nhé");
       }
     });
   });
@@ -1620,7 +1720,7 @@ function renderMic(){
         var nb2 = document.getElementById("nextBtn");
         nb2.style.display = ""; nb2.focus();
       } else {
-        sndWrong(); reactBeside(btn, "thinking");
+        sndWrong(); noteWrong(); reactBeside(btn, "thinking");
         armIdle({ kind: "mic", item: item });
         fb.className = "feedback try";
         fb.textContent = "Gần được rồi! Bé nghe mẫu rồi thử nói lại, hoặc bấm Bỏ qua nhé.";
@@ -1672,8 +1772,16 @@ function renderComplete(){
   progress[topic.id] = { stars: best, done: true };
   saveProgress(); refreshTotal();
   sndFinish(); idle.stop(); stopHomeTour(); setAmbient("complete");
-  say("Great job! You did it!", "Bé đã học xong mục “" + topic.name + "” rồi, giỏi lắm!");
+  correctStreak = 0;
+  say("Great job! You did it!", "Bé đã học xong mục “" + topic.name + "” rồi, giỏi lắm! 🎉");
   stopSpeech(); speakEn("Great job!"); speakVi("Bé học xong rồi, giỏi lắm!");
+  setTimeout(function(){ burstHearts(16, ["🎉","⭐","💛","🏆","✨"]); }, 500);
+  setTimeout(function(){
+    if(!L || L.stage !== "complete") return;
+    react("waving");
+    say("Stretch with me!", "Đứng lên vươn vai cùng cô nào! Vươn tay lên cao… rồi thả lỏng nhé 🌿 Xong mình chọn mục tiếp theo cùng nhau.");
+    if(settings.autoRemind) speakVi("Đứng lên vươn vai cùng cô nào! Vươn tay lên cao, rồi thả lỏng nhé");
+  }, 4200);
   var idx = TOPICS.indexOf(topic);
   var nextTopic = idx < TOPICS.length - 1 ? TOPICS[idx + 1] : null;
   panel.innerHTML = lessonHead("🏆 Hoàn thành mục " + topic.name + "!") +
@@ -1743,7 +1851,8 @@ window.__TA2B_TEST__ = { TOPICS: TOPICS, makeOptions: makeOptions, nearMatch: ne
   createIdleScheduler: createIdleScheduler, IDLE_PLANS: IDLE_PLANS,
   goBesideEl: goBesideEl, idle: idle, idleStage: idleStage,
   createAmbientScheduler: createAmbientScheduler, AMBIENT_SEQUENCES: AMBIENT_SEQUENCES,
-  ambient: ambient, setAmbient: setAmbient };
+  ambient: ambient, setAmbient: setAmbient, tapTeacherReaction: tapTeacherReaction,
+  noteCorrect: noteCorrect, noteWrong: noteWrong, getStreak: function(){ return correctStreak; } };
 
 refreshTotal();
 renderHome();
