@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tiếng Anh cùng cô Mai — Học và chơi</title>
-<link rel="preload" as="image" href="assets/anim-wave-1.webp">
-<link rel="preload" as="image" href="assets/anim-run-1.webp">
-<link rel="preload" as="image" href="assets/anim-point-2.webp">
-<link rel="preload" as="image" href="assets/anim-clap-1.webp">
-<link rel="preload" as="image" href="assets/teacher-think.webp">
+<title>Tiếng Anh cùng cô Vân — Học và chơi</title>
+<link rel="preload" as="image" href="assets/van-wave-1.webp">
+<link rel="preload" as="image" href="assets/van-walk-1.webp">
+<link rel="preload" as="image" href="assets/van-point-2.webp">
+<link rel="preload" as="image" href="assets/van-book-1.webp">
+<link rel="preload" as="image" href="assets/van-book-5.webp">
 <style>
   :root{
     --bg:#fff7e8; --card:#ffffff; --ink:#263238; --muted:#607d8b;
@@ -39,7 +39,7 @@
     padding:8px 20px;font-size:22px;font-weight:900;box-shadow:var(--shadow)}
   .subtitle{color:var(--muted);font-size:18px;margin:0 0 16px}
 
-  /* ---------- Layout v0.4: hoạt cảnh toàn màn hình, cô Mai đi khắp nơi ---------- */
+  /* ---------- Layout v0.5: hoạt cảnh toàn màn hình, cô Vân đi khắp nơi ---------- */
   body{overflow-x:hidden}
   .scene-backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
     background:linear-gradient(180deg,#dff3ff 0 74%,#f7dcb2 74% 100%);transition:background .6s}
@@ -95,7 +95,7 @@
     background:rgba(255,255,255,.75);border-radius:999px;padding:6px 14px}
   @media (prefers-reduced-motion: reduce){
     .prop,.confetti{animation:none}
-    .teacher-img{transition:none}
+    .teacher-img{transition:opacity .4s ease}
   }
 
   .panel{background:rgba(255,255,255,.96);border:3px solid var(--border);border-radius:var(--radius);
@@ -266,21 +266,21 @@
 </div>
 <div class="wrap">
   <header class="top">
-    <div class="logo">🎈 Tiếng Anh cùng <span class="en">cô Mai</span></div>
-    <span class="version">v0.4</span>
+    <div class="logo">🎈 Tiếng Anh cùng <span class="en">cô Vân</span></div>
+    <span class="version">v0.5</span>
     <div class="total-stars" id="totalStars" title="Tổng số sao">⭐ 0</div>
   </header>
-  <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe cô Mai nói, chạm đúng hình, nhận sao thưởng!</p>
+  <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe cô Vân nói, chạm đúng hình, nhận sao thưởng!</p>
 
   <main class="panel" id="panel"></main>
-  <div class="teacher-hint">Chạm vào cô Mai, hoặc chạm vào khoảng trống bất kỳ — cô sẽ chạy tới nhé! 👩‍🏫</div>
+  <div class="teacher-hint">Chạm vào cô Vân, hoặc chạm vào khoảng trống bất kỳ — cô sẽ đi tới nhé! 👩‍🏫</div>
 </div>
 <div class="teacher-overlay" id="teacherOverlay">
   <div class="bubble" id="bubble" aria-live="polite"></div>
-  <button class="teacher-wrap" id="teacherBtn" aria-label="Chạm vào cô Mai để chào">
+  <button class="teacher-wrap" id="teacherBtn" aria-label="Chạm vào cô Vân để chào">
     <span class="teacher-shadow" id="teacherShadow"></span>
-    <img class="teacher-img on" id="teacherImgA" src="assets/anim-wave-1.webp" alt="Cô Mai, giáo viên tiếng Anh">
-    <img class="teacher-img" id="teacherImgB" src="assets/anim-wave-1.webp" alt="" aria-hidden="true">
+    <img class="teacher-img on" id="teacherImgA" src="assets/van-wave-1.webp" alt="Cô Vân, giáo viên tiếng Anh">
+    <img class="teacher-img" id="teacherImgB" src="assets/van-wave-1.webp" alt="" aria-hidden="true">
   </button>
 </div>
 
@@ -293,7 +293,7 @@ var TOPICS = [
     desc:"Chào buổi sáng, cảm ơn, xin lỗi… những câu bé dùng mỗi ngày.",
     items:[
       {en:"hello", vi:"xin chào", emoji:"👋", ex:"Hello! What's your name?", exVi:"Xin chào! Bạn tên là gì?"},
-      {en:"hi", vi:"chào bạn", emoji:"🙋", ex:"Hi! I'm Mai.", exVi:"Chào bạn! Cô tên là Mai."},
+      {en:"hi", vi:"chào bạn", emoji:"🙋", ex:"Hi! I'm Van.", exVi:"Chào bạn! Cô tên là Vân."},
       {en:"good morning", vi:"chào buổi sáng", emoji:"🌅", ex:"Good morning, Mom!", exVi:"Chào buổi sáng, mẹ ơi!"},
       {en:"good afternoon", vi:"chào buổi chiều", emoji:"🌤️", ex:"Good afternoon, teacher!", exVi:"Chào buổi chiều, cô giáo!"},
       {en:"good night", vi:"chúc ngủ ngon", emoji:"🌙", ex:"Good night! Sleep well.", exVi:"Chúc ngủ ngon! Ngủ thật ngon nhé."},
@@ -321,7 +321,7 @@ var TOPICS = [
   },
   {
     id:"so-dem", icon:"🔢", name:"Số đếm",
-    desc:"Đếm từ một đến mười cùng cô Mai: one, two, three…",
+    desc:"Đếm từ một đến mười cùng cô Vân: one, two, three…",
     items:[
       {en:"one", vi:"một", num:1, emoji:"⭐", ex:"I see one star.", exVi:"Con thấy một ngôi sao."},
       {en:"two", vi:"hai", num:2, emoji:"⭐", ex:"I see two stars.", exVi:"Con thấy hai ngôi sao."},
@@ -354,22 +354,24 @@ var TOPICS = [
 ];
 
 /* ================= Trạng thái & lưu trữ ================= */
-var LS_SETTINGS = "tieng-anh-co-mai-settings-v1";
-var LS_PROGRESS = "tieng-anh-co-mai-progress-v1";
+var LS_SETTINGS = "tieng-anh-co-van-settings-v1";
+var LS_PROGRESS = "tieng-anh-co-van-progress-v1";
+var LS_PREV_SETTINGS = "tieng-anh-co-mai-settings-v1";
+var LS_PREV_PROGRESS = "tieng-anh-co-mai-progress-v1";
 /* khóa của bản cũ (trước v0.2) để giữ nguyên sao và cài đặt của bé */
 var LS_OLD_SETTINGS = "tieng-anh-" + "mi" + "lo-settings-v1";
 var LS_OLD_PROGRESS = "tieng-anh-" + "mi" + "lo-progress-v1";
 var settings = { micMode:"auto", sound:true, autoRemind:true }; /* micMode: auto | on | off */
 var progress = {}; /* topicId -> {stars: số sao cao nhất, done:true} */
 try{
-  var s = JSON.parse(localStorage.getItem(LS_SETTINGS) || localStorage.getItem(LS_OLD_SETTINGS) || "null");
+  var s = JSON.parse(localStorage.getItem(LS_SETTINGS) || localStorage.getItem(LS_PREV_SETTINGS) || localStorage.getItem(LS_OLD_SETTINGS) || "null");
   if(s && typeof s === "object"){
     if(s.micMode === "auto" || s.micMode === "on" || s.micMode === "off") settings.micMode = s.micMode;
     else if(typeof s.mic === "boolean") settings.micMode = s.mic ? "on" : "auto"; /* bản cũ */
     settings.sound = s.sound !== false;
     settings.autoRemind = s.autoRemind !== false;
   }
-  var p = JSON.parse(localStorage.getItem(LS_PROGRESS) || localStorage.getItem(LS_OLD_PROGRESS) || "null");
+  var p = JSON.parse(localStorage.getItem(LS_PROGRESS) || localStorage.getItem(LS_PREV_PROGRESS) || localStorage.getItem(LS_OLD_PROGRESS) || "null");
   if(p && typeof p === "object") progress = p;
 }catch(e){}
 function saveSettings(){ try{ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }catch(e){} }
@@ -481,7 +483,7 @@ function speakEn(text, rate){ speak(text, "en", rate); }
 function speakVi(text, rate){ speak(text, "vi", rate); }
 function stopSpeech(){ if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} } teacherTalking(false); }
 
-/* ================= Cô Mai & bong bóng thoại ================= */
+/* ================= Cô Vân & bong bóng thoại ================= */
 var bubble = document.getElementById("bubble");
 function say(enText, viText){
   var html = "";
@@ -489,42 +491,46 @@ function say(enText, viText){
   if(viText) html += '<div class="say-vi">' + esc(viText) + "</div>";
   bubble.innerHTML = html;
 }
-/* ===== Hoạt hình cô Mai: máy trạng thái + khung hình + chạy êm =====
+/* ===== Hoạt hình cô Vân: máy trạng thái + khung hình + chạy êm =====
    Trạng thái: idle / wave / talk / point / run / clap / think / listen.
    Khung hình thật (6 khung/chuỗi) chạy bằng requestAnimationFrame,
    di chuyển có tăng tốc/chậm dần, bóng đổ dưới chân, bong bóng thoại đi theo cô. */
-function animSrc(name, i){ return "assets/anim-" + name + "-" + i + ".webp"; }
+function animSrc(name, i){ return "assets/van-" + name + "-" + i + ".webp"; }
+/* Cô Vân áo dài vàng: đi khoan thai thay vì chạy, có dáng xem sách và mỉm cười.
+   Khung point chỉ sang trái của người xem; lật hình khi cần chỉ sang phải. */
 var ANIM = {
-  run:   { frames:[1,2,3,4,5,6], fps:10, name:"run" },
-  wave:  { frames:[1,2,3,4,5,6], fps:6,  name:"wave" },
-  talk:  { frames:[1,2,3,4,5,6], fps:4,  name:"wave" },
-  clap:  { frames:[1,2,3,4,5,6], fps:8,  name:"clap" },
-  point: { frames:[2,4],         fps:5,  name:"point" }, /* 2 khung chỉ sang phải, gõ nhịp vào thẻ */
-  idle:  { frames:[1],           fps:1,  name:"wave" },
-  think: { frames:[0],           fps:1,  name:"think" },
-  listen:{ frames:[0],           fps:1,  name:"think" }
+  walk:  { frames:[1,2,3,4,5,6], fps:7.5, name:"walk" },
+  wave:  { frames:[1,2,3,4,5,6], fps:5,   name:"wave" },
+  talk:  { frames:[6,1,5,1],     fps:3,   name:"point" },
+  clap:  { frames:[1,2,3,4,5,6], fps:7,   name:"clap" },
+  point: { frames:[2,3,4,3],     fps:4,   name:"point" },
+  book:  { frames:[1,2,3,4,2,1], fps:2.2, name:"book" },
+  smile: { frames:[5,5,6,5],     fps:2,   name:"book" },
+  idle:  { frames:[1,5],         fps:0.5, name:"point" },
+  think: { frames:[1,2],         fps:1.2, name:"book" },
+  listen:{ frames:[5,1],         fps:1.2, name:"point" }
 };
 function frameSrc(state, idx){
   var a = ANIM[state] || ANIM.idle;
   var f = a.frames[idx % a.frames.length];
-  return f === 0 ? "assets/teacher-think.webp" : animSrc(a.name, f);
+  return animSrc(a.name, f);
 }
 Object.keys(ANIM).forEach(function(k){
-  ANIM[k].frames.forEach(function(f){ if(f){ var im = new Image(); im.src = animSrc(ANIM[k].name, f); } });
+  ANIM[k].frames.forEach(function(f){ var im = new Image(); im.src = animSrc(ANIM[k].name, f); });
 });
 var sceneEl = document.getElementById("scene");
 var sceneProps = document.getElementById("sceneProps");
 var teacherBtn = document.getElementById("teacherBtn");
 var teacherShadow = document.getElementById("teacherShadow");
 var imgLayers = [document.getElementById("teacherImgA"), document.getElementById("teacherImgB")];
-/* v0.4: cô Mai KHÔNG bị cố định trong khung — cô sống trên lớp phủ toàn màn hình,
-   chạy 2D tới đứng sát đúng từ/nút bé cần đọc, xa thì nhỏ, gần thì to (chiều sâu). */
+/* v0.5: cô Vân KHÔNG bị cố định trong khung — cô sống trên lớp phủ toàn màn hình,
+   đi lại 2D tới đứng sát đúng từ/nút bé cần đọc, xa thì nhỏ, gần thì to (chiều sâu). */
 var T = {
   state:"idle", baseState:"idle", frame:0, frameAt:0,
   cx:null, feetY:null, fromX:0, fromY:0, toX:0, toY:0, moveAt:0, moveDur:0,
   moving:false, afterMove:null, flip:1, faceFlip:1, layer:0,
-  curSrc:"assets/anim-wave-1.webp", reactUntil:0, freeUntil:0,
-  anchor:null, tourTimer:null, tourIdx:0
+  curSrc:"assets/van-wave-1.webp", reactUntil:0, freeUntil:0,
+  anchor:null, tourTimer:null, tourIdx:0, ambientHoldUntil:0
 };
 function reducedMotion(){
   try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
@@ -535,7 +541,7 @@ function vh(){ return window.innerHeight || 768; }
 function teacherBase(){
   var w = vw();
   var h = w <= 640 ? 218 : w <= 980 ? 302 : 348;
-  return { w: Math.round(h * 0.5), h: h };
+  return { w: Math.round(h * 0.42), h: h };
 }
 /* Chiều sâu: chân càng thấp (gần) cô càng to, càng cao (xa) càng nhỏ. */
 function scaleForFeet(feetY, viewH){
@@ -583,13 +589,13 @@ function computeTargetPos(rect, viewW, viewH, baseW, baseH, opts){
   cx = Math.max(w / 2 + 4, Math.min(viewW - w / 2 - 4, cx));
   feetY = Math.max(Math.min(viewH - 6, h + 6), Math.min(viewH - 6, feetY));
   return { cx: cx, feetY: feetY, scale: scale, side: side,
-           flip: side === "right" ? -1 : 1,
+           flip: side === "right" ? 1 : -1, /* khung point chỉ sang trái */
            width: w, height: h, left: cx - w / 2, top: feetY - h };
 }
 function showFrame(src, crossfade){
   if(src === T.curSrc) return;
   T.curSrc = src;
-  if(crossfade && !reducedMotion()){
+  if(crossfade){
     var next = imgLayers[1 - T.layer], cur = imgLayers[T.layer];
     next.src = src;
     next.classList.add("on"); cur.classList.remove("on");
@@ -634,9 +640,9 @@ function moveToPoint(cx, feetY, after, faceFlip){
   if(Math.abs(dx) > 8) T.flip = dx >= 0 ? 1 : -1;
   T.fromX = T.cx; T.fromY = T.feetY; T.toX = cx; T.toY = feetY;
   T.moveAt = performance.now();
-  T.moveDur = Math.max(480, Math.min(1900, dist / 540 * 1000));
+  T.moveDur = Math.max(560, Math.min(2400, dist / 430 * 1000));
   T.moving = true;
-  setState("run");
+  setState("walk");
 }
 /* Neo vị trí bài học hiện tại để cô quay về / bám theo khi cuộn, đổi khổ màn hình */
 function anchorPos(){
@@ -661,7 +667,7 @@ function goToAnchor(state){
     setState(T.baseState);
   }, pos.flip);
 }
-/* Cô chạy tới đứng sát một phần tử thật rồi vào trạng thái state. */
+/* Cô đi tới đứng sát một phần tử thật rồi vào trạng thái state. */
 function goBesideEl(el, state, opts){
   if(!el) return;
   T.anchor = { mode:"beside", el: el, opts: opts || {} };
@@ -698,7 +704,7 @@ function react(kind){
   T.reactUntil = performance.now() + (kind === "thinking" ? 1700 : 1600);
   setState(st);
 }
-/* Phản ứng cạnh một phần tử: đúng -> chạy tới đáp án đúng vỗ tay;
+/* Phản ứng cạnh một phần tử: đúng -> đi tới đáp án đúng vỗ tay;
    sai -> đứng cạnh câu hỏi suy nghĩ, động viên. */
 function reactBeside(el, kind){
   var st = kind === "happy" ? "clap" : "think";
@@ -742,10 +748,10 @@ function teacherTick(now){
   }
   var bob = 0, sway = 0, breathe = 1;
   if(!reducedMotion()){
-    if(T.state === "run" && T.moving) bob = -Math.abs(Math.sin(now / 95)) * 9;
+    if(T.state === "walk" && T.moving) bob = -Math.abs(Math.sin(now / 150)) * 3.5;
     else if(teacherTalkingFlag) bob = Math.sin(now / 160) * 2.5;
     else { bob = Math.sin(now / 900) * 2; sway = Math.sin(now / 1400) * .7; breathe = 1 + Math.sin(now / 900) * .008; }
-    if(T.state === "clap") bob = -Math.abs(Math.sin(now / 190)) * 10;
+    if(T.state === "clap") bob = -Math.abs(Math.sin(now / 190)) * 6;
   }
   var base = teacherBase();
   teacherBtn.style.width = base.w + "px";
@@ -793,10 +799,10 @@ teacherBtn.addEventListener("click", function(ev){
   ev.stopPropagation();
   ensureAudio(); sndClick();
   react("waving");
-  say("Hello! I am Mai.", "Xin chào! Cô tên là Mai. Bé chạm vào một mục để học cùng cô nhé!");
-  stopSpeech(); speakEn("Hello! I am Mai."); speakVi("Xin chào! Cô tên là Mai.");
+  say("Hello! I am Van.", "Xin chào! Cô tên là Vân. Bé chạm vào một mục để học cùng cô nhé!");
+  stopSpeech(); speakEn("Hello! I am Van."); speakVi("Xin chào! Cô tên là Vân.");
 });
-/* Chạm vào khoảng trống bất kỳ: cô chạy tới đúng chỗ đó, vẫy tay, rồi về chỗ dạy.
+/* Chạm vào khoảng trống bất kỳ: cô đi tới đúng chỗ đó, vẫy tay, rồi về chỗ dạy.
    Chạm nút/thẻ/ô nhập thì hoạt động bình thường, không coi là chạm sàn. */
 document.addEventListener("click", function(ev){
   if(ev.target.closest && ev.target.closest("button,input,label,a,select,textarea")) return;
@@ -816,22 +822,10 @@ document.addEventListener("click", function(ev){
 function stopHomeTour(){
   if(T.tourTimer){ clearInterval(T.tourTimer); T.tourTimer = null; }
 }
-function startHomeTour(){
-  stopHomeTour();
-  if(reducedMotion()) return;
-  T.tourTimer = setInterval(function(){
-    if(L || document.hidden || T.moving) return;
-    if(T.freeUntil && performance.now() < T.freeUntil) return;
-    var cards = document.querySelectorAll(".topic-card");
-    if(!cards.length) return;
-    var i = T.tourIdx % cards.length;
-    T.tourIdx++;
-    goBesideEl(cards[i], "point", { preferSide: i % 2 === 0 ? "left" : "right" });
-  }, 6000);
-}
+function startHomeTour(){ setAmbient("home"); } /* ambient tự cho cô dạo giữa các thẻ mục */
 
 
-/* ===== Cô Mai chủ động nhắc bài khi bé để lâu (như giáo viên thật) =====
+/* ===== Cô Vân chủ động nhắc bài khi bé để lâu (như giáo viên thật) =====
    Nhắc theo giai đoạn, reset khi bé tương tác, tạm dừng khi cô đang nói,
    khi micro đang nghe, khi tab ẩn, hoặc khi bố mẹ tắt trong cài đặt.
    Không bao giờ nói là đã nghe thấy bé khi micro tắt. */
@@ -904,7 +898,7 @@ function highlightBubbleWords(text){
     words.length * 480 + 400);
 }
 var idleRotate = 0;
-function idleStage(ctx, stage){
+function idleStageBody(ctx, stage){
   idleRotate++;
   var item = ctx.item;
   if(ctx.kind === "teach" && item){
@@ -984,9 +978,16 @@ function idleStage(ctx, stage){
       say("Hello! Choose a topic!", "Xin chào! Bé chọn một mục để học cùng cô nhé! 👋");
       stopSpeech(); speakVi("Xin chào! Bé chọn một mục để học cùng cô nhé");
     } else {
-      say("Hello!", "Cô Mai đang chờ bé chọn mục học nhé 🌿");
+      say("Hello!", "Cô Vân đang chờ bé chọn mục học nhé 🌿");
     }
   }
+}
+/* Trước khi nhắc, cô quay nhìn bé và mỉm cười ấm áp rồi mới nói */
+function idleStage(ctx, stage){
+  T.flip = 1;
+  setState("smile");
+  T.ambientHoldUntil = performance.now() + 1000;
+  setTimeout(function(){ idleStageBody(ctx, stage); }, reducedMotion() ? 0 : 680);
 }
 var idle = createIdleScheduler({
   setTimeout: function(fn, ms){ return setTimeout(fn, ms); },
@@ -995,10 +996,106 @@ var idle = createIdleScheduler({
   onStage: idleStage
 });
 var lastIdleCtx = null;
-function armIdle(ctx){ lastIdleCtx = ctx; idle.arm(ctx); }
+function armIdle(ctx){ lastIdleCtx = ctx; idle.arm(ctx); setAmbient(ctx.kind); }
 /* Bé chạm/bấm phím là tính lại từ đầu, cô không nhắc dồn */
 document.addEventListener("pointerdown", function(){ idle.reset(); }, true);
 document.addEventListener("keydown", function(){ idle.reset(); }, true);
+
+
+/* ===== Cô Vân LUÔN SỐNG ĐỘNG: tự hoạt động liên tục, không chờ bé bấm =====
+   Cứ vài giây cô lại làm một việc tự nhiên như giáo viên thật: chỉ vào từ cho
+   bé đọc/nhìn, quay nhìn bé mỉm cười gật đầu, cúi xem sách lật trang, vẫy tay,
+   dạo vài bước rồi quay lại. Chỉ tạm dừng khi đang đi tới đích, đang nói,
+   micro đang nghe, hoặc tab bị ẩn. */
+var AMBIENT_SEQUENCES = {
+  teach:    ["point", "smile", "book", "point", "smile", "shift"],
+  quiz:     ["smile", "book", "point", "smile", "shift", "book"],
+  phrase:   ["point", "smile", "book", "point", "smile"],
+  mic:      ["listen", "smile", "book", "listen", "smile"],
+  home:     ["strollCard", "point", "book", "wave", "smile", "strollCard", "book"],
+  complete: ["clap", "wave", "smile", "book", "clap", "smile"],
+  review:   ["point", "smile", "book", "point", "smile"]
+};
+function createAmbientScheduler(opts){
+  var timer = null, kind = null, idx = 0, lastAction = null;
+  function clear(){ if(timer){ opts.clearTimeout(timer); timer = null; } }
+  function delay(){
+    var base = opts.reduced && opts.reduced() ? 6000 : 2500;
+    var span = opts.reduced && opts.reduced() ? 3000 : 3500;
+    return base + (opts.random ? opts.random() : Math.random()) * span;
+  }
+  function schedule(ms){ clear(); timer = opts.setTimeout(fire, ms); }
+  function fire(){
+    timer = null;
+    if(!kind) return;
+    if(opts.isBlocked()){ schedule(900); return; }
+    var seq = AMBIENT_SEQUENCES[kind] || AMBIENT_SEQUENCES.home;
+    var action = seq[idx % seq.length];
+    idx++;
+    lastAction = action;
+    opts.onAction(action, kind);
+    schedule(delay());
+  }
+  return {
+    start: function(k){ kind = k; idx = 0; schedule(delay()); },
+    stop: function(){ kind = null; clear(); },
+    state: function(){ return { kind: kind, idx: idx, lastAction: lastAction, armed: !!timer }; }
+  };
+}
+function ambientBlocked(){
+  if(document.hidden) return true;
+  if(micListeningFlag) return true;
+  if(teacherTalkingFlag) return true;
+  try{ if("speechSynthesis" in window && speechSynthesis.speaking) return true; }catch(e){}
+  if(T.moving) return true;
+  var now = performance.now();
+  if(T.reactUntil && now < T.reactUntil) return true;
+  if(T.freeUntil && now < T.freeUntil) return true;
+  if(T.ambientHoldUntil && now < T.ambientHoldUntil) return true;
+  return false;
+}
+function ambientFaceAnchor(){
+  var pos = anchorPos();
+  if(pos && pos.flip) T.flip = pos.flip;
+}
+function ambientAction(action, kind){
+  if(action === "point"){
+    ambientFaceAnchor();
+    setState("point");
+  } else if(action === "smile" || action === "book" || action === "wave" ||
+            action === "clap" || action === "listen"){
+    T.flip = 1;
+    setState(action);
+  } else if(action === "shift" && reducedMotion()){
+    T.flip = 1; setState("smile"); /* chuyển động giảm: chỉ mờ dần sang dáng mỉm cười */
+  } else if(action === "shift"){
+    /* dạo vài bước sang bên rồi quay về chỗ dạy */
+    ensurePos();
+    var dir = T.cx > vw() / 2 ? -1 : 1;
+    T.ambientHoldUntil = performance.now() + 3000;
+    moveToPoint(T.cx + dir * 46, T.feetY, function(){
+      T.flip = 1; setState("smile");
+      setTimeout(function(){ goToAnchor(); }, 950);
+    }, 1);
+  } else if(action === "strollCard"){
+    var cards = document.querySelectorAll(".topic-card");
+    if(cards.length && !L){
+      var i = T.tourIdx % cards.length;
+      T.tourIdx++;
+      goBesideEl(cards[i], "point", { preferSide: i % 2 === 0 ? "left" : "right" });
+    } else {
+      T.flip = 1; setState("wave");
+    }
+  }
+}
+var ambient = createAmbientScheduler({
+  setTimeout: function(fn, ms){ return setTimeout(fn, ms); },
+  clearTimeout: function(id){ clearTimeout(id); },
+  isBlocked: ambientBlocked,
+  onAction: ambientAction,
+  reduced: reducedMotion
+});
+function setAmbient(kind){ ambient.start(kind || "home"); }
 
 /* ===== Hoạt cảnh theo ngữ cảnh ===== */
 var SCENE_PROPS = {
@@ -1080,7 +1177,7 @@ function starPop(){
   document.body.appendChild(el);
   setTimeout(function(){ el.remove(); }, 1050);
 }
-var PRAISE = ["Giỏi lắm!", "Đúng rồi, tuyệt vời!", "Hay quá, bé làm đúng rồi!", "Chính xác! Cô Mai rất vui!"];
+var PRAISE = ["Giỏi lắm!", "Đúng rồi, tuyệt vời!", "Hay quá, bé làm đúng rồi!", "Chính xác! Cô Vân rất vui!"];
 function praise(){ return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
 
 var panel = document.getElementById("panel");
@@ -1119,11 +1216,11 @@ function renderHome(){
         "và không ảnh hưởng sao của bé.</div>" +
       '<div class="set-row"><label><input type="checkbox" id="soundChk"' + (settings.sound ? " checked" : "") + ">" +
         "🔊 Bật âm thanh và giọng đọc</label>" +
-        '<button class="btn ghost small" id="voiceTest">▶ Nghe thử giọng cô Mai</button></div>' +
-      '<div class="voice-notice" id="voiceNotice">⚠️ Máy này chưa có giọng đọc tiếng Việt nên cô Mai sẽ ' +
+        '<button class="btn ghost small" id="voiceTest">▶ Nghe thử giọng cô Vân</button></div>' +
+      '<div class="voice-notice" id="voiceNotice">⚠️ Máy này chưa có giọng đọc tiếng Việt nên cô Vân sẽ ' +
         "chỉ hiện chữ tiếng Việt và đọc phần tiếng Anh. Bố mẹ có thể cài thêm giọng tiếng Việt trong cài đặt của máy/trình duyệt.</div>" +
       '<div class="set-row"><label><input type="checkbox" id="autoRemindChk"' + (settings.autoRemind ? " checked" : "") + ">" +
-        "👩‍🏫 Cô Mai nhắc bài tự động (khi bé để lâu, cô sẽ nhẹ nhàng hướng dẫn đọc tiếp)</label></div>" +
+        "👩‍🏫 Cô Vân nhắc bài tự động (khi bé để lâu, cô sẽ nhẹ nhàng hướng dẫn đọc tiếp)</label></div>" +
       '<div class="set-row"><button class="btn ghost small" id="resetBtn">🗑️ Xóa tiến trình và sao (bố mẹ)</button></div>' +
     "</div>" +
     '<p class="kbd-hint">Mẹo dùng bàn phím: bấm <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> để chọn đáp án, ' +
@@ -1147,8 +1244,8 @@ function renderHome(){
   });
   document.getElementById("voiceTest").addEventListener("click", function(){
     ensureAudio(); react("waving");
-    say("Hello! I am Mai.", "Xin chào! Cô tên là Mai, cô sẽ học tiếng Anh cùng bé.");
-    stopSpeech(); speakEn("Hello! I am Mai."); speakVi("Xin chào! Cô tên là Mai, cô sẽ học tiếng Anh cùng bé.");
+    say("Hello! I am Van.", "Xin chào! Cô tên là Vân, cô sẽ học tiếng Anh cùng bé.");
+    stopSpeech(); speakEn("Hello! I am Van."); speakVi("Xin chào! Cô tên là Vân, cô sẽ học tiếng Anh cùng bé.");
   });
   document.getElementById("autoRemindChk").addEventListener("change", function(e){
     settings.autoRemind = e.target.checked; saveSettings();
@@ -1182,7 +1279,7 @@ function startTopic(topic){
   L.totalSteps = topic.items.length /* học */ + topic.items.length /* đố hình */
     + batches.length * 2 /* chọn câu */ + Math.min(6, topic.items.length) /* ôn tập */;
   setScene(topic.id);
-  say("Let's start!", "Bắt đầu mục “" + topic.name + "” nhé! cô Mai sẽ dạy từng từ trước.");
+  say("Let's start!", "Bắt đầu mục “" + topic.name + "” nhé! cô Vân sẽ dạy từng từ trước.");
   renderLearn();
 }
 function lessonHead(stepLabel){
@@ -1243,7 +1340,7 @@ function renderLearn(){
       renderQuiz("batch");
     }
   });
-  /* Cô tự chạy tới sát từ, chỉ vào từ và hướng dẫn bé đọc theo */
+  /* Cô tự đi tới sát từ, chỉ vào từ và hướng dẫn bé đọc theo */
   goBesideEl(document.getElementById("targetWord"), "point");
   say(item.en, "Con đọc theo cô nhé! " + item.vi + " — " + item.exVi);
   stopSpeech();
@@ -1262,8 +1359,8 @@ function renderQuiz(mode){
   var opts = makeOptions(L.topic, item);
   var title = mode === "review"
     ? "🏆 Trò chơi ôn tập — câu " + (L.qIdx + 1) + "/" + L.queue.length
-    : "🎮 Nghe cô Mai nói, chạm đúng hình — câu " + (L.qIdx + 1) + "/" + L.queue.length;
-  say("Listen carefully!", "Nghe kỹ nhé! Cô Mai vừa nói từ nào?");
+    : "🎮 Nghe cô Vân nói, chạm đúng hình — câu " + (L.qIdx + 1) + "/" + L.queue.length;
+  say("Listen carefully!", "Nghe kỹ nhé! Cô Vân vừa nói từ nào?");
   panel.innerHTML = lessonHead(title) +
     '<div class="listen-row"><button class="btn teal" id="replayBtn">🔊 Nghe lại</button></div>' +
     '<div class="options">' + opts.map(function(o, i){
@@ -1312,7 +1409,7 @@ function renderQuiz(mode){
         armIdle({ kind: "quiz", item: item });
         fb.className = "feedback try";
         fb.textContent = "Chưa đúng rồi, bé nghe lại và thử nữa nhé! 💪";
-        say("Try again!", "Chưa đúng rồi, thử lại nhé! Cô Mai đọc lại đây.");
+        say("Try again!", "Chưa đúng rồi, thử lại nhé! Cô Vân đọc lại đây.");
         stopSpeech(); speakEn(item.en);
       }
     });
@@ -1447,12 +1544,12 @@ function renderMic(){
   if(!Rec){
     inner = '<div class="mic-box"><div class="big-visual">🎤</div>' +
       '<p class="lead" style="text-align:center">Trình duyệt này chưa hỗ trợ nghe giọng nói, ' +
-      "nên cô Mai bỏ qua phần nói lần này. Bé vẫn nhận đủ sao của bài nhé!</p></div>";
+      "nên cô Vân bỏ qua phần nói lần này. Bé vẫn nhận đủ sao của bài nhé!</p></div>";
   } else {
     inner = '<div class="mic-box">' + visualHtml(item) +
       '<div class="big-word"><span id="targetWord">' + esc(item.en) + "</span></div>" +
-      '<div class="big-meaning">' + esc(item.vi) + " — bé bấm micro rồi nói theo cô Mai nhé</div>" +
-      '<div class="listen-row"><button class="btn teal" id="hearBtn">🔊 Nghe cô Mai nói mẫu</button></div>' +
+      '<div class="big-meaning">' + esc(item.vi) + " — bé bấm micro rồi nói theo cô Vân nhé</div>" +
+      '<div class="listen-row"><button class="btn teal" id="hearBtn">🔊 Nghe cô Vân nói mẫu</button></div>' +
       '<div style="margin-top:22px"><button class="mic-btn" id="micBtn" aria-label="Bấm để nói">🎤</button></div>' +
       '<div class="heard" id="heard"></div>' +
       '<p class="set-note" style="text-align:center">Lần đầu bấm micro, trình duyệt có thể hỏi xin phép dùng micro — ' +
@@ -1503,13 +1600,13 @@ function renderMic(){
     micListeningFlag = true; var gotResult = false, errHandled = false;
     btn.classList.add("listening");
     setState("listen");
-    heard.textContent = "Cô Mai đang nghe… bé nói đi nào! 🎧";
+    heard.textContent = "Cô Vân đang nghe… bé nói đi nào! 🎧";
     rec.onresult = function(ev){
       gotResult = true; micListeningFlag = false;
       btn.classList.remove("listening");
       var alts = [];
       for(var i = 0; i < ev.results[0].length; i++) alts.push(ev.results[0][i].transcript);
-      heard.textContent = "Cô Mai nghe được: “" + alts[0] + "”";
+      heard.textContent = "Cô Vân nghe được: “" + alts[0] + "”";
       var ok = alts.some(function(a){ return nearMatch(a, item.en) || nearMatch(a, item.ex); });
       if(ok){
         L.answered = true;
@@ -1535,7 +1632,7 @@ function renderMic(){
       btn.classList.remove("listening");
       var err = ev && ev.error;
       if(err === "not-allowed" || err === "service-not-allowed"){
-        heard.textContent = "Máy chưa cho phép dùng micro nên cô Mai bỏ qua phần nói lần này. " +
+        heard.textContent = "Máy chưa cho phép dùng micro nên cô Vân bỏ qua phần nói lần này. " +
           "Bé vẫn nhận đủ sao của bài, bấm Tiếp theo nhé!";
         var nb3 = document.getElementById("nextBtn");
         nb3.style.display = ""; nb3.focus();
@@ -1545,7 +1642,7 @@ function renderMic(){
         speakVi("Cô chưa nghe thấy bé nói. Mình thử lại nhé");
         armIdle({ kind: "mic", item: item });
       } else {
-        heard.textContent = "Cô Mai chưa nghe rõ. Bé thử lại, hoặc bấm Bỏ qua cũng không sao nhé!";
+        heard.textContent = "Cô Vân chưa nghe rõ. Bé thử lại, hoặc bấm Bỏ qua cũng không sao nhé!";
         armIdle({ kind: "mic", item: item });
       }
     };
@@ -1574,7 +1671,7 @@ function renderComplete(){
   var best = Math.max(prev, L.earned);
   progress[topic.id] = { stars: best, done: true };
   saveProgress(); refreshTotal();
-  sndFinish(); idle.stop(); stopHomeTour();
+  sndFinish(); idle.stop(); stopHomeTour(); setAmbient("complete");
   say("Great job! You did it!", "Bé đã học xong mục “" + topic.name + "” rồi, giỏi lắm!");
   stopSpeech(); speakEn("Great job!"); speakVi("Bé học xong rồi, giỏi lắm!");
   var idx = TOPICS.indexOf(topic);
@@ -1606,6 +1703,7 @@ function renderComplete(){
       var en = btn.getAttribute("data-en");
       var it = topic.items.filter(function(x){ return x.en === en; })[0];
       say(it.en, it.vi + " — " + it.exVi);
+      setAmbient("review");
       goBesideEl(btn, "point");
       speakEn(it.en); speakEn(it.ex);
     });
@@ -1643,7 +1741,9 @@ window.__TA2B_TEST__ = { TOPICS: TOPICS, makeOptions: makeOptions, nearMatch: ne
   T: T, teacherGo: teacherGo, teacherRunTo: teacherRunTo, react: react, setScene: setScene, ANIM: ANIM,
   computeTargetPos: computeTargetPos, scaleForFeet: scaleForFeet,
   createIdleScheduler: createIdleScheduler, IDLE_PLANS: IDLE_PLANS,
-  goBesideEl: goBesideEl, idle: idle, idleStage: idleStage };
+  goBesideEl: goBesideEl, idle: idle, idleStage: idleStage,
+  createAmbientScheduler: createAmbientScheduler, AMBIENT_SEQUENCES: AMBIENT_SEQUENCES,
+  ambient: ambient, setAmbient: setAmbient };
 
 refreshTotal();
 renderHome();
