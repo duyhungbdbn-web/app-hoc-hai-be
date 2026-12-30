@@ -43,7 +43,7 @@
   body{overflow-x:hidden}
   .stage{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
   .teacher-col{position:sticky;top:16px}
-  .scene{position:relative;height:478px;border-radius:var(--radius);overflow:hidden;
+  .scene{position:relative;height:536px;border-radius:var(--radius);overflow:hidden;
     border:3px solid var(--border);box-shadow:var(--shadow);cursor:pointer;
     background:linear-gradient(180deg,#dff3ff 0 72%,#f7dcb2 72% 100%);transition:background .6s}
   .scene[data-scene="chao-hoi"]{background:linear-gradient(180deg,#ffe9b8 0%,#ffd9a0 55%,#f2c184 72%,#e8b078 100%)}
@@ -59,7 +59,7 @@
   .prop{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(90,55,15,.22));
     animation:propFloat 3.4s ease-in-out infinite alternate}
   @keyframes propFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-  .board{position:absolute;top:86px;left:16px;right:16px;height:128px;border-radius:14px;pointer-events:none;
+  .board{position:absolute;top:154px;left:16px;right:16px;height:112px;border-radius:14px;pointer-events:none;
     background:#2f6f5e;border:8px solid #a9743f;color:#eafff5;display:flex;align-items:center;justify-content:center;
     font-size:30px;font-weight:900;letter-spacing:2px;text-align:center;padding:8px}
   .scene[data-scene="so-dem"] .board{background:#22384c;border-color:#6d4f30}
@@ -70,14 +70,14 @@
     animation:confettiFall 2.8s linear infinite}
   @keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}
     85%{opacity:1}100%{transform:translateY(500px) rotate(560deg);opacity:0}}
-  .bubble{position:absolute;top:12px;left:12px;z-index:6;max-width:80%;background:var(--card);
+  .bubble{position:absolute;top:10px;left:12px;z-index:6;max-width:min(302px,88%);background:var(--card);
     border:3px solid var(--border);border-radius:20px;box-shadow:var(--shadow);
-    padding:12px 16px;font-size:20px;line-height:1.4;pointer-events:none;transition:left .55s ease}
+    padding:10px 14px;font-size:18px;line-height:1.35;pointer-events:none;transition:left .55s ease}
   .bubble::after{content:"";position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);
     border:8px solid transparent;border-top:11px solid var(--card)}
-  .bubble .say-en{font-weight:900;color:var(--teal-dark);font-size:23px}
-  .bubble .say-vi{color:var(--muted);font-size:16px}
-  .teacher-wrap{position:absolute;bottom:12px;left:0;width:206px;height:392px;z-index:5;
+  .bubble .say-en{font-weight:900;color:var(--teal-dark);font-size:21px}
+  .bubble .say-vi{color:var(--muted);font-size:15px}
+  .teacher-wrap{position:absolute;bottom:10px;left:0;width:196px;height:372px;z-index:5;
     background:none;border:none;padding:0;cursor:pointer;will-change:transform}
   .teacher-shadow{position:absolute;bottom:0;left:50%;width:128px;height:20px;border-radius:50%;
     background:radial-gradient(ellipse,rgba(80,45,10,.38),rgba(80,45,10,0) 70%);
@@ -207,8 +207,10 @@
   @media (max-width:980px){
     .stage{grid-template-columns:1fr}
     .teacher-col{position:static}
-    .scene{height:428px}
-    .teacher-wrap{width:188px;height:352px}
+    .scene{height:500px}
+    .bubble{max-width:min(320px,78%)}
+    .board{top:150px}
+    .teacher-wrap{width:182px;height:336px}
     .panel{min-height:0}
   }
   .mic-modes{display:flex;gap:10px;flex-wrap:wrap}
@@ -222,12 +224,12 @@
     .total-stars{font-size:18px;padding:6px 14px}
     .subtitle{font-size:16px}
     .stage{gap:14px}
-    .scene{height:338px}
-    .bubble{font-size:16px;max-width:76%;padding:10px 12px}
-    .bubble .say-en{font-size:19px}
-    .bubble .say-vi{font-size:14px}
-    .board{top:76px;height:96px;font-size:22px}
-    .teacher-wrap{width:152px;height:262px}
+    .scene{height:386px}
+    .bubble{font-size:15px;max-width:86%;padding:9px 12px}
+    .bubble .say-en{font-size:18px}
+    .bubble .say-vi{font-size:13.5px}
+    .board{top:132px;height:88px;font-size:20px}
+    .teacher-wrap{bottom:8px;width:146px;height:244px}
     .teacher-hint{font-size:14px}
     .topics{grid-template-columns:1fr}
     .topic-card{min-height:0;padding:16px}
@@ -260,7 +262,7 @@
 <div class="wrap">
   <header class="top">
     <div class="logo">🎈 Tiếng Anh cùng <span class="en">cô Mai</span></div>
-    <span class="version">v0.3</span>
+    <span class="version">v0.3.1</span>
     <div class="total-stars" id="totalStars" title="Tổng số sao">⭐ 0</div>
   </header>
   <p class="subtitle">Học và chơi tiếng Anh mỗi ngày: nghe cô Mai nói, chạm đúng hình, nhận sao thưởng!</p>
@@ -683,28 +685,28 @@ sceneEl.addEventListener("click", function(ev){
 /* ===== Hoạt cảnh theo ngữ cảnh ===== */
 var SCENE_PROPS = {
   "home": '<div class="board">ABC • 123<br>Hello!</div>' +
-    '<span class="prop" style="top:64px;right:14px;font-size:44px">🪴</span>' +
-    '<span class="prop" style="bottom:70px;left:14px;font-size:40px;animation-delay:.7s">🎒</span>',
-  "chao-hoi": '<span class="prop" style="top:64px;left:16px;font-size:62px">🌞</span>' +
-    '<span class="prop" style="top:96px;right:22px;font-size:96px">🚪</span>' +
-    '<span class="prop" style="bottom:72px;left:20px;font-size:42px;animation-delay:.6s">🌻</span>',
-  "gia-dinh": '<span class="prop" style="top:70px;left:18px;font-size:74px">🏠</span>' +
-    '<span class="prop" style="top:84px;right:18px;font-size:52px">🖼️</span>' +
+    '<span class="prop" style="top:142px;right:12px;font-size:42px">🪴</span>' +
+    '<span class="prop" style="bottom:64px;left:10px;font-size:40px;animation-delay:.7s">🎒</span>',
+  "chao-hoi": '<span class="prop" style="top:134px;left:12px;font-size:52px">🌞</span>' +
+    '<span class="prop" style="bottom:56px;left:4px;font-size:132px">🚪</span>' +
+    '<span class="prop" style="top:140px;right:12px;font-size:42px;animation-delay:.6s">🌻</span>',
+  "gia-dinh": '<span class="prop" style="top:140px;left:10px;font-size:66px">🏠</span>' +
+    '<span class="prop" style="top:146px;right:12px;font-size:48px">🖼️</span>' +
     '<span class="prop" style="bottom:70px;right:16px;font-size:58px;animation-delay:.5s">🛋️</span>' +
     '<span class="prop" style="bottom:70px;left:16px;font-size:40px;animation-delay:1s">🪴</span>',
   "so-dem": '<div class="board">1 2 3 4 5<br>6 7 8 9 10</div>' +
-    '<span class="prop" style="top:64px;right:16px;font-size:44px">⭐</span>' +
+    '<span class="prop" style="top:140px;right:12px;font-size:42px">⭐</span>' +
     '<span class="prop" style="bottom:74px;left:16px;font-size:40px;animation-delay:.6s">⭐</span>' +
     '<span class="prop" style="bottom:74px;right:20px;font-size:34px;animation-delay:1.1s">✨</span>',
-  "do-vat": '<span class="prop" style="top:70px;left:16px;font-size:56px">📚</span>' +
-    '<span class="prop" style="top:78px;right:18px;font-size:52px">🧸</span>' +
+  "do-vat": '<span class="prop" style="top:142px;left:12px;font-size:52px">📚</span>' +
+    '<span class="prop" style="top:146px;right:12px;font-size:48px">🧸</span>' +
     '<span class="prop" style="bottom:72px;left:18px;font-size:48px;animation-delay:.5s">⚽</span>' +
     '<span class="prop" style="bottom:72px;right:16px;font-size:46px;animation-delay:1s">🎒</span>',
   "mic": '<div class="spotlight"></div>' +
-    '<span class="prop" style="top:70px;left:20px;font-size:46px">🎤</span>' +
-    '<span class="prop" style="top:76px;right:22px;font-size:40px;animation-delay:.6s">🎵</span>',
-  "complete": '<span class="prop" style="top:66px;left:18px;font-size:56px">🏆</span>' +
-    '<span class="prop" style="top:72px;right:20px;font-size:50px">🎈</span>' +
+    '<span class="prop" style="top:142px;left:14px;font-size:44px">🎤</span>' +
+    '<span class="prop" style="top:146px;right:16px;font-size:38px;animation-delay:.6s">🎵</span>',
+  "complete": '<span class="prop" style="top:140px;left:12px;font-size:52px">🏆</span>' +
+    '<span class="prop" style="top:144px;right:14px;font-size:46px">🎈</span>' +
     '<span class="prop" style="bottom:74px;left:20px;font-size:42px;animation-delay:.5s">⭐</span>'
 };
 function setScene(name){
