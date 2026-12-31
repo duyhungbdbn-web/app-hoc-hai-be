@@ -5,8 +5,143 @@
     "blocked": 0,
     "done": 7
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "title": "Chốt phường/xã Phú Quốc cho 1 đơn nhà Hường",
+      "detail": "Địa chỉ thiếu phường/xã, hệ thống bắt chọn mới tạo được."
+    },
+    {
+      "title": "Nhập lại đăng nhập Cốc Giấy Xanh",
+      "detail": "9 dòng đã nhập, 8 đơn đủ điều kiện tạo, 1 đơn lệch để bạn tự tạo."
+    }
+  ],
   "history": [
+    {
+      "code": "C340006732892",
+      "date": "31/12/2026",
+      "parcels": 20,
+      "cod": 7120000,
+      "freight": 1025185,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732885",
+      "date": "31/12/2026",
+      "parcels": 14,
+      "cod": 4550000,
+      "freight": 721746,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732874",
+      "date": "31/12/2026",
+      "parcels": 2,
+      "cod": 700000,
+      "freight": 70959,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732862",
+      "date": "31/12/2026",
+      "parcels": 28,
+      "cod": 11300000,
+      "freight": 1429770,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732893",
+      "date": "31/12/2026",
+      "parcels": 4,
+      "cod": 1370000,
+      "freight": 106896,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732179",
+      "date": "31/12/2026",
+      "parcels": 8,
+      "cod": 2950000,
+      "freight": 418307,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732876",
+      "date": "31/12/2026",
+      "parcels": 8,
+      "cod": 0,
+      "freight": 384591,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732868",
+      "date": "31/12/2026",
+      "parcels": 6,
+      "cod": 0,
+      "freight": 291874,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732860",
+      "date": "31/12/2026",
+      "parcels": 12,
+      "cod": 10400000,
+      "freight": 620599,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732916",
+      "date": "31/12/2026",
+      "parcels": 14,
+      "cod": 5050000,
+      "freight": 721746,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732190",
+      "date": "31/12/2026",
+      "parcels": 8,
+      "cod": 0,
+      "freight": 384591,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732890",
+      "date": "31/12/2026",
+      "parcels": 10,
+      "cod": 3950000,
+      "freight": 519453,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732877",
+      "date": "31/12/2026",
+      "parcels": 6,
+      "cod": 0,
+      "freight": 291874,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
+    {
+      "code": "C340006732173",
+      "date": "31/12/2026",
+      "parcels": 20,
+      "cod": 8480000,
+      "freight": 1025185,
+      "status": "Chờ nhận hàng",
+      "batch": "Đợt Cốc Giấy Hường 31/12"
+    },
     {
       "code": "C340006728865",
       "date": "30/12/2026",
@@ -728,7 +863,7 @@
       "note": "22/22 lô đã tạo, mã đã ghi vào bảng tính"
     }
   ],
-  "updated_at": "30/12/2026 16:46",
+  "updated_at": "31/12/2026 16:03",
   "updated": "30/12/2026 18:45",
-  "status": "Đã tạo bổ sung 2 đơn nhà Cốc Giấy Hường tối 30/12"
+  "status": "Nhà Hường 31/12 đã tạo 14/15 đơn; còn 1 đơn thiếu phường/xã chờ chốt. Nhà Xanh đã nhập 9 dòng, chờ đăng nhập lại để tạo."
 }
